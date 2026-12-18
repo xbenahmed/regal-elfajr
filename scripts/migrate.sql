@@ -645,3 +645,24 @@ END;
 COMMIT;
 GO
 
+BEGIN TRANSACTION;
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261218153757_AddUserTheme'
+)
+BEGIN
+    ALTER TABLE [AspNetUsers] ADD [Theme] nvarchar(16) NOT NULL DEFAULT N'light';
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261218153757_AddUserTheme'
+)
+BEGIN
+    INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+    VALUES (N'20261218153757_AddUserTheme', N'10.0.16');
+END;
+
+COMMIT;
+GO
+

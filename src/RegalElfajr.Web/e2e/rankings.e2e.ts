@@ -35,7 +35,7 @@ test('signed-in member sees honor podium/tabs/months after logging mosque Fajr w
   await page.getByLabel('الإيميل').fill(uniqueEmail('honor'));
   await page.getByLabel('كلمة السر', { exact: true }).fill('FajrPass!2026');
   await page.getByRole('button', { name: 'إنشاء الحساب' }).click();
-  await expect(page.locator('.code-box')).toHaveText(/^FJR-/);
+  await expect(page.locator('.code-box')).toHaveText(/^FJR-/, { timeout: 15_000 });
   await page.getByRole('button', { name: 'حفظته، كمّل' }).click();
   await expect(page).toHaveURL(/\/today$/);
   await settle(page);

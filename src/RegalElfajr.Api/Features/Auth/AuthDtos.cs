@@ -62,6 +62,10 @@ public sealed class ProfileInput
     /// </summary>
     [Required]
     public bool? ShowOnLeaderboard { get; init; }
+
+    /// <summary>Theme choice: <c>light</c>, <c>dark</c>, or <c>system</c>. Null defaults to <c>light</c>.</summary>
+    [StringLength(16)]
+    public string? Theme { get; init; }
 }
 
 /// <summary>
@@ -87,6 +91,9 @@ public sealed class ProfileDto
 
     /// <summary>Leaderboard opt-in.</summary>
     public bool ShowOnLeaderboard { get; init; }
+
+    /// <summary>Saved theme: <c>light</c>, <c>dark</c>, or <c>system</c>.</summary>
+    public string Theme { get; init; } = RegalElfajr.Api.Domain.AppUser.DefaultTheme;
 
     /// <summary>When the server profile last changed (UTC).</summary>
     public DateTimeOffset UpdatedAt { get; init; }

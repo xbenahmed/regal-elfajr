@@ -3,7 +3,7 @@ import { ProfileDto, Settings, SyncProfileUpdate } from './models';
 
 /**
  * The profile as the server stores it. Location mode sends the nearest governorate id, never coordinates.
- * Device-only choices (digits, theme, Hijri offset, push settings) are not part of it.
+ * Device-only choices (digits, Hijri offset, push settings) are not part of it.
  */
 export function profileFromSettings(s: Settings): SyncProfileUpdate {
   return {
@@ -13,6 +13,7 @@ export function profileFromSettings(s: Settings): SyncProfileUpdate {
     enabledHabits: [...s.enabledHabits],
     quranGoal: s.quranGoal,
     showOnLeaderboard: s.showOnLeaderboard,
+    theme: s.theme,
     updatedAt: s.profileUpdatedAt ?? new Date().toISOString(),
   };
 }
@@ -34,6 +35,7 @@ export function applyServerProfile(s: Settings, p: ProfileDto, force = false): P
     enabledHabits: [...p.enabledHabits],
     quranGoal: p.quranGoal,
     showOnLeaderboard: p.showOnLeaderboard,
+    theme: p.theme ?? 'light',
     profileUpdatedAt: p.updatedAt,
     profileDirty: false,
   };

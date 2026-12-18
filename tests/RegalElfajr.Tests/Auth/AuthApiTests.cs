@@ -56,6 +56,7 @@ public sealed class AuthApiTests : IDisposable
         Assert.Equal(new[] { "fajr", "dhuhr", "quran" }, body.User.Profile.EnabledHabits.Order(StringComparer.Ordinal).Reverse().Reverse().OrderBy(x => new[] { "fajr", "dhuhr", "quran" }.ToList().IndexOf(x)).ToArray());
         Assert.Equal(5, body.User.Profile.QuranGoal);
         Assert.False(body.User.Profile.ShowOnLeaderboard);
+        Assert.Equal("light", body.User.Profile.Theme);
 
         var user = await UserByEmail("a@example.com");
         Assert.False(user.ShowOnLeaderboard);
@@ -70,6 +71,16 @@ public sealed class AuthApiTests : IDisposable
         Assert.True((await UserByEmail("yes@example.com")).ShowOnLeaderboard);
     }
 
+    [Fact]
+    public async Task Register_stores_explicit_theme_choice()
+    {
+        var response = await _client.PostRegister("dark@example.com", profile: Profile(theme: "dark"));
+        response.EnsureSuccessStatusCode();
+        var body = (await response.Content.ReadFromJsonAsync<RegalElfajr.Api.Features.Auth.AuthResponse>())!;
+        Assert.Equal("dark", body.User.Profile.Theme);
+        Assert.Equal("dark", (await UserByEmail("dark@example.com")).Theme);
+    }
+
     [Theory]
     [InlineData("missing-show", "invalid_input")]
     [InlineData("short-password", "weak_password")]
@@ -78,6 +89,7 @@ public sealed class AuthApiTests : IDisposable
     [InlineData("long-name", "invalid_input")]
     [InlineData("bad-governorate", "invalid_input")]
     [InlineData("bad-habit", "invalid_input")]
+    [InlineData("bad-theme", "invalid_input")]
     public async Task Invalid_registrations_are_400_with_a_code(string kind, string expectedCode)
     {
         var password = kind == "short-password" ? "1234567" : Password;
@@ -89,6 +101,7 @@ public sealed class AuthApiTests : IDisposable
             "long-name" => Profile(name: new string('ا', 41)),
             "bad-governorate" => Profile(governorate: "atlantis"),
             "bad-habit" => Profile(habits: ["fajr", "teleport"]),
+            "bad-theme" => Profile(theme: "neon"),
             _ => Profile(),
         };
         var response = await _client.PostRegister($"{kind}@example.com", password, profile);

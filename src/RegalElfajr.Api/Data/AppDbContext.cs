@@ -34,6 +34,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
             user.Property(u => u.AvatarKey).HasMaxLength(32);
             user.Property(u => u.AvatarUrl).HasMaxLength(512);
             user.Property(u => u.Governorate).HasMaxLength(64);
+            user.Property(u => u.Theme).HasMaxLength(16).HasDefaultValue(AppUser.DefaultTheme).IsRequired();
             user.Property(u => u.RecoveryCodeHash).HasMaxLength(256);
         });
 

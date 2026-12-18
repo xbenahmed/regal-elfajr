@@ -13,7 +13,7 @@ public static class AccountTestHelpers
     public const string Password = "fajr2026";
 
     public static object Profile(bool? showOnLeaderboard = true, string avatar = "av1", string name = "أحمد",
-        string[]? habits = null, int quranGoal = 5, string? governorate = "cairo") => new
+        string[]? habits = null, int quranGoal = 5, string? governorate = "cairo", string? theme = null) => new
         {
             displayName = name,
             avatarKey = avatar,
@@ -21,6 +21,7 @@ public static class AccountTestHelpers
             enabledHabits = habits ?? ["fajr", "dhuhr", "quran"],
             quranGoal,
             showOnLeaderboard,
+            theme,
         };
 
     public static Task<HttpResponseMessage> PostRegister(this HttpClient client, string email, string password = Password, object? profile = null) =>

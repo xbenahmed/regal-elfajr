@@ -6,7 +6,7 @@ import { ADMIN, login, onboard, settle, test } from './fixtures';
 /**
  * Screenshot generator (skipped in normal test runs):
  *   SCREENS=1 npx playwright test screens
- * Captures docs/screenshots/{today,progress,honor,groups,admin-rankings}-{mobile,desktop}-{dark,light}.png
+ * Captures docs/screenshots/{today,progress,honor,groups,admin-rankings}-{mobile,desktop}-{light,dark}.png
  * plus full screen & design mockup comparisons in e2e/.screens/.
  */
 test.skip(!process.env['SCREENS'], 'set SCREENS=1 to capture screenshots');
@@ -61,7 +61,7 @@ async function shoot(page: Page, projectName: string, theme: string, list: typeo
   }
 }
 
-for (const theme of ['dark', 'light'] as const) {
+for (const theme of ['light', 'dark'] as const) {
   test(`guest screens · ${theme}`, async ({ page }, testInfo) => {
     test.setTimeout(120_000);
     await useTheme(page, theme);

@@ -5,6 +5,7 @@ namespace RegalElfajr.Api.Domain;
 public class AppUser : IdentityUser<Guid>
 {
     public const int DisplayNameMaxLength = 40;
+    public const string DefaultTheme = "light";
 
     public string DisplayName { get; set; } = string.Empty;
 
@@ -26,6 +27,9 @@ public class AppUser : IdentityUser<Guid>
     /// (its checkbox «اظهر اسمي في لوحة الشرف الشهرية» starts checked).
     /// </summary>
     public bool ShowOnLeaderboard { get; set; }
+
+    /// <summary>Theme choice synced across the user's devices (<c>light</c>, <c>dark</c>, or <c>system</c>).</summary>
+    public string Theme { get; set; } = DefaultTheme;
 
     /// <summary>One-way hash of the recovery code shown once after registration.</summary>
     public string? RecoveryCodeHash { get; set; }

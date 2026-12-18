@@ -21,7 +21,7 @@ An offline-first Progressive Web App and full-stack platform for tracking daily 
 - **Anonymous Pre-Prayer Web Push:** Configurable per-prayer reminder lead times (including an opt-in post-Fajr log check) using Egyptian governorate presets—no GPS coordinates, IP addresses, or worship logs stored on push subscriptions.
 - **Community Groups & Role-Based Administration:** Invite-code groups (`/join/{code}`), group admin views clipped strictly to each member's join date (`JoinedOn`), "needs encouragement" inactivity insights, targeted broadcasts, and global SuperAdmin oversight.
 - **Hijri Monthly Rankings & Certificates:** Server-finalized global top 100 and per-group leaderboards, tie-breaking rules, symmetric client/server scoring rules, admin-configurable Hijri calendar offset (`-1` / `0` / `+1`), and client-side HTML5 Canvas appreciation certificates.
-- **Arabic RTL Design System:** Dark and light themes with Arabic-Indic or Latin numeral switching (`arDigits`), responsive from `360px` mobile viewports to desktop.
+- **Arabic RTL Design System:** Light default theme with optional dark and system modes (synced across devices for signed-in accounts, kept per-device for guests) and Arabic-Indic or Latin numeral switching (`arDigits`), responsive from `360px` mobile viewports to desktop.
 
 ---
 
@@ -104,35 +104,35 @@ All automated suites run locally without touching developer secrets:
 
 | Suite | Runner | Scope | Latest Result |
 |---|---|---|---|
-| **Backend Integration & Unit** | `dotnet test` (xUnit + `WebApplicationFactory` on SQLite in-memory) | Domain rules, prayer/Hijri parity vectors, auth & lockout, CGNAT rate limits, `IGroupScope` isolation, sync merge, rankings, push scheduler | **405 passed**, 0 failed, 0 skipped |
-| **Frontend Unit** | `npm test -- --watch=false` (Angular + Vitest) | Habit rules, offline queue & sync merge, stats/streak calculations, Hijri table & point vectors, guards, interceptors, PWA install/SW lifecycle, services | **38 files / 259 passed**, 0 failed |
-| **End-to-End** | `npm run e2e` (Playwright against live API + SQL Server LocalDB `_E2E`) | `360x740` mobile and `1280x800` desktop viewports: console/page errors, `securitypolicyviolation` CSP enforcement, horizontal overflow, form validation, theme toggle, guest/auth/admin routes, Service Worker offline navigation | **66 passed**, 12 skipped (`SCREENS=1` screenshot specs) |
+| **Backend Integration & Unit** | `dotnet test` (xUnit + `WebApplicationFactory` on SQLite in-memory) | Domain rules, prayer/Hijri parity vectors, auth & lockout, CGNAT rate limits, `IGroupScope` isolation, sync merge, rankings, push scheduler | **407 passed**, 0 failed, 0 skipped |
+| **Frontend Unit** | `npm test -- --watch=false` (Angular + Vitest) | Habit rules, offline queue & sync merge, stats/streak calculations, Hijri table & point vectors, guards, interceptors, PWA install/SW lifecycle, services | **40 files / 264 passed**, 0 failed |
+| **End-to-End** | `npm run e2e` (Playwright against live API + SQL Server LocalDB `_E2E`) | `360x740` mobile and `1280x800` desktop viewports: console/page errors, `securitypolicyviolation` CSP enforcement, horizontal overflow, form validation, theme toggle & sync, guest/auth/admin routes, Service Worker offline navigation | **68 passed**, 12 skipped (`SCREENS=1` screenshot specs) |
 
 ---
 
 ## Screenshots
 
-Captured with Playwright across `360x740` mobile and `1280x800` desktop viewports in both dark and light themes:
+Captured with Playwright across `360x740` mobile and `1280x800` desktop viewports in both light (default) and dark themes:
 
 ### Mobile (`360px`)
 
-| Screen | Dark | Light |
+| Screen | Light | Dark |
 |---|---|---|
-| **Today** | ![Today Mobile Dark](docs/screenshots/today-mobile-dark.png) | ![Today Mobile Light](docs/screenshots/today-mobile-light.png) |
-| **Progress** | ![Progress Mobile Dark](docs/screenshots/progress-mobile-dark.png) | ![Progress Mobile Light](docs/screenshots/progress-mobile-light.png) |
-| **Honor Board** | ![Honor Mobile Dark](docs/screenshots/honor-mobile-dark.png) | ![Honor Mobile Light](docs/screenshots/honor-mobile-light.png) |
-| **Groups** | ![Groups Mobile Dark](docs/screenshots/groups-mobile-dark.png) | ![Groups Mobile Light](docs/screenshots/groups-mobile-light.png) |
-| **Admin Rankings** | ![Admin Rankings Mobile Dark](docs/screenshots/admin-rankings-mobile-dark.png) | ![Admin Rankings Mobile Light](docs/screenshots/admin-rankings-mobile-light.png) |
+| **Today** | ![Today Mobile Light](docs/screenshots/today-mobile-light.png) | ![Today Mobile Dark](docs/screenshots/today-mobile-dark.png) |
+| **Progress** | ![Progress Mobile Light](docs/screenshots/progress-mobile-light.png) | ![Progress Mobile Dark](docs/screenshots/progress-mobile-dark.png) |
+| **Honor Board** | ![Honor Mobile Light](docs/screenshots/honor-mobile-light.png) | ![Honor Mobile Dark](docs/screenshots/honor-mobile-dark.png) |
+| **Groups** | ![Groups Mobile Light](docs/screenshots/groups-mobile-light.png) | ![Groups Mobile Dark](docs/screenshots/groups-mobile-dark.png) |
+| **Admin Rankings** | ![Admin Rankings Mobile Light](docs/screenshots/admin-rankings-mobile-light.png) | ![Admin Rankings Mobile Dark](docs/screenshots/admin-rankings-mobile-dark.png) |
 
 ### Desktop (`1280px`)
 
-| Screen | Dark | Light |
+| Screen | Light | Dark |
 |---|---|---|
-| **Today** | ![Today Desktop Dark](docs/screenshots/today-desktop-dark.png) | ![Today Desktop Light](docs/screenshots/today-desktop-light.png) |
-| **Progress** | ![Progress Desktop Dark](docs/screenshots/progress-desktop-dark.png) | ![Progress Desktop Light](docs/screenshots/progress-desktop-light.png) |
-| **Honor Board** | ![Honor Desktop Dark](docs/screenshots/honor-desktop-dark.png) | ![Honor Desktop Light](docs/screenshots/honor-desktop-light.png) |
-| **Groups** | ![Groups Desktop Dark](docs/screenshots/groups-desktop-dark.png) | ![Groups Desktop Light](docs/screenshots/groups-desktop-light.png) |
-| **Admin Rankings** | ![Admin Rankings Desktop Dark](docs/screenshots/admin-rankings-desktop-dark.png) | ![Admin Rankings Desktop Light](docs/screenshots/admin-rankings-desktop-light.png) |
+| **Today** | ![Today Desktop Light](docs/screenshots/today-desktop-light.png) | ![Today Desktop Dark](docs/screenshots/today-desktop-dark.png) |
+| **Progress** | ![Progress Desktop Light](docs/screenshots/progress-desktop-light.png) | ![Progress Desktop Dark](docs/screenshots/progress-desktop-dark.png) |
+| **Honor Board** | ![Honor Desktop Light](docs/screenshots/honor-desktop-light.png) | ![Honor Desktop Dark](docs/screenshots/honor-desktop-dark.png) |
+| **Groups** | ![Groups Desktop Light](docs/screenshots/groups-desktop-light.png) | ![Groups Desktop Dark](docs/screenshots/groups-desktop-dark.png) |
+| **Admin Rankings** | ![Admin Rankings Desktop Light](docs/screenshots/admin-rankings-desktop-light.png) | ![Admin Rankings Desktop Dark](docs/screenshots/admin-rankings-desktop-dark.png) |
 
 ---
 
@@ -201,8 +201,8 @@ npm run e2e
 regal-elfajr/
 ├── docs/
 │   ├── content/              # Sacred texts catalog (Quran, hadith, dua; adhkar pending review)
-│   ├── design/               # Design tokens & static screen references (dark/light)
-│   ├── screenshots/          # Captured dark/light mobile (360px) & desktop (1280px) screenshots
+│   ├── design/               # Design tokens & static screen references (light/dark)
+│   ├── screenshots/          # Captured light/dark mobile (360px) & desktop (1280px) screenshots
 │   ├── DECISIONS.md          # Architecture & engineering decision log
 │   ├── DEPLOY-MONSTERASP.md  # Step-by-step free-tier deployment guide (MonsterASP.NET)
 │   ├── DEPLOY-SECURITY.md    # Application & IIS security configuration guide

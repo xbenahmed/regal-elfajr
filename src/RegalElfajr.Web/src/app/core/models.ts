@@ -15,6 +15,7 @@ export interface DailyLog {
 }
 
 export type DigitsSetting = 'ar' | 'latn';
+export type ThemeSetting = 'system' | 'dark' | 'light';
 
 /** Everything the device remembers about the user, stored in the `settings` table one row per key. */
 export interface Settings {
@@ -27,6 +28,7 @@ export interface Settings {
   quranGoal: number;
   hijriOffset: number;
   digits: DigitsSetting;
+  theme: ThemeSetting;
   /** ISO time the app was first opened on this device. */
   firstOpenedAt: string | null;
   /** ISO time onboarding was finished; null until then. */
@@ -163,7 +165,15 @@ export interface CachedMyRanks {
 }
 
 /** Profile keys: changing one marks the profile dirty so it syncs (last write wins). */
-export const PROFILE_KEYS = ['name', 'avatarKey', 'governorate', 'enabledHabits', 'quranGoal', 'showOnLeaderboard'] as const;
+export const PROFILE_KEYS = [
+  'name',
+  'avatarKey',
+  'governorate',
+  'enabledHabits',
+  'quranGoal',
+  'showOnLeaderboard',
+  'theme',
+] as const;
 
 /** Who owns the data on this device. */
 export interface AccountInfo {
@@ -183,6 +193,7 @@ export interface ProfileDto {
   enabledHabits: HabitKey[];
   quranGoal: number;
   showOnLeaderboard: boolean;
+  theme: ThemeSetting;
   updatedAt: string;
 }
 

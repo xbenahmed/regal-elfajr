@@ -37,6 +37,7 @@ public sealed class AccountService(
             AvatarKey = profile.AvatarKey,
             Governorate = profile.Governorate,
             ShowOnLeaderboard = profile.ShowOnLeaderboard!.Value,
+            Theme = profile.Theme ?? AppUser.DefaultTheme,
             CreatedAt = now,
             LastSeenAt = now,
             SettingsUpdatedAt = now,

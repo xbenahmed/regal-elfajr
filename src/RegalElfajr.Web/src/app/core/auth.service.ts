@@ -9,6 +9,7 @@ import { AccountDto, AccountInfo, Settings } from './models';
 import { applyServerProfile } from './profile-sync';
 import { pushGovernorate } from './push-request';
 import { SyncService } from './sync.service';
+import { ThemeService } from './theme.service';
 
 export type AuthResult<T> = { ok: true; value: T } | { ok: false; error: AuthError };
 
@@ -31,6 +32,7 @@ export class AuthService {
   private readonly store = inject(LocalStore);
   private readonly http = inject(HttpClient);
   private readonly sync = inject(SyncService);
+  private readonly theme = inject(ThemeService);
 
   readonly account = computed<AccountInfo | null>(() => this.store.settings().account);
   readonly signedIn = computed(() => this.account() !== null);
@@ -54,6 +56,7 @@ export class AuthService {
         enabledHabits: s.enabledHabits,
         quranGoal: s.quranGoal,
         showOnLeaderboard: input.showOnLeaderboard,
+        theme: this.theme.setting(),
       },
     };
     const result = await this.call(() => this.http.post<AuthResponse>('/api/auth/register', body));
@@ -144,7 +147,12 @@ export class AuthService {
     };
     // Register: the device seeded the account, so the device profile stays. Login: the account wins.
     const profile: Partial<Settings> = fromRegister
-      ? { profileDirty: false, profileUpdatedAt: user.profile.updatedAt, showOnLeaderboard: user.profile.showOnLeaderboard }
+      ? {
+          profileDirty: false,
+          profileUpdatedAt: user.profile.updatedAt,
+          showOnLeaderboard: user.profile.showOnLeaderboard,
+          theme: user.profile.theme,
+        }
       : (applyServerProfile(this.store.settings(), user.profile, true) ?? {});
     await this.store.setSettings({ ...profile, account: info, pushSynced: null }, { fromServer: true });
     if (plan === 'merge' || fromRegister) {

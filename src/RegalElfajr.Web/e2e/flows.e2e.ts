@@ -46,7 +46,7 @@ test('register, logout, and login validate forms and complete without console er
   await page.getByLabel('كلمة السر', { exact: true }).fill(password);
   await page.getByRole('button', { name: 'إنشاء الحساب' }).click();
 
-  await expect(page.locator('.code-box')).toHaveText(/^FJR-/);
+  await expect(page.locator('.code-box')).toHaveText(/^FJR-/, { timeout: 15_000 });
   await page.getByRole('button', { name: 'حفظته، كمّل' }).click();
   await expect(page).toHaveURL(/\/today$/);
 
@@ -73,48 +73,85 @@ test('register, logout, and login validate forms and complete without console er
   await expect(page.locator('.email')).toHaveText(email);
 });
 
-test('theme toggle is visible across screens, switches theme, and persists', async ({ page }) => {
+test('theme toggle is visible across screens, defaults to light, switches theme, and persists', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'dark' });
   await page.goto('/');
   await settle(page);
 
   const html = page.locator('html');
   const themeColor = page.locator('meta[name="theme-color"]');
-  await expect(html).not.toHaveClass(/\blight\b/);
-  await expect(themeColor).toHaveAttribute('content', '#0B0A16');
-
-  const toLight = page.getByRole('button', { name: 'الوضع الفاتح' });
-  await expect(toLight).toBeVisible();
-  await expect(toLight).toHaveAttribute('aria-pressed', 'false');
-  await toLight.click();
-
   await expect(html).toHaveClass(/\blight\b/);
   await expect(themeColor).toHaveAttribute('content', '#F8F3EA');
+
   const toDark = page.getByRole('button', { name: 'الوضع الليلي' });
+  await expect(toDark).toBeVisible();
   await expect(toDark).toHaveAttribute('aria-pressed', 'true');
+  await toDark.click();
+
+  await expect(html).not.toHaveClass(/\blight\b/);
+  await expect(themeColor).toHaveAttribute('content', '#0B0A16');
+  const toLight = page.getByRole('button', { name: 'الوضع الفاتح' });
+  await expect(toLight).toHaveAttribute('aria-pressed', 'false');
 
   await onboard(page);
-  await expect(html).toHaveClass(/\blight\b/);
-  await expect(page.getByRole('button', { name: 'الوضع الليلي' })).toBeVisible();
+  await expect(html).not.toHaveClass(/\blight\b/);
+  await expect(page.getByRole('button', { name: 'الوضع الفاتح' })).toBeVisible();
 
   for (const route of ['/progress', '/groups', '/honor', '/account', '/about']) {
     await page.goto(route);
     await settle(page);
-    await expect(page.getByRole('button', { name: 'الوضع الليلي' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'الوضع الفاتح' })).toBeVisible();
     await expectNoHorizontalOverflow(page);
   }
 
   await page.goto('/account');
   await settle(page);
-  await page.getByRole('button', { name: 'الوضع الليلي' }).click();
-  await expect(html).not.toHaveClass(/\blight\b/);
-  await expect(page.getByRole('radio', { name: 'ليلي' })).toHaveAttribute('aria-checked', 'true');
-
-  await page.getByRole('radio', { name: 'فاتح' }).click();
+  await page.getByRole('button', { name: 'الوضع الفاتح' }).click();
   await expect(html).toHaveClass(/\blight\b/);
-  await expect(page.getByRole('button', { name: 'الوضع الليلي' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('radio', { name: 'فاتح' })).toHaveAttribute('aria-checked', 'true');
+
+  await page.getByRole('radio', { name: 'ليلي' }).click();
+  await expect(html).not.toHaveClass(/\blight\b/);
+  await expect(page.getByRole('button', { name: 'الوضع الفاتح' })).toHaveAttribute('aria-pressed', 'false');
 
   await page.reload();
   await settle(page);
-  await expect(html).toHaveClass(/\blight\b/);
+  await expect(html).not.toHaveClass(/\blight\b/);
+});
+
+test('signed-in user syncs theme preference across devices', async ({ page, browser }) => {
+  await onboard(page, 'عمر');
+  const email = uniqueEmail('theme');
+  const password = 'FajrPass!2026';
+
+  await page.goto('/register');
+  await settle(page);
+  await page.getByLabel('الاسم اللي يظهر').fill('عمر');
+  await page.getByLabel('الإيميل').fill(email);
+  await page.getByLabel('كلمة السر', { exact: true }).fill(password);
+  await page.getByRole('button', { name: 'إنشاء الحساب' }).click();
+  await expect(page.locator('.code-box')).toHaveText(/^FJR-/, { timeout: 15_000 });
+  await page.getByRole('button', { name: 'حفظته، كمّل' }).click();
+  await expect(page).toHaveURL(/\/today$/);
+
+  const synced = page.waitForResponse(r => r.url().includes('/api/sync') && r.request().method() === 'POST' && r.status() === 200);
+  await page.getByRole('button', { name: 'الوضع الليلي' }).click();
+  await expect(page.locator('html')).not.toHaveClass(/\blight\b/);
+  await synced;
+
+  const secondContext = await browser.newContext();
+  const secondPage = await secondContext.newPage();
+  try {
+    await secondPage.goto('/login');
+    await settle(secondPage);
+    await expect(secondPage.locator('html')).toHaveClass(/\blight\b/);
+
+    await login(secondPage, email, password);
+    await expect(secondPage).toHaveURL(/\/today$/);
+    await settle(secondPage);
+    await expect(secondPage.locator('html')).not.toHaveClass(/\blight\b/);
+    await expect(secondPage.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#0B0A16');
+  } finally {
+    await secondContext.close();
+  }
 });

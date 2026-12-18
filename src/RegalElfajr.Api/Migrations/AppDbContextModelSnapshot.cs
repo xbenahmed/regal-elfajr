@@ -283,6 +283,13 @@ namespace RegalElfajr.Api.Migrations
                     b.Property<long>("SyncVersion")
                         .HasColumnType("bigint");
 
+                    b.Property<string>("Theme")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(16)
+                        .HasColumnType("nvarchar(16)")
+                        .HasDefaultValue("light");
+
                     b.Property<bool>("TwoFactorEnabled")
                         .HasColumnType("bit");
 

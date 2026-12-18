@@ -14,6 +14,8 @@ public static class ProfileRules
         return trimmed.Any(char.IsControl) ? null : trimmed;
     }
 
+    public static bool IsValidTheme(string? theme) => theme is null or "light" or "dark" or "system";
+
     public static bool IsValid(ProfileInput p) =>
         CleanName(p.DisplayName) is not null
         && AvatarKeys.IsValid(p.AvatarKey)
@@ -21,5 +23,6 @@ public static class ProfileRules
         && p.EnabledHabits.All(HabitKeys.IsValid)
         && p.EnabledHabits.Distinct(StringComparer.Ordinal).Count() == p.EnabledHabits.Count
         && p.QuranGoal is >= 1 and <= HabitKeys.MaxQuranPages
-        && p.ShowOnLeaderboard is not null;
+        && p.ShowOnLeaderboard is not null
+        && IsValidTheme(p.Theme);
 }

@@ -61,10 +61,10 @@ public sealed class LogSyncServiceTests : IDisposable
         return result.Response!;
     }
 
-    private static ProfileUpdate Profile(DateTimeOffset at, string name = "Ahmed", bool show = true, string[]? habits = null, int goal = 7) => new()
+    private static ProfileUpdate Profile(DateTimeOffset at, string name = "Ahmed", bool show = true, string[]? habits = null, int goal = 7, string? theme = null) => new()
     {
         DisplayName = name, AvatarKey = "av2", Governorate = "cairo", EnabledHabits = [.. habits ?? ["fajr", "quran"]],
-        QuranGoal = goal, ShowOnLeaderboard = show, UpdatedAt = at,
+        QuranGoal = goal, ShowOnLeaderboard = show, Theme = theme, UpdatedAt = at,
     };
 
     [Fact]
@@ -203,10 +203,19 @@ public sealed class LogSyncServiceTests : IDisposable
         Assert.Equal("Ahmed", r.Profile!.DisplayName);
         Assert.Equal(["fajr", "quran"], r.Profile.EnabledHabits);
         Assert.Equal(7, r.Profile.QuranGoal);
+        Assert.Equal("light", r.Profile.Theme);
 
-        var r2 = await Sync(_alice, Req(null, Profile(At(0), "Ahmed", true, ["dhuhr", "quran"], 3)));
+        var r2 = await Sync(_alice, Req(null, Profile(At(0), "Ahmed", true, ["dhuhr", "quran"], 3, "dark")));
         Assert.Equal(["dhuhr", "quran"], r2.Profile!.EnabledHabits);
         Assert.Equal(3, r2.Profile.QuranGoal);
+        Assert.Equal("dark", r2.Profile.Theme);
+
+        var r3 = await Sync(_alice, Req(null, Profile(At(10), "Older", true, ["dhuhr"], 3, "light")));
+        Assert.Equal("dark", r3.Profile!.Theme);
+
+        var r4 = await Sync(_alice, Req(null, Profile(At(-1), "Bad", theme: "neon")));
+        Assert.True(r4.ProfileRejected);
+        Assert.Equal("dark", r4.Profile!.Theme);
     }
 
     [Fact]

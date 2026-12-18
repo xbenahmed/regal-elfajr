@@ -62,6 +62,10 @@ public sealed class ProfileUpdate
     [Required]
     public bool? ShowOnLeaderboard { get; init; }
 
+    /// <summary>Theme choice: <c>light</c>, <c>dark</c>, or <c>system</c>. Null leaves the saved value unchanged.</summary>
+    [StringLength(16)]
+    public string? Theme { get; init; }
+
     /// <summary>When the device last changed the profile (UTC), compared with the server's profile timestamp.</summary>
     public DateTimeOffset UpdatedAt { get; init; }
 }
