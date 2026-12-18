@@ -61,6 +61,8 @@ export interface Settings {
   avatarKey: string | null;
   /** Leaderboard opt-in. Never on by default; the register checkbox decides. */
   showOnLeaderboard: boolean;
+  /** Opt-in to receive anonymous encouragement phrases from group members and admins. */
+  allowEncouragement?: boolean;
   /** Server cursor of the last completed sync; null = pull everything. */
   syncCursor: string | null;
   /** ISO time of the last completed sync. */
@@ -101,6 +103,7 @@ export interface LeaderboardItem {
   avatarKey: string | null;
   fajrMosqueDays: number;
   isMe: boolean;
+  recipientToken?: string | null;
 }
 
 export interface MyStanding {
@@ -172,6 +175,7 @@ export const PROFILE_KEYS = [
   'enabledHabits',
   'quranGoal',
   'showOnLeaderboard',
+  'allowEncouragement',
   'theme',
 ] as const;
 
@@ -193,6 +197,7 @@ export interface ProfileDto {
   enabledHabits: HabitKey[];
   quranGoal: number;
   showOnLeaderboard: boolean;
+  allowEncouragement?: boolean;
   theme: ThemeSetting;
   updatedAt: string;
 }

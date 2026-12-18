@@ -16,7 +16,7 @@
   @if (preview().alreadyMember) {
     <p class="note">إنت عضو في المجموعة دي بالفعل.</p>
   } @else {
-    <p class="note">لما تنضم، المشرف هيشوف تسجيلاتك من النهارده عشان يتابعك ويشجّعك. تقدر تخرج في أي وقت.</p>
+    <p class="note">المشرف بيشوف إحصائيات مجمّعة فقط، والتشجيع بعبارات جاهزة بدون أسماء. تقدر تخرج في أي وقت.</p>
   }
 
   @if (error(); as message) {
@@ -28,5 +28,6 @@
       <button class="primary" type="button" [disabled]="busy()" (click)="confirmed.emit()">انضم</button>
     }
     <button class="secondary" type="button" (click)="cancelled.emit()">مش دلوقتي</button>
+    <button class="secondary" type="button" (click)="reported.emit()">إبلاغ</button>
   </div>
 </section>

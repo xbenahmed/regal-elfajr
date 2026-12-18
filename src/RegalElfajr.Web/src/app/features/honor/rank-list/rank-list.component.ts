@@ -31,7 +31,7 @@ export class RankListComponent {
   }
 
   protected nameOf(item: LeaderboardItem): string {
-    return item.displayName ?? 'أخ من رجال الفجر';
+    return item.displayName ?? 'صديق من رجال الفجر';
   }
 
   protected daysText(days: number): string {

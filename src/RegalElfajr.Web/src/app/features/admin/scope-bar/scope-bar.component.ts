@@ -36,11 +36,11 @@ export class ScopeBarComponent {
   private readonly hijri = inject(HijriService);
   private searchTimer: ReturnType<typeof setTimeout> | undefined;
 
-  protected readonly roleLabel = computed(() => (this.store.isSuperAdmin() ? 'سوبر أدمن' : 'أدمن'));
+  protected readonly roleLabel = computed(() => (this.store.canManageAll() ? 'إدارة' : 'مشرف مجموعة'));
   protected readonly hijriText = computed(() => formatHijri(this.hijri.today()));
   protected readonly gregorianText = computed(() => GREGORIAN.format(fromDateKey(this.store.today())));
   protected readonly searchPlaceholder = computed(() =>
-    this.store.isSuperAdmin() ? 'ابحث باسم أو إيميل…' : 'ابحث بالاسم…',
+    this.store.canManageAll() ? 'ابحث باسم أو إيميل…' : 'ابحث بالاسم…',
   );
 
   protected readonly options = computed<ScopeOption[]>(() => {
@@ -49,7 +49,7 @@ export class ScopeBarComponent {
       return [];
     }
     const groups = me.groups.map(g => ({ value: g.id, label: g.name }));
-    return me.isSuperAdmin
+    return me.capabilities.manageAllGroups
       ? [{ value: 'all', label: 'كل المجموعات (عام)' }, ...groups, { value: 'none', label: 'بدون مجموعة' }]
       : [{ value: 'all', label: 'كل مجموعاتي' }, ...groups];
   });

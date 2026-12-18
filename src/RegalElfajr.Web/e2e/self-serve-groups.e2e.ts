@@ -87,10 +87,12 @@ test('self-serve groups: create, share link, second user joins, creator sees mem
     await secondContext.close();
   }
 
-  // 5. Creator opens /admin/users and sees the joined member
-  await page.goto('/admin/users');
+  // 5. Creator opens /admin overview and sees aggregate count only (no member names or /admin/users)
+  await page.goto('/admin');
   await settle(page);
-  await expect(page.getByText('عمر').first()).toBeVisible();
+  await expect(page.getByText('عمر')).toHaveCount(0);
+  await expect(page.getByRole('link', { name: 'المستخدمين' })).toHaveCount(0);
+  await expect(page.getByRole('link', { name: 'الرسائل' })).toHaveCount(0);
   await expectNoHorizontalOverflow(page);
 
   // 6. SuperAdmin sees creator & created date on /admin/groups and deletes the test group

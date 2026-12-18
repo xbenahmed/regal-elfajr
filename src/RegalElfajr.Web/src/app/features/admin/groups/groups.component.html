@@ -33,15 +33,24 @@
 
   <div class="grid">
     @for (group of groups(); track group.id) {
-      <app-admin-group-card
-        [group]="group"
-        [month]="monthName()"
-        [canManage]="store.isSuperAdmin()"
-        (manage)="openEditGroup($event)"
-        (regenerate)="openRegenerate($event)"
-      />
+      <div>
+        <app-admin-group-card
+          [group]="group"
+          [month]="monthName()"
+          [canManage]="store.isSuperAdmin()"
+          (manage)="openEditGroup($event)"
+          (regenerate)="openRegenerate($event)"
+        />
+        @if (!store.isSuperAdmin() && group.isActive) {
+          <button type="button" class="btn btn-outline" (click)="encourageInactive(group)">شجّع المتغيبين</button>
+        }
+      </div>
     }
   </div>
+
+  @if (actionMsg(); as msg) {
+    <p class="status" role="status">{{ msg }}</p>
+  }
 
   @if (store.isSuperAdmin() && groups().length > 0) {
     <section class="table-card" aria-labelledby="groups-ledger-title">
@@ -99,6 +108,77 @@
     </div>
 
     <app-admins-section [groups]="groupRefs()" (changed)="reload()" />
+
+    <section class="table-card" aria-labelledby="templates-title">
+      <h2 id="templates-title" class="table-title">قوالب التشجيع</h2>
+      <div class="scroll">
+        <table class="gt">
+          <thead>
+            <tr>
+              <th scope="col">العبارة</th>
+              <th scope="col">الحالة</th>
+              <th scope="col"><span class="visually-hidden">إجراء</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (t of templates(); track t.id) {
+              <tr>
+                <th scope="row">{{ t.text }}</th>
+                <td [class.off]="!t.isActive">{{ t.isActive ? 'مفعّلة' : 'متوقفة' }}</td>
+                <td class="t-action">
+                  @if (t.isActive) {
+                    <button type="button" class="edit-btn" (click)="disableTemplate(t.id)">تعطيل</button>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <div class="actions">
+        <input
+          type="text"
+          [value]="newTemplateText()"
+          (input)="newTemplateText.set($any($event.target).value)"
+          placeholder="عبارة جديدة…"
+          aria-label="عبارة تشجيع جديدة"
+        />
+        <button type="button" class="btn btn-outline" (click)="addTemplate()">إضافة قالب</button>
+      </div>
+    </section>
+
+    <section class="table-card" aria-labelledby="reports-title">
+      <h2 id="reports-title" class="table-title">بلاغات المجموعات ({{ reports().length | arDigits }})</h2>
+      @if (reports().length === 0) {
+        <p class="status">لا توجد بلاغات مفتوحة.</p>
+      } @else {
+        <div class="scroll">
+          <table class="gt">
+            <thead>
+              <tr>
+                <th scope="col">المجموعة</th>
+                <th scope="col">السبب</th>
+                <th scope="col">ملاحظة</th>
+                <th scope="col"><span class="visually-hidden">إجراء</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (r of reports(); track r.id) {
+                <tr>
+                  <th scope="row">{{ r.groupName }}</th>
+                  <td>{{ r.reason }}</td>
+                  <td class="muted">{{ r.note || '—' }}</td>
+                  <td class="t-action">
+                    <button type="button" class="edit-btn" (click)="disableReportedGroup(r.id)">تعطيل المجموعة</button>
+                    <button type="button" class="edit-btn" (click)="dismissReport(r.id)">تجاهل</button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
   }
 } @else if (store.meError(); as meErr) {
   <p class="form-error" role="alert">{{ errorText(meErr) }}</p>

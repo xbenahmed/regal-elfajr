@@ -3,7 +3,42 @@ import type { GroupKind } from '../../core/models';
 
 /** Mirrors the API's admin DTOs (src/RegalElfajr.Api/Features/Admin/AdminDtos.cs). */
 export interface AdminGroupRef { id: string; name: string }
-export interface AdminMe { isSuperAdmin: boolean; displayName: string; groups: AdminGroupRef[] }
+export interface AdminCapabilities {
+  broadcast: boolean;
+  manageTemplates: boolean;
+  manageAllGroups: boolean;
+  manageUsers: boolean;
+  manageReports: boolean;
+  manageSettings: boolean;
+}
+export interface AdminMe { capabilities: AdminCapabilities; displayName: string; groups: AdminGroupRef[] }
+
+export interface AdminTemplate {
+  id: number;
+  category: 'encourage' | 'after_prayer' | 'inactive' | 'general';
+  text: string;
+  isActive: boolean;
+  sortOrder: number;
+}
+
+export interface UpsertTemplateRequest {
+  category: 'encourage' | 'after_prayer' | 'inactive' | 'general';
+  text: string;
+  isActive: boolean;
+  sortOrder: number;
+}
+
+export interface AdminGroupReport {
+  id: number;
+  groupId: string;
+  groupName: string;
+  groupIsActive: boolean;
+  reporterName: string;
+  reason: string;
+  note: string | null;
+  createdAt: string;
+  resolvedAt: string | null;
+}
 
 export interface SeriesPoint { date: DateKey; fajrMosque: number }
 export interface Overview {

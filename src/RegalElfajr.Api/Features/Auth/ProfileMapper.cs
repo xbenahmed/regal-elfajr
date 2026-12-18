@@ -17,6 +17,7 @@ public static class ProfileMapper
             EnabledHabits = [.. enabled.Select(h => h.HabitKey).OrderBy(order.IndexOf)],
             QuranGoal = enabled.FirstOrDefault(h => h.HabitKey == HabitKeys.Quran)?.DailyTarget ?? 5,
             ShowOnLeaderboard = user.ShowOnLeaderboard,
+            AllowEncouragement = user.AllowEncouragement,
             Theme = user.Theme,
             UpdatedAt = user.SettingsUpdatedAt,
         };

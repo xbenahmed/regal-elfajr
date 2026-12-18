@@ -37,8 +37,10 @@ public sealed class AdminManagementService(
         var ids = groups.Select(g => g.Id).ToList();
         var counts = (await db.GroupMembers.Where(m => ids.Contains(m.GroupId)).GroupBy(m => m.GroupId)
             .Select(g => new { g.Key, N = g.Count() }).ToListAsync(ct)).ToDictionary(x => x.Key, x => x.N);
-        var admins = (await (from a in db.GroupAdmins join u in db.Users on a.UserId equals u.Id where ids.Contains(a.GroupId)
-                             select new { a.GroupId, u.Id, u.DisplayName }).ToListAsync(ct)).GroupBy(x => x.GroupId).ToDictionary(g => g.Key, g => g.ToList());
+        var admins = scope.IsSuperAdmin
+            ? (await (from a in db.GroupAdmins join u in db.Users on a.UserId equals u.Id where ids.Contains(a.GroupId)
+                      select new { a.GroupId, u.Id, u.DisplayName }).ToListAsync(ct)).GroupBy(x => x.GroupId).ToDictionary(g => g.Key, g => g.ToList())
+            : new();
         var creatorIds = groups.Select(g => g.CreatedById).Where(id => id is not null).Select(id => id!.Value).Distinct().ToList();
         var creators = scope.IsSuperAdmin && creatorIds.Count > 0
             ? await db.Users.Where(u => creatorIds.Contains(u.Id)).ToDictionaryAsync(u => u.Id, u => u.DisplayName, ct)

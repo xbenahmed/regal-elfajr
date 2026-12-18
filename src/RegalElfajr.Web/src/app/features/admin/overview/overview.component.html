@@ -25,23 +25,27 @@
         [currentMonthName]="store.month().name"
       />
     }
-    @if (inactive(); as people) {
-      <app-inactive-card
-        [inactive]="people"
-        (message)="messageUser($event)"
-        (encourageAll)="encourageAll()"
-      />
+    @if (store.isSuperAdmin()) {
+      @if (inactive(); as people) {
+        <app-inactive-card
+          [inactive]="people"
+          (message)="messageUser($event)"
+          (encourageAll)="encourageAll()"
+        />
+      }
     }
   </div>
 </div>
 
-<section class="panel" aria-labelledby="users-title">
-  <div class="panel-head">
-    <h2 id="users-title" class="h2">المستخدمين</h2>
-    <a class="more" routerLink="/admin/users" queryParamsHandling="merge">كل المستخدمين ←</a>
-  </div>
-  <app-users-table [rows]="users()" [showEmail]="store.isSuperAdmin()" (message)="messageUser($event)" />
-</section>
+@if (store.isSuperAdmin()) {
+  <section class="panel" aria-labelledby="users-title">
+    <div class="panel-head">
+      <h2 id="users-title" class="h2">المستخدمين</h2>
+      <a class="more" routerLink="/admin/users" queryParamsHandling="merge">كل المستخدمين ←</a>
+    </div>
+    <app-users-table [rows]="users()" [showEmail]="store.isSuperAdmin()" (message)="messageUser($event)" />
+  </section>
+}
 
 @if (composeTarget(); as target) {
   <app-compose-message

@@ -70,7 +70,7 @@ export class HonorComponent {
     this.leaderboard.board(this.boardRef(), this.activeMonth())(),
   );
   protected readonly board = computed(() => this.cachedBoard()?.data ?? null);
-  protected readonly myName = computed(() => this.store.settings().name || 'أخ من رجال الفجر');
+  protected readonly myName = computed(() => this.store.settings().name || 'صديق من رجال الفجر');
 
   protected readonly subtitle = computed(() => {
     const b = this.board();

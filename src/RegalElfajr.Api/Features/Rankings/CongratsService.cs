@@ -107,6 +107,7 @@ public sealed class CongratsService(
                 Body = body,
                 CreatedAt = now,
                 CreatedById = scope.UserId,
+                IsSystemMessage = true,
             };
             db.Messages.Add(msg);
             messages.Add((row, msg));

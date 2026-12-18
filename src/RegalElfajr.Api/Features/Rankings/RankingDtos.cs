@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace RegalElfajr.Api.Features.Rankings;
 
 /// <summary>Hijri month metadata returned in every ranking response.</summary>
@@ -52,6 +54,10 @@ public sealed class LeaderboardItemDto
 
     /// <summary>True when this row belongs to the authenticated caller.</summary>
     public bool IsMe { get; init; }
+
+    /// <summary>Short-lived opaque token scoped to (group, month, user) for anonymous encouragement. Null on global boards and self row.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? RecipientToken { get; init; }
 }
 
 /// <summary>The authenticated caller's standing in the requested board.</summary>

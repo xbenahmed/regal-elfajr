@@ -28,6 +28,9 @@ public class AppUser : IdentityUser<Guid>
     /// </summary>
     public bool ShowOnLeaderboard { get; set; }
 
+    /// <summary>Opt-in to receive anonymous encouragement phrases from group members and group admins.</summary>
+    public bool AllowEncouragement { get; set; } = true;
+
     /// <summary>Theme choice synced across the user's devices (<c>light</c>, <c>dark</c>, or <c>system</c>).</summary>
     public string Theme { get; set; } = DefaultTheme;
 

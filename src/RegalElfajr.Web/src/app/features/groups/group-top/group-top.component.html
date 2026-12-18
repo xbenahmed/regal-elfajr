@@ -18,14 +18,28 @@
         <div class="row" [class.mine]="item.isMe">
           <span class="rank">{{ item.rank | arDigits }}</span>
           <span class="name">{{ nameOf(item) }}</span>
+          @if (item.recipientToken) {
+            <button type="button" class="enc-btn" (click)="openEncourage(item)">تشجيع</button>
+          }
           <span class="days">{{ daysText(item.fajrMosqueDays) | arDigits }}</span>
         </div>
       }
       @if (showExtraMe() && b.me; as myRow) {
         <div class="row mine">
           <span class="rank">{{ myRow.rank | arDigits }}</span>
-          <span class="name">{{ myName() || 'أخ من رجال الفجر' }} (إنت)</span>
+          <span class="name">{{ myName() || 'صديق من رجال الفجر' }} (إنت)</span>
           <span class="days">{{ daysText(myRow.fajrMosqueDays) | arDigits }}</span>
+        </div>
+      }
+      @if (pickerToken()) {
+        <div class="picker" role="dialog" aria-label="اختر عبارة تشجيع">
+          <p class="picker-title">تشجيع لـ «{{ pickerName() }}» (بدون اسم)</p>
+          <div class="picker-list">
+            @for (t of templates(); track t.id) {
+              <button type="button" class="picker-item" [disabled]="busy()" (click)="sendPhrase(t.id)">{{ t.text }}</button>
+            }
+          </div>
+          <button type="button" class="picker-close" (click)="closePicker()">إلغاء</button>
         </div>
       }
     }

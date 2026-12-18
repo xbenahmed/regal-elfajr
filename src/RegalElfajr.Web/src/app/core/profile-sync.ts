@@ -13,6 +13,7 @@ export function profileFromSettings(s: Settings): SyncProfileUpdate {
     enabledHabits: [...s.enabledHabits],
     quranGoal: s.quranGoal,
     showOnLeaderboard: s.showOnLeaderboard,
+    allowEncouragement: s.allowEncouragement ?? true,
     theme: s.theme,
     updatedAt: s.profileUpdatedAt ?? new Date().toISOString(),
   };
@@ -35,6 +36,7 @@ export function applyServerProfile(s: Settings, p: ProfileDto, force = false): P
     enabledHabits: [...p.enabledHabits],
     quranGoal: p.quranGoal,
     showOnLeaderboard: p.showOnLeaderboard,
+    allowEncouragement: p.allowEncouragement ?? true,
     theme: p.theme ?? 'light',
     profileUpdatedAt: p.updatedAt,
     profileDirty: false,

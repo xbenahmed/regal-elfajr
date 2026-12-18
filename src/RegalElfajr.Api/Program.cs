@@ -31,7 +31,9 @@ builder.Services.AddControllers().ConfigureApiBehaviorOptions(o =>
 builder.Services.AddScoped<AccountService>();
 builder.Services.AddScoped<RegalElfajr.Api.Features.Admin.AdminManagementService>();
 builder.Services.AddSingleton<RegalElfajr.Api.Features.Messages.MessagePushQueue>();
+builder.Services.AddSingleton<RegalElfajr.Api.Features.Messages.RecipientTokenService>();
 builder.Services.AddScoped<RegalElfajr.Api.Features.Messages.MessageService>();
+builder.Services.AddScoped<RegalElfajr.Api.Features.Messages.EncouragementService>();
 builder.Services.AddScoped<RegalElfajr.Api.Features.Messages.MessagePushDispatcher>();
 builder.Services.AddHostedService<RegalElfajr.Api.Features.Messages.MessagePushService>();
 builder.Services.AddScoped<RegalElfajr.Api.Features.Admin.AdminQueryService>();

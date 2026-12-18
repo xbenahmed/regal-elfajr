@@ -49,6 +49,28 @@
         }
       </div>
     </div>
+
+    @if (auth.signedIn()) {
+      <div class="setting">
+        <h2 class="setting-title">رسائل التشجيع</h2>
+        <div class="segmented" role="radiogroup" aria-label="استقبال رسائل التشجيع">
+          <button
+            type="button"
+            role="radio"
+            class="seg"
+            [attr.aria-checked]="store.settings().allowEncouragement !== false"
+            (click)="setAllowEncouragement(true)"
+          >مفعّل</button>
+          <button
+            type="button"
+            role="radio"
+            class="seg"
+            [attr.aria-checked]="store.settings().allowEncouragement === false"
+            (click)="setAllowEncouragement(false)"
+          >موقوف</button>
+        </div>
+      </div>
+    }
   </div>
 
   <div class="links">

@@ -29,22 +29,20 @@ public sealed class ScopeMessageTests : IAsyncLifetime
     [Fact]
     public async Task Admin_a_may_message_his_own_member_but_never_an_outsider_and_nothing_is_stored_on_refusal()
     {
-        Assert.Equal(HttpStatusCode.Created, (await _fx.A.PostAsJsonAsync("/api/admin/messages", Users(_fx.U1))).StatusCode);
-        Assert.Equal(1, await Stored());
-
-        foreach (var ids in new[] { new[] { _fx.U2 }, new[] { _fx.U1, _fx.U2 }, new[] { _fx.U4 }, new[] { _fx.SId } })
+        // Free-text admin messages are SuperAdmin-only under the encouragement-only privacy policy.
+        foreach (var ids in new[] { new[] { _fx.U1 }, new[] { _fx.U2 }, new[] { _fx.U1, _fx.U2 }, new[] { _fx.U4 }, new[] { _fx.SId } })
             Assert.Equal(HttpStatusCode.Forbidden, (await _fx.A.PostAsJsonAsync("/api/admin/messages", Users(ids))).StatusCode);
-        Assert.Equal(1, await Stored());
+        Assert.Equal(0, await Stored());
     }
 
     [Fact]
     public async Task Group_messages_follow_the_scope()
     {
-        Assert.Equal(HttpStatusCode.Created, (await _fx.A.PostAsJsonAsync("/api/admin/messages", Group(_fx.GroupA))).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await _fx.A.PostAsJsonAsync("/api/admin/messages", Group(_fx.GroupA))).StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, (await _fx.A.PostAsJsonAsync("/api/admin/messages", Group(_fx.GroupB))).StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, (await _fx.A.PostAsJsonAsync("/api/admin/messages", Group(_fx.GroupC))).StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, (await _fx.A.PostAsJsonAsync("/api/admin/messages", new { target = "all", kind = "admin", body = "x" })).StatusCode);
-        Assert.Equal(1, await Stored());
+        Assert.Equal(0, await Stored());
     }
 
     [Fact]
@@ -58,21 +56,22 @@ public sealed class ScopeMessageTests : IAsyncLifetime
     [Fact]
     public async Task The_sent_list_shows_own_and_own_groups_messages_never_another_groups()
     {
-        await _fx.A.PostAsJsonAsync("/api/admin/messages", Group(_fx.GroupA));
-        await _fx.B.PostAsJsonAsync("/api/admin/messages", Group(_fx.GroupB));
-        var list = JsonDocument.Parse(await (await _fx.A.GetAsync("/api/admin/messages")).Content.ReadAsStringAsync()).RootElement;
+        await _fx.S.PostAsJsonAsync("/api/admin/messages", Group(_fx.GroupA));
+        await _fx.S.PostAsJsonAsync("/api/admin/messages", Group(_fx.GroupB));
+        Assert.Equal(HttpStatusCode.Forbidden, (await _fx.A.GetAsync("/api/admin/messages")).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await _fx.A.GetAsync($"/api/admin/messages?groupId={_fx.GroupB}")).StatusCode);
+        var list = JsonDocument.Parse(await (await _fx.S.GetAsync($"/api/admin/messages?groupId={_fx.GroupA}")).Content.ReadAsStringAsync()).RootElement;
         Assert.Equal(1, list.GetProperty("total").GetInt32());
         Assert.Equal("A", list.GetProperty("items")[0].GetProperty("groupName").GetString());
-        Assert.Equal(HttpStatusCode.Forbidden, (await _fx.A.GetAsync($"/api/admin/messages?groupId={_fx.GroupB}")).StatusCode);
     }
 
     [Fact]
     public async Task Invalid_bodies_and_too_many_recipients_are_400()
     {
-        Assert.Equal(HttpStatusCode.BadRequest, (await _fx.A.PostAsJsonAsync("/api/admin/messages", new { target = "users", userIds = new[] { _fx.U1 }, kind = "admin", body = new string('ا', 501) })).StatusCode);
-        Assert.Equal(HttpStatusCode.BadRequest, (await _fx.A.PostAsJsonAsync("/api/admin/messages", new { target = "users", userIds = new[] { _fx.U1 }, kind = "admin", body = "   " })).StatusCode);
-        Assert.Equal(HttpStatusCode.BadRequest, (await _fx.A.PostAsJsonAsync("/api/admin/messages", new { target = "users", userIds = Enumerable.Range(0, 501).Select(_ => Guid.NewGuid()), kind = "admin", body = "x" })).StatusCode);
-        Assert.Equal(HttpStatusCode.BadRequest, (await _fx.A.PostAsJsonAsync("/api/admin/messages", new { target = "users", userIds = Array.Empty<Guid>(), kind = "admin", body = "x" })).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await _fx.S.PostAsJsonAsync("/api/admin/messages", new { target = "users", userIds = new[] { _fx.U1 }, kind = "admin", body = new string('ا', 501) })).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await _fx.S.PostAsJsonAsync("/api/admin/messages", new { target = "users", userIds = new[] { _fx.U1 }, kind = "admin", body = "   " })).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await _fx.S.PostAsJsonAsync("/api/admin/messages", new { target = "users", userIds = Enumerable.Range(0, 501).Select(_ => Guid.NewGuid()), kind = "admin", body = "x" })).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await _fx.S.PostAsJsonAsync("/api/admin/messages", new { target = "users", userIds = Array.Empty<Guid>(), kind = "admin", body = "x" })).StatusCode);
         Assert.Equal(0, await Stored());
     }
 

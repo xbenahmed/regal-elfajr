@@ -45,7 +45,7 @@ public sealed class GroupsApiTests : IDisposable
         var body = await Json(ok);
         Assert.Equal("نور", body.GetProperty("name").GetString());
         Assert.False(body.GetProperty("alreadyMember").GetBoolean());
-        Assert.Equal(["أحمد"], body.GetProperty("admins").EnumerateArray().Select(x => x.GetString()!).ToArray());
+        Assert.Empty(body.GetProperty("admins").EnumerateArray());
         Assert.Equal(["admins", "alreadyMember", "kind", "memberCount", "name", "place"], Names(body));
 
         Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync("/api/groups/preview?code=NOPE-AAAA0")).StatusCode);

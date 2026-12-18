@@ -666,3 +666,215 @@ END;
 COMMIT;
 GO
 
+BEGIN TRANSACTION;
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261218205118_AddEncouragementTemplatesAndReports'
+)
+BEGIN
+    ALTER TABLE [Messages] ADD [IsSystemMessage] bit NOT NULL DEFAULT CAST(0 AS bit);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261218205118_AddEncouragementTemplatesAndReports'
+)
+BEGIN
+    ALTER TABLE [AspNetUsers] ADD [AllowEncouragement] bit NOT NULL DEFAULT CAST(1 AS bit);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261218205118_AddEncouragementTemplatesAndReports'
+)
+BEGIN
+    CREATE TABLE [EncouragementTemplates] (
+        [Id] int NOT NULL IDENTITY,
+        [Category] varchar(24) NOT NULL,
+        [Text] nvarchar(120) NOT NULL,
+        [IsActive] bit NOT NULL,
+        [SortOrder] int NOT NULL,
+        CONSTRAINT [PK_EncouragementTemplates] PRIMARY KEY ([Id])
+    );
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261218205118_AddEncouragementTemplatesAndReports'
+)
+BEGIN
+    CREATE TABLE [GroupReports] (
+        [Id] bigint NOT NULL IDENTITY,
+        [GroupId] uniqueidentifier NOT NULL,
+        [ReporterUserId] uniqueidentifier NOT NULL,
+        [Reason] varchar(32) NOT NULL,
+        [Note] nvarchar(200) NULL,
+        [CairoDate] date NOT NULL,
+        [CreatedAt] datetimeoffset NOT NULL,
+        [ResolvedAt] datetimeoffset NULL,
+        [ResolvedById] uniqueidentifier NULL,
+        CONSTRAINT [PK_GroupReports] PRIMARY KEY ([Id]),
+        CONSTRAINT [FK_GroupReports_AspNetUsers_ReporterUserId] FOREIGN KEY ([ReporterUserId]) REFERENCES [AspNetUsers] ([Id]),
+        CONSTRAINT [FK_GroupReports_AspNetUsers_ResolvedById] FOREIGN KEY ([ResolvedById]) REFERENCES [AspNetUsers] ([Id]),
+        CONSTRAINT [FK_GroupReports_Groups_GroupId] FOREIGN KEY ([GroupId]) REFERENCES [Groups] ([Id]) ON DELETE CASCADE
+    );
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261218205118_AddEncouragementTemplatesAndReports'
+)
+BEGIN
+    CREATE TABLE [EncouragementLogs] (
+        [Id] bigint NOT NULL IDENTITY,
+        [SenderId] uniqueidentifier NOT NULL,
+        [RecipientId] uniqueidentifier NOT NULL,
+        [GroupId] uniqueidentifier NOT NULL,
+        [TemplateId] int NOT NULL,
+        [CairoDate] date NOT NULL,
+        [CreatedAt] datetimeoffset NOT NULL,
+        CONSTRAINT [PK_EncouragementLogs] PRIMARY KEY ([Id]),
+        CONSTRAINT [FK_EncouragementLogs_AspNetUsers_RecipientId] FOREIGN KEY ([RecipientId]) REFERENCES [AspNetUsers] ([Id]),
+        CONSTRAINT [FK_EncouragementLogs_AspNetUsers_SenderId] FOREIGN KEY ([SenderId]) REFERENCES [AspNetUsers] ([Id]),
+        CONSTRAINT [FK_EncouragementLogs_EncouragementTemplates_TemplateId] FOREIGN KEY ([TemplateId]) REFERENCES [EncouragementTemplates] ([Id]) ON DELETE NO ACTION,
+        CONSTRAINT [FK_EncouragementLogs_Groups_GroupId] FOREIGN KEY ([GroupId]) REFERENCES [Groups] ([Id]) ON DELETE CASCADE
+    );
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261218205118_AddEncouragementTemplatesAndReports'
+)
+BEGIN
+    CREATE TABLE [GroupInactiveEncourageLogs] (
+        [Id] bigint NOT NULL IDENTITY,
+        [GroupId] uniqueidentifier NOT NULL,
+        [CairoDate] date NOT NULL,
+        [TemplateId] int NOT NULL,
+        [SentCount] int NOT NULL,
+        [TriggeredById] uniqueidentifier NULL,
+        [CreatedAt] datetimeoffset NOT NULL,
+        CONSTRAINT [PK_GroupInactiveEncourageLogs] PRIMARY KEY ([Id]),
+        CONSTRAINT [FK_GroupInactiveEncourageLogs_AspNetUsers_TriggeredById] FOREIGN KEY ([TriggeredById]) REFERENCES [AspNetUsers] ([Id]),
+        CONSTRAINT [FK_GroupInactiveEncourageLogs_EncouragementTemplates_TemplateId] FOREIGN KEY ([TemplateId]) REFERENCES [EncouragementTemplates] ([Id]) ON DELETE NO ACTION,
+        CONSTRAINT [FK_GroupInactiveEncourageLogs_Groups_GroupId] FOREIGN KEY ([GroupId]) REFERENCES [Groups] ([Id]) ON DELETE CASCADE
+    );
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261218205118_AddEncouragementTemplatesAndReports'
+)
+BEGIN
+    IF EXISTS (SELECT * FROM [sys].[identity_columns] WHERE [name] IN (N'Id', N'Category', N'IsActive', N'SortOrder', N'Text') AND [object_id] = OBJECT_ID(N'[EncouragementTemplates]'))
+        SET IDENTITY_INSERT [EncouragementTemplates] ON;
+    EXEC(N'INSERT INTO [EncouragementTemplates] ([Id], [Category], [IsActive], [SortOrder], [Text])
+    VALUES (1, ''encourage'', CAST(1 AS bit), 1, N''شِد حيلك يا بطل''),
+    (2, ''encourage'', CAST(1 AS bit), 2, N''ربنا يثبّتك''),
+    (3, ''after_prayer'', CAST(1 AS bit), 3, N''تقبّل الله''),
+    (4, ''inactive'', CAST(1 AS bit), 4, N''إنت فين؟ مختفي ليه؟''),
+    (5, ''general'', CAST(1 AS bit), 5, N''جزاك الله خيرًا'')');
+    IF EXISTS (SELECT * FROM [sys].[identity_columns] WHERE [name] IN (N'Id', N'Category', N'IsActive', N'SortOrder', N'Text') AND [object_id] = OBJECT_ID(N'[EncouragementTemplates]'))
+        SET IDENTITY_INSERT [EncouragementTemplates] OFF;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261218205118_AddEncouragementTemplatesAndReports'
+)
+BEGIN
+    CREATE INDEX [IX_EncouragementLogs_GroupId] ON [EncouragementLogs] ([GroupId]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261218205118_AddEncouragementTemplatesAndReports'
+)
+BEGIN
+    CREATE INDEX [IX_EncouragementLogs_RecipientId] ON [EncouragementLogs] ([RecipientId]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261218205118_AddEncouragementTemplatesAndReports'
+)
+BEGIN
+    CREATE INDEX [IX_EncouragementLogs_SenderId_CairoDate] ON [EncouragementLogs] ([SenderId], [CairoDate]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261218205118_AddEncouragementTemplatesAndReports'
+)
+BEGIN
+    CREATE UNIQUE INDEX [IX_EncouragementLogs_SenderId_RecipientId_CairoDate] ON [EncouragementLogs] ([SenderId], [RecipientId], [CairoDate]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261218205118_AddEncouragementTemplatesAndReports'
+)
+BEGIN
+    CREATE INDEX [IX_EncouragementLogs_TemplateId] ON [EncouragementLogs] ([TemplateId]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261218205118_AddEncouragementTemplatesAndReports'
+)
+BEGIN
+    CREATE UNIQUE INDEX [IX_GroupInactiveEncourageLogs_GroupId_CairoDate] ON [GroupInactiveEncourageLogs] ([GroupId], [CairoDate]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261218205118_AddEncouragementTemplatesAndReports'
+)
+BEGIN
+    CREATE INDEX [IX_GroupInactiveEncourageLogs_TemplateId] ON [GroupInactiveEncourageLogs] ([TemplateId]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261218205118_AddEncouragementTemplatesAndReports'
+)
+BEGIN
+    CREATE INDEX [IX_GroupInactiveEncourageLogs_TriggeredById] ON [GroupInactiveEncourageLogs] ([TriggeredById]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261218205118_AddEncouragementTemplatesAndReports'
+)
+BEGIN
+    CREATE INDEX [IX_GroupReports_GroupId_ReporterUserId_ResolvedAt] ON [GroupReports] ([GroupId], [ReporterUserId], [ResolvedAt]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261218205118_AddEncouragementTemplatesAndReports'
+)
+BEGIN
+    CREATE INDEX [IX_GroupReports_ReporterUserId_CairoDate] ON [GroupReports] ([ReporterUserId], [CairoDate]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261218205118_AddEncouragementTemplatesAndReports'
+)
+BEGIN
+    CREATE INDEX [IX_GroupReports_ResolvedById] ON [GroupReports] ([ResolvedById]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261218205118_AddEncouragementTemplatesAndReports'
+)
+BEGIN
+    INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+    VALUES (N'20261218205118_AddEncouragementTemplatesAndReports', N'10.0.16');
+END;
+
+COMMIT;
+GO
+

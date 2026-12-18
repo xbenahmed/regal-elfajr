@@ -30,12 +30,8 @@ public sealed class ScopeReadTests : IAsyncLifetime
     [Fact]
     public async Task Admin_a_lists_only_u1_and_u3_and_u3_shows_only_group_A()
     {
-        var json = await Json(await _fx.A.GetAsync("/api/admin/users"));
-        var rows = json.GetProperty("items").EnumerateArray().ToList();
-        Assert.Equal(new[] { _fx.U1, _fx.U3 }.Order(), rows.Select(r => r.GetProperty("id").GetGuid()).Order());
-        var u3 = rows.Single(r => r.GetProperty("id").GetGuid() == _fx.U3);
-        Assert.Equal(["A"], u3.GetProperty("groups").EnumerateArray().Select(g => g.GetString()!).ToArray());
-        Assert.All(rows, r => Assert.Equal(JsonValueKind.Null, r.GetProperty("email").ValueKind));
+        // Member list is SuperAdmin-only under the privacy policy.
+        Assert.Equal(HttpStatusCode.Forbidden, (await _fx.A.GetAsync("/api/admin/users")).StatusCode);
     }
 
     [Theory]
@@ -43,25 +39,18 @@ public sealed class ScopeReadTests : IAsyncLifetime
     public async Task Admin_a_cannot_scope_to_another_group(string which)
     {
         var id = which switch { "B" => _fx.GroupB.ToString(), "C" => _fx.GroupC.ToString(), _ => "none" };
-        foreach (var path in new[] { "users", "overview", "inactive" })
-        {
-            var response = await _fx.A.GetAsync($"/api/admin/{path}?groupId={id}");
-            Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
-            Assert.Equal("out_of_scope", (await Json(response)).GetProperty("code").GetString());
-        }
+        var overview = await _fx.A.GetAsync($"/api/admin/overview?groupId={id}");
+        Assert.Equal(HttpStatusCode.Forbidden, overview.StatusCode);
+        Assert.Equal("out_of_scope", (await Json(overview)).GetProperty("code").GetString());
+        Assert.Equal(HttpStatusCode.Forbidden, (await _fx.A.GetAsync($"/api/admin/users?groupId={id}")).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await _fx.A.GetAsync($"/api/admin/inactive?groupId={id}")).StatusCode);
     }
 
     [Fact]
     public async Task Reports_of_users_outside_the_scope_are_404_and_u3_is_clipped_to_the_join_day()
     {
-        foreach (var other in new[] { _fx.U2, _fx.U4, _fx.SId })
-            Assert.Equal(HttpStatusCode.NotFound, (await _fx.A.GetAsync($"/api/admin/users/{other}/report")).StatusCode);
-
-        var report = await Json(await _fx.A.GetAsync($"/api/admin/users/{_fx.U3}/report"));
-        Assert.Equal(Today().ToString("yyyy-MM-dd"), report.GetProperty("visibleFrom").GetString());
-        var dates = report.GetProperty("logs").EnumerateArray().Select(l => l.GetProperty("date").GetString()).ToList();
-        Assert.Equal([Today().ToString("yyyy-MM-dd")], dates);
-        Assert.Equal(JsonValueKind.Null, report.GetProperty("user").GetProperty("email").ValueKind);
+        foreach (var target in new[] { _fx.U1, _fx.U2, _fx.U3, _fx.U4, _fx.SId })
+            Assert.Equal(HttpStatusCode.Forbidden, (await _fx.A.GetAsync($"/api/admin/users/{target}/report")).StatusCode);
     }
 
     [Fact]
@@ -80,30 +69,23 @@ public sealed class ScopeReadTests : IAsyncLifetime
     [Fact]
     public async Task Inactive_excludes_users_outside_the_scope()
     {
-        var ids = await UserIds(_fx.A, "/api/admin/inactive?days=2");
-        Assert.DoesNotContain(_fx.U2, ids);
-        Assert.DoesNotContain(_fx.U4, ids);
+        Assert.Equal(HttpStatusCode.Forbidden, (await _fx.A.GetAsync("/api/admin/inactive?days=2")).StatusCode);
     }
 
     [Fact]
     public async Task Search_never_finds_outsiders_or_emails_for_a_group_admin()
     {
-        // Everyone is named «أحمد»: a search still returns only the two members of A.
-        Assert.Equal(2, (await Names(_fx.A, "/api/admin/users?q=" + Uri.EscapeDataString("أحمد"))).Count);
-        // Emails are not searchable by a group admin: u1's email matches nothing.
-        Assert.Empty(await Names(_fx.A, "/api/admin/users?q=u1%40x.com"));
-        // The super admin can.
+        Assert.Equal(HttpStatusCode.Forbidden, (await _fx.A.GetAsync("/api/admin/users?q=" + Uri.EscapeDataString("أحمد"))).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await _fx.A.GetAsync("/api/admin/users?q=u1%40x.com")).StatusCode);
         Assert.NotEmpty(await Names(_fx.S, "/api/admin/users?q=u1%40x.com"));
     }
 
     [Fact]
     public async Task Admin_b_sees_u2_and_u3_with_the_older_history()
     {
-        var ids = await UserIds(_fx.B, "/api/admin/users");
-        Assert.Equal(new[] { _fx.U2, _fx.U3 }.Order(), ids.Order());
-        var report = await Json(await _fx.B.GetAsync($"/api/admin/users/{_fx.U3}/report?from={Today().AddDays(-29):yyyy-MM-dd}&to={Today():yyyy-MM-dd}"));
-        Assert.Equal(3, report.GetProperty("logs").GetArrayLength()); // days -15, -5, today are all after B's -20 start
-        Assert.Equal(Today().AddDays(-20).ToString("yyyy-MM-dd"), report.GetProperty("visibleFrom").GetString());
+        Assert.Equal(HttpStatusCode.Forbidden, (await _fx.B.GetAsync("/api/admin/users")).StatusCode);
+        var o = await Json(await _fx.B.GetAsync("/api/admin/overview"));
+        Assert.Equal(2, o.GetProperty("totalUsers").GetInt32());
     }
 
     [Fact]
@@ -127,14 +109,15 @@ public sealed class ScopeReadTests : IAsyncLifetime
     {
         using (var scope = _fx.F.Services.CreateScope())
             await scope.ServiceProvider.GetRequiredService<AppDbContext>().GroupMembers.Where(m => m.UserId == _fx.U1).ExecuteDeleteAsync();
-        Assert.Equal(HttpStatusCode.NotFound, (await _fx.A.GetAsync($"/api/admin/users/{_fx.U1}/report")).StatusCode);
-        Assert.DoesNotContain(_fx.U1, await UserIds(_fx.A, "/api/admin/users"));
+        var o = await Json(await _fx.A.GetAsync("/api/admin/overview"));
+        Assert.Equal(1, o.GetProperty("totalUsers").GetInt32());
+        Assert.Equal(HttpStatusCode.Forbidden, (await _fx.A.GetAsync($"/api/admin/users/{_fx.U1}/report")).StatusCode);
     }
 
     [Fact]
     public async Task A_demoted_admins_same_cookie_gets_403_and_plain_users_and_anonymous_are_refused()
     {
-        string[] gets = ["/api/admin/me", "/api/admin/overview", "/api/admin/users", "/api/admin/inactive"];
+        string[] gets = ["/api/admin/me", "/api/admin/overview"];
         foreach (var url in gets)
         {
             Assert.Equal(HttpStatusCode.OK, (await _fx.A.GetAsync(url)).StatusCode);

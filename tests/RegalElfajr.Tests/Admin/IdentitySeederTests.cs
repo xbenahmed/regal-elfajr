@@ -61,13 +61,21 @@ public sealed class IdentitySeederTests
     {
         using var f = Factory("root@example.com", "seed-pass-1");
         await IdentitySeeder.SeedAsync(f.Services, default);
+
+        using (var scope = f.Services.CreateScope())
+        {
+            var users = scope.ServiceProvider.GetRequiredService<UserManager<AppUser>>();
+            var user = (await users.FindByEmailAsync("root@example.com"))!;
+            Assert.True((await users.ChangePasswordAsync(user, "seed-pass-1", "changed-pass-2")).Succeeded);
+        }
+
+        // Re-running the seeder with the original SuperAdmin:Password must never overwrite the changed password.
         await IdentitySeeder.SeedAsync(f.Services, default);
         Assert.Equal(1, (await Counts(f)).Users);
 
-        using var other = new ApiFactory(config: new() { ["SuperAdmin:Email"] = "root@example.com", ["SuperAdmin:Password"] = "different-pass-2" });
-        // A different password in config must not change an existing account (same database is not shared, so assert on f).
         using var client = f.CreateApiClient();
-        Assert.Equal(System.Net.HttpStatusCode.OK, (await client.PostLogin("root@example.com", "seed-pass-1")).StatusCode);
+        Assert.Equal(System.Net.HttpStatusCode.OK, (await client.PostLogin("root@example.com", "changed-pass-2")).StatusCode);
+        Assert.Equal(System.Net.HttpStatusCode.Unauthorized, (await client.PostLogin("root@example.com", "seed-pass-1")).StatusCode);
     }
 
     [Fact]

@@ -32,8 +32,8 @@ const ROLE_CARDS: readonly RoleCard[] = [
     title: 'أدمن المجموعة',
     highlighted: false,
     items: [
-      'يشوف أعضاء مجموعاته بس وتقاريرهم',
-      'يبعت لأعضاء مجموعاته',
+      'يشوف إحصائيات مجمّعة لمجموعاته بس (بدون أسماء أو تقارير فردية)',
+      'يبعت عبارة «شجّع المتغيبين» مرة يوميًا بدون أسماء',
       'يراجع ويبعت تهاني أوائل مجموعته',
       'يطلّع كود دعوة جديد لمجموعته',
     ],
@@ -152,8 +152,59 @@ export class AdminGroupsComponent {
       this.groups.set(result.value.items);
       this.ungroupedCount.set(result.value.ungroupedCount);
       this.loaded.set(true);
+      if (this.store.canManageAll()) {
+        const [t, r] = await Promise.all([this.api.templates(), this.api.groupReports()]);
+        if (t.ok) this.templates.set(t.value);
+        if (r.ok) this.reports.set(r.value);
+      }
     } else {
       this.error.set(result.error);
+    }
+  }
+
+  protected readonly templates = signal<import('../admin.models').AdminTemplate[]>([]);
+  protected readonly reports = signal<import('../admin.models').AdminGroupReport[]>([]);
+  protected readonly newTemplateText = signal('');
+  protected readonly actionMsg = signal<string | null>(null);
+
+  protected async encourageInactive(group: AdminGroup): Promise<void> {
+    this.actionMsg.set(null);
+    const res = await this.api.encourageInactive(group.id, 4, 3);
+    if (res.ok) {
+      this.actionMsg.set(`تم إرسال تشجيع لـ ${res.value.sent} من المتغيبين بدون أسماء.`);
+    } else {
+      this.actionMsg.set(authErrorText(res.error));
+    }
+  }
+
+  protected async addTemplate(): Promise<void> {
+    const text = this.newTemplateText().trim();
+    if (text.length < 2) return;
+    const res = await this.api.createTemplate({ category: 'general', text, isActive: true, sortOrder: this.templates().length + 1 });
+    if (res.ok) {
+      this.templates.set([...this.templates(), res.value]);
+      this.newTemplateText.set('');
+    }
+  }
+
+  protected async disableTemplate(id: number): Promise<void> {
+    const res = await this.api.disableTemplate(id);
+    if (res.ok) {
+      this.templates.update(list => list.map(t => (t.id === id ? { ...t, isActive: false } : t)));
+    }
+  }
+
+  protected async disableReportedGroup(reportId: number): Promise<void> {
+    const res = await this.api.disableReportedGroup(reportId);
+    if (res.ok) {
+      this.reload();
+    }
+  }
+
+  protected async dismissReport(reportId: number): Promise<void> {
+    const res = await this.api.dismissGroupReport(reportId);
+    if (res.ok) {
+      this.reports.update(list => list.filter(r => r.id !== reportId));
     }
   }
 }

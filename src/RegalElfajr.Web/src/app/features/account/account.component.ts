@@ -61,6 +61,10 @@ export class AccountComponent {
     void this.store.setSetting('digits', value);
   }
 
+  protected setAllowEncouragement(value: boolean): void {
+    void this.store.setSetting('allowEncouragement', value);
+  }
+
   protected installApp(): void {
     void this.installer.install();
   }

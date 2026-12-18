@@ -83,5 +83,5 @@ dotnet ef migrations script --idempotent --project src/RegalElfajr.Api --output 
 ## ٧. فحص ما بعد النشر
 
 1. افتح `https://yourapp.runasp.net/api/health` وتأكد من عودة `{ "status": "ok" }`.
-2. سجّل الدخول بحساب السوبر أدمن المضبوط في `SuperAdmin__Email`، ثم اختبر المزامنة (`/today`) والإشعارات (`/account`) ولوحة الشرف (`/honor`).
-3. احذف `SuperAdmin__Password` من متغيرات البيئة بعد تأكيد إنشاء الحساب.
+2. سجّل الدخول بحساب السوبر أدمن المضبوط في `SuperAdmin__Email`، ثم **غيّر كلمة المرور فورًا من صفحة «حسابي ← تغيير كلمة المرور»**. الإعداد `SuperAdmin__Password` يُستخدم فقط لإنشاء الحساب لأول مرة ولا يعيد ضبط كلمة المرور عند إعادة التشغيل أبدًا.
+3. اختبر المزامنة (`/today`) والإشعارات (`/account`) ولوحة الشرف (`/honor`)، واحذف `SuperAdmin__Password` من متغيرات البيئة بعد تأكيد إنشاء الحساب وتغيير كلمة المرور.

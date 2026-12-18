@@ -38,7 +38,21 @@ public sealed class AdminQueryService(AppDbContext db, TimeProvider time)
         var name = await db.Users.Where(u => u.Id == scope.UserId).Select(u => u.DisplayName).FirstOrDefaultAsync(ct) ?? string.Empty;
         var groups = await ScopeQueries.VisibleGroups(db, scope).Where(g => g.IsActive).OrderBy(g => g.Name)
             .Select(g => new AdminGroupRef { Id = g.Id, Name = g.Name }).ToListAsync(ct);
-        return new AdminMeDto { IsSuperAdmin = scope.IsSuperAdmin, DisplayName = name, Groups = groups };
+        var full = scope.IsSuperAdmin;
+        return new AdminMeDto
+        {
+            Capabilities = new AdminCapabilitiesDto
+            {
+                Broadcast = full,
+                ManageTemplates = full,
+                ManageAllGroups = full,
+                ManageUsers = full,
+                ManageReports = full,
+                ManageSettings = full,
+            },
+            DisplayName = name,
+            Groups = groups,
+        };
     }
 
     public async Task<OverviewDto> OverviewAsync(AdminScope scope, ScopeFilter filter, DateOnly from, DateOnly to, CancellationToken ct)

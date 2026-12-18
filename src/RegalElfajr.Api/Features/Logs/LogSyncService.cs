@@ -149,6 +149,7 @@ public sealed class LogSyncService(AppDbContext db, TimeProvider time, IOptions<
             DisplayName = update.DisplayName, AvatarKey = update.AvatarKey, Governorate = update.Governorate,
             EnabledHabits = update.EnabledHabits, QuranGoal = update.QuranGoal, ShowOnLeaderboard = update.ShowOnLeaderboard,
             Theme = update.Theme,
+            AllowEncouragement = update.AllowEncouragement,
         };
         if (!ProfileRules.IsValid(input)) return true;
 
@@ -161,6 +162,7 @@ public sealed class LogSyncService(AppDbContext db, TimeProvider time, IOptions<
         user.Governorate = input.Governorate;
         user.ShowOnLeaderboard = input.ShowOnLeaderboard!.Value;
         if (input.Theme is not null) user.Theme = input.Theme;
+        if (input.AllowEncouragement is not null) user.AllowEncouragement = input.AllowEncouragement.Value;
         user.SettingsUpdatedAt = stamp;
 
         var habits = await db.UserHabits.Where(h => h.UserId == user.Id).ToListAsync(ct);

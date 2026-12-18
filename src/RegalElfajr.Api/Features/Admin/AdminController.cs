@@ -34,6 +34,7 @@ public class AdminController(AdminQueryService queries, IGroupScope scopes) : Co
     }
 
     [HttpGet("users")]
+    [Authorize(Policy = AdminPolicies.SuperAdminOnly)]
     public async Task<IActionResult> Users([FromQuery] string? groupId, [FromQuery] string? q, [FromQuery] string? status,
         [FromQuery] string? from, [FromQuery] string? to, [FromQuery] int page = 1, CancellationToken ct = default)
     {
@@ -46,6 +47,7 @@ public class AdminController(AdminQueryService queries, IGroupScope scopes) : Co
     }
 
     [HttpGet("users/{id:guid}/report")]
+    [Authorize(Policy = AdminPolicies.SuperAdminOnly)]
     public async Task<IActionResult> Report(Guid id, [FromQuery] string? from, [FromQuery] string? to, CancellationToken ct)
     {
         if (queries.ParseRange(from, to) is not { } range) return Fail(AuthCodes.InvalidInput);
@@ -54,6 +56,7 @@ public class AdminController(AdminQueryService queries, IGroupScope scopes) : Co
     }
 
     [HttpGet("inactive")]
+    [Authorize(Policy = AdminPolicies.SuperAdminOnly)]
     public async Task<IActionResult> Inactive([FromQuery] string? groupId, [FromQuery] int days = 3, CancellationToken ct = default)
     {
         var scope = await scopes.CurrentAsync(ct);

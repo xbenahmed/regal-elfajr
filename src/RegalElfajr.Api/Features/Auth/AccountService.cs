@@ -37,6 +37,7 @@ public sealed class AccountService(
             AvatarKey = profile.AvatarKey,
             Governorate = profile.Governorate,
             ShowOnLeaderboard = profile.ShowOnLeaderboard!.Value,
+            AllowEncouragement = profile.AllowEncouragement ?? true,
             Theme = profile.Theme ?? AppUser.DefaultTheme,
             CreatedAt = now,
             LastSeenAt = now,
@@ -161,6 +162,10 @@ public sealed class AccountService(
         await db.UserHabits.Where(h => h.UserId == userId).ExecuteDeleteAsync(ct);
         // Second cascade paths are NoAction in the model (SQL Server), so clean up by hand.
         await db.MessageReads.Where(r => r.UserId == userId).ExecuteDeleteAsync(ct);
+        await db.EncouragementLogs.Where(l => l.SenderId == userId || l.RecipientId == userId).ExecuteDeleteAsync(ct);
+        await db.GroupReports.Where(r => r.ReporterUserId == userId).ExecuteDeleteAsync(ct);
+        await db.GroupReports.Where(r => r.ResolvedById == userId).ExecuteUpdateAsync(s => s.SetProperty(r => r.ResolvedById, (Guid?)null), ct);
+        await db.GroupInactiveEncourageLogs.Where(b => b.TriggeredById == userId).ExecuteUpdateAsync(s => s.SetProperty(b => b.TriggeredById, (Guid?)null), ct);
         await db.GroupMembers.Where(m => m.UserId == userId).ExecuteDeleteAsync(ct);
         await db.GroupAdmins.Where(a => a.UserId == userId).ExecuteDeleteAsync(ct);
         await db.Messages.Where(m => m.CreatedById == userId).ExecuteUpdateAsync(s => s.SetProperty(m => m.CreatedById, (Guid?)null), ct);

@@ -36,7 +36,24 @@ public class AdminRankingsController(RankingService rankings, CongratsService co
         }
 
         var (err, board) = await rankings.AdminBoardAsync(scope, filter!.Value.GroupId, hy, hm, ct);
-        return err is not null ? RankingMonthQuery.ToFailureResult(err) : Ok(board);
+        if (err is not null) return RankingMonthQuery.ToFailureResult(err);
+        if (!scope.IsSuperAdmin && board is not null)
+        {
+            // Group admins see aggregate ranking counts only — never member names or rows.
+            board = new AdminRankingDto
+            {
+                Month = board.Month,
+                Scope = board.Scope,
+                Group = board.Group,
+                TopN = board.TopN,
+                RankedCount = board.RankedCount,
+                CanSend = board.CanSend,
+                SentCount = board.SentCount,
+                ReadCount = board.ReadCount,
+                Items = [],
+            };
+        }
+        return Ok(board);
     }
 
     [HttpPost("{hy:int}/{hm:int}/send-congrats")]

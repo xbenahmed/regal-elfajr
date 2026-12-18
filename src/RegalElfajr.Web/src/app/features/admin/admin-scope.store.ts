@@ -24,7 +24,8 @@ export class AdminScopeStore {
 
   readonly me: Signal<AdminMe | null> = this.meState.asReadonly();
   readonly meError: Signal<AuthError | null> = this.meErrorState.asReadonly();
-  readonly isSuperAdmin = computed(() => this.me()?.isSuperAdmin ?? false);
+  readonly canManageAll = computed(() => this.me()?.capabilities.manageAllGroups ?? false);
+  readonly isSuperAdmin = this.canManageAll;
 
   private readonly scopeState = signal<AdminScopeValue>(this.readScope());
   readonly scope: Signal<AdminScopeValue> = this.scopeState.asReadonly();

@@ -130,10 +130,11 @@ export class OverviewComponent {
     const congratsScope = this.resolveCongratsScope(scope);
     const prevMonth = currentAndPrevious(this.hijri.today()).previous;
 
+    const full = this.store.canManageAll();
     const [overview, inactive, users, congrats] = await Promise.all([
       this.api.overview(scope, range),
-      this.api.inactive(scope, INACTIVE_DAYS),
-      this.api.users(scope, { range, page: 1 }),
+      full ? this.api.inactive(scope, INACTIVE_DAYS) : Promise.resolve(null),
+      full ? this.api.users(scope, { range, page: 1 }) : Promise.resolve(null),
       congratsScope ? this.api.rankings(prevMonth, congratsScope) : Promise.resolve(null),
     ]);
     if (id !== this.latestLoad) {
@@ -146,15 +147,19 @@ export class OverviewComponent {
     } else {
       failure = overview.error;
     }
-    if (inactive.ok) {
-      this.inactive.set(inactive.value);
-    } else {
-      failure ??= inactive.error;
+    if (inactive) {
+      if (inactive.ok) {
+        this.inactive.set(inactive.value);
+      } else {
+        failure ??= inactive.error;
+      }
     }
-    if (users.ok) {
-      this.users.set(users.value.items.slice(0, USER_ROWS));
-    } else {
-      failure ??= users.error;
+    if (users) {
+      if (users.ok) {
+        this.users.set(users.value.items.slice(0, USER_ROWS));
+      } else {
+        failure ??= users.error;
+      }
     }
     this.congratsHint.set(this.shouldShowHint(scope));
     this.congratsRanking.set(congrats && congrats.ok ? congrats.value : null);

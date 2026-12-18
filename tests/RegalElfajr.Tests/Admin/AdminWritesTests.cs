@@ -31,9 +31,10 @@ public sealed class AdminWritesTests : IAsyncLifetime
     [Fact]
     public async Task A_group_admin_resets_only_plain_members_of_his_own_groups()
     {
-        Assert.Equal(HttpStatusCode.OK, (await Reset(_fx.A, _fx.U1)).StatusCode);
-        Assert.Equal(HttpStatusCode.NotFound, (await Reset(_fx.A, _fx.U2)).StatusCode);
-        Assert.Equal(HttpStatusCode.NotFound, (await Reset(_fx.A, _fx.U4)).StatusCode);
+        // Password resets are SuperAdmin-only under the privacy policy.
+        Assert.Equal(HttpStatusCode.Forbidden, (await Reset(_fx.A, _fx.U1)).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await Reset(_fx.A, _fx.U2)).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await Reset(_fx.A, _fx.U4)).StatusCode);
     }
 
     [Fact]
@@ -41,10 +42,8 @@ public sealed class AdminWritesTests : IAsyncLifetime
     {
         await AddMemberAsync(_fx.F, _fx.GroupA, _fx.BId);
         await AddMemberAsync(_fx.F, _fx.GroupA, _fx.SId);
-        var admin = await Reset(_fx.A, _fx.BId);
-        Assert.Equal(HttpStatusCode.Forbidden, admin.StatusCode);
-        Assert.Equal("out_of_scope", await Code(admin));
-        Assert.Equal(HttpStatusCode.BadRequest, (await Reset(_fx.A, _fx.SId)).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await Reset(_fx.A, _fx.BId)).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await Reset(_fx.A, _fx.SId)).StatusCode);
     }
 
     [Fact]

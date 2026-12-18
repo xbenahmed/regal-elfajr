@@ -26,6 +26,7 @@
             [error]="confirmError()"
             (confirmed)="confirmJoin()"
             (cancelled)="cancelJoin()"
+            (reported)="submitPreviewReport(join.code)"
           />
         } @else if (joinedName(); as name) {
           <p class="joined" role="status">أهلًا بيك في «{{ name }}»</p>
@@ -74,7 +75,7 @@
                 <path d="M4 5h16v11H9l-5 4z" />
               </svg>
               <div class="latest-body">
-                <p class="latest-meta">رسالة من {{ message.fromName ?? 'المشرف' }} · {{ dayOf(message.createdAt) | arDigits }}</p>
+                <p class="latest-meta">{{ message.fromName ? ('رسالة من ' + message.fromName) : 'تشجيع من صديق في مجموعتك' }} · {{ dayOf(message.createdAt) | arDigits }}</p>
                 @if (message.title) {
                   <p class="latest-title">{{ message.title }}</p>
                 }
@@ -86,7 +87,17 @@
 
           <app-invite-card [group]="group" />
 
-          <button type="button" class="leave" (click)="openLeave(group)">اخرج من المجموعة</button>
+          <div class="group-footer-actions">
+            <button type="button" class="leave" (click)="openLeave(group)">اخرج من المجموعة</button>
+            <button type="button" class="leave" (click)="reportOpen.set(!reportOpen())">إبلاغ</button>
+          </div>
+          @if (reportOpen()) {
+            <div class="report-box" role="region" aria-label="إبلاغ عن المجموعة">
+              <button type="button" class="add" [disabled]="reportBusy()" (click)="reportReason.set('inappropriate_name'); submitReport(group.id)">اسم غير لائق</button>
+              <button type="button" class="add" [disabled]="reportBusy()" (click)="reportReason.set('spam'); submitReport(group.id)">سبام</button>
+              <button type="button" class="add" [disabled]="reportBusy()" (click)="reportReason.set('other'); submitReport(group.id)">أخرى</button>
+            </div>
+          }
           <app-create-group-dialog (createdGroup)="onCreated($event)" />
     } @else {
           <div class="empty">

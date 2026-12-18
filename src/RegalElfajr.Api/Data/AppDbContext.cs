@@ -20,6 +20,10 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
     public DbSet<AppSetting> AppSettings => Set<AppSetting>();
     public DbSet<RankingMonth> RankingMonths => Set<RankingMonth>();
     public DbSet<MonthlyRanking> MonthlyRankings => Set<MonthlyRanking>();
+    public DbSet<EncouragementTemplate> EncouragementTemplates => Set<EncouragementTemplate>();
+    public DbSet<EncouragementLog> EncouragementLogs => Set<EncouragementLog>();
+    public DbSet<GroupInactiveEncourageLog> GroupInactiveEncourageLogs => Set<GroupInactiveEncourageLog>();
+    public DbSet<GroupReport> GroupReports => Set<GroupReport>();
 
     /// <summary>Cookie-signing keys, kept in the database so a deploy or restart does not log everyone out.</summary>
     public DbSet<DataProtectionKey> DataProtectionKeys => Set<DataProtectionKey>();
@@ -34,6 +38,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
             user.Property(u => u.AvatarKey).HasMaxLength(32);
             user.Property(u => u.AvatarUrl).HasMaxLength(512);
             user.Property(u => u.Governorate).HasMaxLength(64);
+            user.Property(u => u.AllowEncouragement).HasDefaultValue(true).IsRequired();
             user.Property(u => u.Theme).HasMaxLength(16).HasDefaultValue(AppUser.DefaultTheme).IsRequired();
             user.Property(u => u.RecoveryCodeHash).HasMaxLength(256);
         });
@@ -145,6 +150,52 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
             ranking.HasOne<RankingMonth>().WithMany()
                 .HasForeignKey(r => new { r.HijriYear, r.HijriMonth })
                 .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        builder.Entity<EncouragementTemplate>(template =>
+        {
+            template.HasKey(t => t.Id);
+            template.Property(t => t.Category).HasMaxLength(24).IsUnicode(false).IsRequired();
+            template.Property(t => t.Text).HasMaxLength(120).IsRequired();
+            template.HasData(
+                new EncouragementTemplate { Id = 1, Category = "encourage", Text = "شِد حيلك يا بطل", IsActive = true, SortOrder = 1 },
+                new EncouragementTemplate { Id = 2, Category = "encourage", Text = "ربنا يثبّتك", IsActive = true, SortOrder = 2 },
+                new EncouragementTemplate { Id = 3, Category = "after_prayer", Text = "تقبّل الله", IsActive = true, SortOrder = 3 },
+                new EncouragementTemplate { Id = 4, Category = "inactive", Text = "إنت فين؟ مختفي ليه؟", IsActive = true, SortOrder = 4 },
+                new EncouragementTemplate { Id = 5, Category = "general", Text = "جزاك الله خيرًا", IsActive = true, SortOrder = 5 }
+            );
+        });
+
+        builder.Entity<EncouragementLog>(log =>
+        {
+            log.HasKey(l => l.Id);
+            log.HasIndex(l => new { l.SenderId, l.RecipientId, l.CairoDate }).IsUnique();
+            log.HasIndex(l => new { l.SenderId, l.CairoDate });
+            log.HasOne<AppUser>().WithMany().HasForeignKey(l => l.SenderId).OnDelete(DeleteBehavior.NoAction);
+            log.HasOne<AppUser>().WithMany().HasForeignKey(l => l.RecipientId).OnDelete(DeleteBehavior.NoAction);
+            log.HasOne<Group>().WithMany().HasForeignKey(l => l.GroupId).OnDelete(DeleteBehavior.Cascade);
+            log.HasOne<EncouragementTemplate>().WithMany().HasForeignKey(l => l.TemplateId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        builder.Entity<GroupInactiveEncourageLog>(batch =>
+        {
+            batch.HasKey(b => b.Id);
+            batch.HasIndex(b => new { b.GroupId, b.CairoDate }).IsUnique();
+            batch.HasOne<Group>().WithMany().HasForeignKey(b => b.GroupId).OnDelete(DeleteBehavior.Cascade);
+            batch.HasOne<EncouragementTemplate>().WithMany().HasForeignKey(b => b.TemplateId).OnDelete(DeleteBehavior.Restrict);
+            batch.HasOne<AppUser>().WithMany().HasForeignKey(b => b.TriggeredById).OnDelete(DeleteBehavior.NoAction);
+        });
+
+        builder.Entity<GroupReport>(report =>
+        {
+            report.HasKey(r => r.Id);
+            report.Property(r => r.Reason).HasMaxLength(32).IsUnicode(false).IsRequired();
+            report.Property(r => r.Note).HasMaxLength(200);
+            report.HasIndex(r => new { r.ReporterUserId, r.CairoDate });
+            report.HasIndex(r => new { r.GroupId, r.ReporterUserId, r.ResolvedAt });
+            report.HasOne<Group>().WithMany().HasForeignKey(r => r.GroupId).OnDelete(DeleteBehavior.Cascade);
+            report.HasOne<AppUser>().WithMany().HasForeignKey(r => r.ReporterUserId).OnDelete(DeleteBehavior.NoAction);
+            report.HasOne<AppUser>().WithMany().HasForeignKey(r => r.ResolvedById).OnDelete(DeleteBehavior.NoAction);
         });
     }
 }

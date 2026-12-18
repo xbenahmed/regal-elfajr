@@ -14,12 +14,7 @@
   <h2 class="name">{{ group().name }}</h2>
 
   <p class="members">
-    {{ group().memberCount | arDigits }} عضو
-    @if (group().admins.length === 1) {
-      · المشرف: {{ group().admins[0] }}
-    } @else if (group().admins.length > 1) {
-      · المشرفين: {{ adminNames() }}
-    }
+    {{ group().memberCount | arDigits }} عضو · مشرف المجموعة
   </p>
 
   <div class="today">
@@ -30,5 +25,5 @@
     <div class="fill" [style.inline-size.%]="percent()"></div>
   </div>
 
-  <p class="consent">المشرف بيشوف تسجيلاتك من يوم ما انضميت، عشان يتابعك ويشجّعك.</p>
+  <p class="consent">المشرف بيشوف إحصائيات مجمّعة فقط، والتشجيع بين الأعضاء بعبارات جاهزة بدون أسماء.</p>
 </section>

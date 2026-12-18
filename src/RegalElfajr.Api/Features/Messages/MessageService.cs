@@ -13,6 +13,7 @@ public sealed class MessageService(AppDbContext db, TimeProvider time, MessagePu
     public const int InboxMax = 50;
     public const int AdminPageSize = 30;
     public const int MaxReadIds = 100;
+    public const string SystemSenderName = "رجال الفجر";
 
     public async Task<AuthResult<SendMessageResponse>> SendAsync(AdminScope scope, SendMessageRequest request, CancellationToken ct)
     {
@@ -63,7 +64,7 @@ public sealed class MessageService(AppDbContext db, TimeProvider time, MessagePu
     }
 
     private static Message New(Guid? to, Guid? group, MessageKind kind, string? title, string body, DateTimeOffset now, Guid by) =>
-        new() { ToUserId = to, GroupId = group, Kind = kind, Title = title, Body = body, CreatedAt = now, CreatedById = by };
+        new() { ToUserId = to, GroupId = group, Kind = kind, Title = title, Body = body, CreatedAt = now, CreatedById = by, IsSystemMessage = true };
 
     public async Task<PagedResponse<SentMessageDto>> SentAsync(AdminScope scope, Guid? groupId, int page, CancellationToken ct)
     {
@@ -119,8 +120,6 @@ public sealed class MessageService(AppDbContext db, TimeProvider time, MessagePu
         var visible = (await VisibleToAsync(userId, null, ct)).Take(InboxMax).ToList();
         var ids = visible.Select(m => m.Id).ToList();
         var read = (await db.MessageReads.Where(r => r.UserId == userId && ids.Contains(r.MessageId)).Select(r => r.MessageId).ToListAsync(ct)).ToHashSet();
-        var senders = visible.Where(m => m.CreatedById is not null).Select(m => m.CreatedById!.Value).Distinct().ToList();
-        var names = await db.Users.Where(u => senders.Contains(u.Id)).ToDictionaryAsync(u => u.Id, u => u.DisplayName, ct);
         var gids = visible.Where(m => m.GroupId is not null).Select(m => m.GroupId!.Value).Distinct().ToList();
         var groups = await db.Groups.Where(g => gids.Contains(g.Id)).ToDictionaryAsync(g => g.Id, g => g.Name, ct);
         return new InboxResponse
@@ -129,7 +128,7 @@ public sealed class MessageService(AppDbContext db, TimeProvider time, MessagePu
             Items = visible.Select(m => new InboxMessageDto
             {
                 Id = m.Id, Kind = m.Kind.ToString().ToLowerInvariant(), Title = m.Title, Body = m.Body, CreatedAt = m.CreatedAt,
-                FromName = m.CreatedById is { } by ? names.GetValueOrDefault(by) : null,
+                FromName = m.IsSystemMessage ? SystemSenderName : null,
                 Group = m.GroupId is { } gid ? new MessageGroupRef { Id = gid, Name = groups.GetValueOrDefault(gid) ?? string.Empty } : null,
                 Read = read.Contains(m.Id),
             }).ToList(),

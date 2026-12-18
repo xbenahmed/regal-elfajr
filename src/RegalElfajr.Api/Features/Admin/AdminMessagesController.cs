@@ -7,9 +7,9 @@ using RegalElfajr.Api.Features.Security;
 
 namespace RegalElfajr.Api.Features.Admin;
 
-/// <summary>Admin messages: send (scoped, all-or-nothing) and the sent list.</summary>
+/// <summary>Free-text messages: SuperAdmin only. Group admins and members can send fixed templates only.</summary>
 [ApiController]
-[Authorize(Policy = AdminPolicies.AdminArea)]
+[Authorize(Policy = AdminPolicies.SuperAdminOnly)]
 [Route("api/admin/messages")]
 [RequestSizeLimit(32768)]
 public class AdminMessagesController(MessageService messages, IGroupScope scopes) : ControllerBase

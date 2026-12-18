@@ -13,8 +13,9 @@ import {
 } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth.service';
-import { authErrorText } from '../../core/auth-errors';
+import { authErrorText, httpErrorToAuthError } from '../../core/auth-errors';
 import { ClockService } from '../../core/clock.service';
+import { EncouragementService, GroupReportReason } from '../../core/encouragement.service';
 import { GroupsService } from '../../core/groups.service';
 import { HIJRI_MONTHS, HijriService } from '../../core/hijri.service';
 import { InboxService } from '../../core/inbox.service';
@@ -24,6 +25,7 @@ import { LocalStore } from '../../core/local-store.service';
 import type { GroupPreview, InboxMessage, MyGroup } from '../../core/models';
 import { currentAndPrevious } from '../../core/ranking-months';
 import { relativeDay } from '../../core/relative-day';
+import { ToastService } from '../../core/toast.service';
 import { ArDigitsPipe } from '../../shared/ar-digits.pipe';
 import { RosetteComponent } from '../../shared/rosette/rosette.component';
 import { ThemeToggleComponent } from '../../shared/theme-toggle/theme-toggle.component';
@@ -65,6 +67,8 @@ interface PendingJoin {
 })
 export class GroupsComponent implements OnInit {
   private readonly auth = inject(AuthService);
+  private readonly encouragement = inject(EncouragementService);
+  private readonly toast = inject(ToastService);
   private readonly groupsService = inject(GroupsService);
   private readonly inbox = inject(InboxService);
   private readonly store = inject(LocalStore);
@@ -262,6 +266,37 @@ export class GroupsComponent implements OnInit {
       this.selectedId.set(null);
     }
     this.closeLeave();
+  }
+
+  protected readonly reportOpen = signal(false);
+  protected readonly reportReason = signal<GroupReportReason>('inappropriate_name');
+  protected readonly reportBusy = signal(false);
+
+  protected async submitReport(groupId: string): Promise<void> {
+    if (this.reportBusy()) return;
+    this.reportBusy.set(true);
+    try {
+      await this.encouragement.reportGroup(groupId, this.reportReason());
+      this.toast.show('تم استلام بلاغك للمراجعة.');
+      this.reportOpen.set(false);
+    } catch (err) {
+      this.toast.show(authErrorText(httpErrorToAuthError(err)));
+    } finally {
+      this.reportBusy.set(false);
+    }
+  }
+
+  protected async submitPreviewReport(code: string): Promise<void> {
+    if (this.reportBusy()) return;
+    this.reportBusy.set(true);
+    try {
+      await this.encouragement.reportByCode(code, 'inappropriate_name');
+      this.toast.show('تم استلام بلاغك للمراجعة.');
+    } catch (err) {
+      this.toast.show(authErrorText(httpErrorToAuthError(err)));
+    } finally {
+      this.reportBusy.set(false);
+    }
   }
 
   /**

@@ -76,6 +76,57 @@
   flex: none;
 }
 
+.enc-btn {
+  flex: none;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--ln);
+  background: var(--sf2);
+  color: var(--gtx);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.picker {
+  padding: 12px 14px;
+  border-block-start: 1px solid var(--ln);
+  background: var(--sf2);
+}
+
+.picker-title {
+  margin: 0 0 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--tx);
+}
+
+.picker-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.picker-item {
+  padding: 6px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--ln);
+  background: var(--sf);
+  color: var(--tx);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.picker-close {
+  margin-block-start: 8px;
+  padding: 4px 10px;
+  border: 0;
+  background: transparent;
+  color: var(--tx4);
+  font-size: 12px;
+  cursor: pointer;
+}
+
 .empty {
   margin: 0;
   padding: 12px 14px;

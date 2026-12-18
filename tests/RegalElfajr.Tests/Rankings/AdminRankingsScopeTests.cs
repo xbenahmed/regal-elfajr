@@ -35,10 +35,9 @@ public class AdminRankingsScopeTests
         var dto = JsonSerializer.Deserialize<AdminRankingDto>(raw, JsonOpts)!;
         Assert.Equal("group", dto.Scope);
         Assert.False(dto.CanSend); // live month
-        Assert.Equal([fx.U5, fx.U1, fx.U3], dto.Items.Select(i => i.UserId));
-        Assert.Equal("حمزة", dto.Items[0].DisplayName);
-        Assert.True(dto.Items[0].Hidden);
-        Assert.Equal(1, dto.Items[2].FajrMosqueDays); // u3 clipped at today
+        // Group admins see aggregate counts only — never member names or rows.
+        Assert.Empty(dto.Items);
+        Assert.Equal(3, dto.RankedCount);
     }
 
     [Fact]
@@ -47,8 +46,8 @@ public class AdminRankingsScopeTests
         using var fx = await RankingFixture.CreateAsync();
 
         var bRes = await fx.B.GetFromJsonAsync<AdminRankingDto>($"/api/admin/rankings/1448/8?groupId={fx.GroupB}", JsonOpts);
-        Assert.Equal([fx.U3, fx.U2], bRes!.Items.Select(i => i.UserId));
-        Assert.Equal(4, bRes.Items[0].FajrMosqueDays);
+        Assert.Empty(bRes!.Items);
+        Assert.Equal(2, bRes.RankedCount);
 
         var sGlobal = await fx.S.GetFromJsonAsync<AdminRankingDto>("/api/admin/rankings/1448/8", JsonOpts);
         Assert.Equal("global", sGlobal!.Scope);

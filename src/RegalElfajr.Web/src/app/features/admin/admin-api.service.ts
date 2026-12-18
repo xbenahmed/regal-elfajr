@@ -195,6 +195,48 @@ export class AdminApiService {
     );
   }
 
+  encourageInactive(groupId: string, templateId: number, days = 3): Promise<AuthResult<{ sent: number }>> {
+    return this.call(() =>
+      this.http.post<{ sent: number }>(`/api/admin/groups/${encodeURIComponent(groupId)}/encourage-inactive`, { templateId, days }),
+    );
+  }
+
+  templates(): Promise<AuthResult<import('./admin.models').AdminTemplate[]>> {
+    return this.call(() => this.http.get<import('./admin.models').AdminTemplate[]>('/api/admin/templates'));
+  }
+
+  createTemplate(req: import('./admin.models').UpsertTemplateRequest): Promise<AuthResult<import('./admin.models').AdminTemplate>> {
+    return this.call(() => this.http.post<import('./admin.models').AdminTemplate>('/api/admin/templates', req));
+  }
+
+  updateTemplate(id: number, req: import('./admin.models').UpsertTemplateRequest): Promise<AuthResult<import('./admin.models').AdminTemplate>> {
+    return this.call(() => this.http.put<import('./admin.models').AdminTemplate>(`/api/admin/templates/${id}`, req));
+  }
+
+  disableTemplate(id: number): Promise<AuthResult<void>> {
+    return this.call(() => this.http.delete<void>(`/api/admin/templates/${id}`));
+  }
+
+  groupReports(includeResolved = false): Promise<AuthResult<import('./admin.models').AdminGroupReport[]>> {
+    return this.call(() =>
+      this.http.get<import('./admin.models').AdminGroupReport[]>('/api/admin/group-reports', {
+        params: query({ includeResolved: includeResolved ? 'true' : undefined }),
+      }),
+    );
+  }
+
+  disableReportedGroup(reportId: number): Promise<AuthResult<{ disabled: boolean; resolved: number }>> {
+    return this.call(() =>
+      this.http.post<{ disabled: boolean; resolved: number }>(`/api/admin/group-reports/${reportId}/disable-group`, {}),
+    );
+  }
+
+  dismissGroupReport(reportId: number): Promise<AuthResult<void>> {
+    return this.call(() =>
+      this.http.post<void>(`/api/admin/group-reports/${reportId}/dismiss`, {}),
+    );
+  }
+
   /**
    * Same mapping as AuthService, plus: a 401/403 without a known code is `out_of_scope`
    * (the admin shell shows the forbidden copy).

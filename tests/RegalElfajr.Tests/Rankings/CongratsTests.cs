@@ -105,8 +105,11 @@ public class CongratsTests
         var adminBoard = await fx.A.GetFromJsonAsync<AdminRankingDto>($"/api/admin/rankings/1448/7?groupId={fx.GroupA}", JsonOpts);
         Assert.Equal(2, adminBoard!.SentCount);
         Assert.Equal(1, adminBoard.ReadCount);
-        Assert.True(adminBoard.Items.Single(i => i.UserId == fx.U1).Read);
-        Assert.False(adminBoard.Items.Single(i => i.UserId == fx.U5).Read);
+        Assert.Empty(adminBoard.Items); // group admin gets aggregate counts only
+
+        var superBoard = await fx.S.GetFromJsonAsync<AdminRankingDto>($"/api/admin/rankings/1448/7?groupId={fx.GroupA}", JsonOpts);
+        Assert.True(superBoard!.Items.Single(i => i.UserId == fx.U1).Read);
+        Assert.False(superBoard.Items.Single(i => i.UserId == fx.U5).Read);
 
         var mine = await fx.U1Client.GetFromJsonAsync<MyRanksDto>("/api/leaderboard/me", JsonOpts);
         Assert.NotNull(mine!.Honor);
@@ -121,11 +124,14 @@ public class CongratsTests
         using var fx = await RankingFixture.CreateAsync();
         Assert.True(await fx.F.Services.GetRequiredService<IRankingFinalizer>().EnsureFinalizedAsync(1448, 7));
 
-        // u1 leaves A after finalization -> Group A only congratulates u5, and admin board omits u1.
+        // u1 leaves A after finalization -> Group A only congratulates u5, and SuperAdmin board omits u1 while group admin sees count only.
         await RemoveMemberAsync(fx.F, fx.GroupA, fx.U1);
         var groupBoardBefore = await fx.A.GetFromJsonAsync<AdminRankingDto>($"/api/admin/rankings/1448/7?groupId={fx.GroupA}", JsonOpts);
-        Assert.Single(groupBoardBefore!.Items);
-        Assert.Equal(fx.U5, groupBoardBefore.Items[0].UserId);
+        Assert.Empty(groupBoardBefore!.Items);
+        Assert.Equal(1, groupBoardBefore.RankedCount);
+        var superBoardBefore = await fx.S.GetFromJsonAsync<AdminRankingDto>($"/api/admin/rankings/1448/7?groupId={fx.GroupA}", JsonOpts);
+        Assert.Single(superBoardBefore!.Items);
+        Assert.Equal(fx.U5, superBoardBefore.Items[0].UserId);
 
         var groupSend = await fx.A.PostAsJsonAsync("/api/admin/rankings/1448/7/send-congrats", new { groupId = fx.GroupA });
         var groupBody = await groupSend.Content.ReadFromJsonAsync<SendCongratsResponse>(JsonOpts);

@@ -61,14 +61,14 @@ public sealed class SelfServeGroupsTests : IDisposable
         Assert.Equal(HttpStatusCode.Forbidden, (await creator.PostAsync($"/api/admin/groups/{otherGroup.Id}/regenerate-code", null)).StatusCode);
         Assert.Equal(HttpStatusCode.OK, (await creator.PostAsync($"/api/admin/groups/{groupId}/regenerate-code", null)).StatusCode);
 
-        // Fresh code works for joining; creator sees member in admin users, never outsider.
+        // Fresh code works for joining; creator sees aggregate count only (member list is SuperAdmin-only).
         var regenCode = (await Json(await creator.GetAsync("/api/admin/groups"))).GetProperty("items")[0].GetProperty("inviteCode").GetString()!;
         Assert.Equal(HttpStatusCode.OK, (await member.PostAsJsonAsync("/api/groups/join", new { code = regenCode })).StatusCode);
 
-        var users = (await Json(await creator.GetAsync("/api/admin/users"))).GetProperty("items").EnumerateArray()
-            .Select(u => u.GetProperty("id").GetGuid()).Order().ToList();
-        Assert.Equal(new[] { creatorId, memberId }.Order(), users);
-        Assert.DoesNotContain(outsiderId, users);
+        Assert.Equal(HttpStatusCode.Forbidden, (await creator.GetAsync("/api/admin/users")).StatusCode);
+        var overview = await Json(await creator.GetAsync("/api/admin/overview"));
+        Assert.Equal(2, overview.GetProperty("totalUsers").GetInt32());
+        Assert.DoesNotContain(outsiderId.ToString(), overview.ToString());
     }
 
     [Theory]
@@ -204,16 +204,14 @@ public sealed class SelfServeGroupsTests : IDisposable
         var code = created.GetProperty("inviteCode").GetString()!;
         await member.PostAsJsonAsync("/api/groups/join", new { code });
 
-        // Broadcast, other group, and outsider user are all 403 out_of_scope (3 calls against limit 4).
+        // Free-text admin messaging is SuperAdmin-only; self-serve admin gets 403 on all free-text targets.
         Assert.Equal(HttpStatusCode.Forbidden,
             (await creator.PostAsJsonAsync("/api/admin/messages", new { target = "all", kind = "admin", body = "hi" })).StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden,
             (await creator.PostAsJsonAsync("/api/admin/messages", new { target = "group", groupId = otherGroup.Id, kind = "admin", body = "hi" })).StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden,
             (await creator.PostAsJsonAsync("/api/admin/messages", new { target = "users", userIds = new[] { outsiderId }, kind = "admin", body = "hi" })).StatusCode);
-
-        // Sending to own group member succeeds (4th permit), 5th call hits per-user admin-messages rate limit (429).
-        Assert.Equal(HttpStatusCode.Created,
+        Assert.Equal(HttpStatusCode.Forbidden,
             (await creator.PostAsJsonAsync("/api/admin/messages", new { target = "users", userIds = new[] { memberId }, kind = "encouragement", body = "شد حيلك" })).StatusCode);
         Assert.Equal(HttpStatusCode.TooManyRequests,
             (await creator.PostAsJsonAsync("/api/admin/messages", new { target = "group", groupId, kind = "admin", body = "تاني" })).StatusCode);

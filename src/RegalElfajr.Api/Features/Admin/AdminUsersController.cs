@@ -6,9 +6,9 @@ using RegalElfajr.Api.Features.Security;
 
 namespace RegalElfajr.Api.Features.Admin;
 
-/// <summary>Admin actions on users. A group admin only reaches plain members of his own groups.</summary>
+/// <summary>Admin actions on users. SuperAdmin only.</summary>
 [ApiController]
-[Authorize(Policy = AdminPolicies.AdminArea)]
+[Authorize(Policy = AdminPolicies.SuperAdminOnly)]
 [Route("api/admin/users")]
 [EnableRateLimiting(RateLimitPolicies.Admin)]
 [RequestSizeLimit(8192)]

@@ -41,7 +41,7 @@ export class PodiumComponent {
 
     return order.map(({ idx, slot }) => {
       const item = list[idx];
-      const base = item.displayName ?? 'أخ من رجال الفجر';
+      const base = item.displayName ?? 'صديق من رجال الفجر';
       return {
         slot,
         item,

@@ -3,6 +3,7 @@ using RegalElfajr.Api.Data;
 using RegalElfajr.Api.Domain;
 using RegalElfajr.Api.Features.Admin;
 using RegalElfajr.Api.Features.Auth;
+using RegalElfajr.Api.Features.Messages;
 
 namespace RegalElfajr.Api.Features.Rankings;
 
@@ -13,7 +14,8 @@ public sealed class RankingService(
     LeaderboardCache cache,
     IRankingFinalizer finalizer,
     TimeProvider time,
-    RankingLedgerCounter counter)
+    RankingLedgerCounter counter,
+    RecipientTokenService recipientTokens)
 {
     public const int GlobalTopN = 100;
 
@@ -94,7 +96,7 @@ public sealed class RankingService(
             TopN = group.CongratsTopN,
             RankedCount = ranked.Length,
             MemberCount = members.Count,
-            Items = MapItems(top, profiles, viewerId),
+            Items = MapItems(top, profiles, viewerId, group.Id, info.Hy, info.Hm),
             Me = MapMe(meRow, profiles.GetValueOrDefault(viewerId)),
         });
     }
@@ -391,10 +393,13 @@ public sealed class RankingService(
             .ToDictionaryAsync(u => u.Id, ct);
     }
 
-    private static List<LeaderboardItemDto> MapItems(
+    private List<LeaderboardItemDto> MapItems(
         IReadOnlyList<RankedRow> rows,
         IReadOnlyDictionary<Guid, UserProjection> profiles,
-        Guid viewerId)
+        Guid viewerId,
+        Guid? groupId = null,
+        int? hy = null,
+        int? hm = null)
     {
         var items = new List<LeaderboardItemDto>(rows.Count);
         foreach (var r in rows)
@@ -402,6 +407,9 @@ public sealed class RankingService(
             var isMe = r.UserId == viewerId;
             profiles.TryGetValue(r.UserId, out var user);
             var visible = isMe || (user?.ShowOnLeaderboard ?? false);
+            var token = !isMe && groupId is { } gid && hy is { } y && hm is { } m
+                ? recipientTokens.Protect(gid, y, m, r.UserId)
+                : null;
             items.Add(new LeaderboardItemDto
             {
                 Rank = r.Rank,
@@ -409,6 +417,7 @@ public sealed class RankingService(
                 AvatarKey = visible ? (user?.AvatarKey ?? AvatarKeys.All[0]) : null,
                 FajrMosqueDays = r.FajrMosqueDays,
                 IsMe = isMe,
+                RecipientToken = token,
             });
         }
         return items;

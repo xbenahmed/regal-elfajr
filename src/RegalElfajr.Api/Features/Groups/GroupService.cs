@@ -8,8 +8,8 @@ using RegalElfajr.Api.Features.Auth;
 namespace RegalElfajr.Api.Features.Groups;
 
 /// <summary>
-/// What a MEMBER may do with groups. A member gets aggregates only: counts, the admins' names, and how many prayed Fajr
-/// in the mosque today. Never a member list or a per-member field (PRD §12.4: no public list of who missed).
+/// What a MEMBER may do with groups. A member gets aggregates only: counts and how many prayed Fajr
+/// in the mosque today. Never a member list, admin names, or any per-member field.
 /// </summary>
 public sealed class GroupService(AppDbContext db, UserManager<AppUser> users, RoleManager<IdentityRole<Guid>> roles, TimeProvider time)
 {
@@ -93,7 +93,7 @@ public sealed class GroupService(AppDbContext db, UserManager<AppUser> users, Ro
             Kind = KindText(group.Kind),
             Place = group.Place,
             MemberCount = await db.GroupMembers.CountAsync(m => m.GroupId == group.Id, ct),
-            Admins = await AdminNamesAsync(group.Id, ct),
+            Admins = [],
             AlreadyMember = await db.GroupMembers.AnyAsync(m => m.GroupId == group.Id && m.UserId == userId, ct),
         };
     }
@@ -156,10 +156,6 @@ public sealed class GroupService(AppDbContext db, UserManager<AppUser> users, Ro
         return code is null ? null : await db.Groups.FirstOrDefaultAsync(g => g.InviteCode == code && g.IsActive, ct);
     }
 
-    private Task<List<string>> AdminNamesAsync(Guid groupId, CancellationToken ct) =>
-        (from a in db.GroupAdmins join u in db.Users on a.UserId equals u.Id
-         where a.GroupId == groupId orderby u.DisplayName select u.DisplayName).ToListAsync(ct);
-
     private async Task<MyGroupDto> ToDtoAsync(Group grp, GroupMember member, Guid userId, CancellationToken ct)
     {
         var today = EgyptTime.Today(time);
@@ -175,7 +171,7 @@ public sealed class GroupService(AppDbContext db, UserManager<AppUser> users, Ro
             Place = grp.Place,
             InviteCode = grp.InviteCode,
             MemberCount = await db.GroupMembers.CountAsync(m => m.GroupId == grp.Id, ct),
-            Admins = await AdminNamesAsync(grp.Id, ct),
+            Admins = [],
             FajrMosqueToday = fajr,
             JoinedAt = member.JoinedAt,
             IsAdmin = await db.GroupAdmins.AnyAsync(a => a.GroupId == grp.Id && a.UserId == userId, ct),

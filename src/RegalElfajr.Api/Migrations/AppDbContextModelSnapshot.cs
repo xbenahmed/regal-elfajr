@@ -201,6 +201,11 @@ namespace RegalElfajr.Api.Migrations
                     b.Property<int>("AccessFailedCount")
                         .HasColumnType("int");
 
+                    b.Property<bool>("AllowEncouragement")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(true);
+
                     b.Property<string>("AvatarKey")
                         .HasMaxLength(32)
                         .HasColumnType("nvarchar(32)");
@@ -353,6 +358,120 @@ namespace RegalElfajr.Api.Migrations
                     b.ToTable("DailyLogs");
                 });
 
+            modelBuilder.Entity("RegalElfajr.Api.Domain.EncouragementLog", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<DateOnly>("CairoDate")
+                        .HasColumnType("date");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<Guid>("GroupId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("RecipientId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("SenderId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("TemplateId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("GroupId");
+
+                    b.HasIndex("RecipientId");
+
+                    b.HasIndex("TemplateId");
+
+                    b.HasIndex("SenderId", "CairoDate");
+
+                    b.HasIndex("SenderId", "RecipientId", "CairoDate")
+                        .IsUnique();
+
+                    b.ToTable("EncouragementLogs");
+                });
+
+            modelBuilder.Entity("RegalElfajr.Api.Domain.EncouragementTemplate", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Category")
+                        .IsRequired()
+                        .HasMaxLength(24)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(24)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("nvarchar(120)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("EncouragementTemplates");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Category = "encourage",
+                            IsActive = true,
+                            SortOrder = 1,
+                            Text = "شِد حيلك يا بطل"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Category = "encourage",
+                            IsActive = true,
+                            SortOrder = 2,
+                            Text = "ربنا يثبّتك"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Category = "after_prayer",
+                            IsActive = true,
+                            SortOrder = 3,
+                            Text = "تقبّل الله"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Category = "inactive",
+                            IsActive = true,
+                            SortOrder = 4,
+                            Text = "إنت فين؟ مختفي ليه؟"
+                        },
+                        new
+                        {
+                            Id = 5,
+                            Category = "general",
+                            IsActive = true,
+                            SortOrder = 5,
+                            Text = "جزاك الله خيرًا"
+                        });
+                });
+
             modelBuilder.Entity("RegalElfajr.Api.Domain.Group", b =>
                 {
                     b.Property<Guid>("Id")
@@ -417,6 +536,44 @@ namespace RegalElfajr.Api.Migrations
                     b.ToTable("GroupAdmins");
                 });
 
+            modelBuilder.Entity("RegalElfajr.Api.Domain.GroupInactiveEncourageLog", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<DateOnly>("CairoDate")
+                        .HasColumnType("date");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<Guid>("GroupId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("SentCount")
+                        .HasColumnType("int");
+
+                    b.Property<int>("TemplateId")
+                        .HasColumnType("int");
+
+                    b.Property<Guid?>("TriggeredById")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TemplateId");
+
+                    b.HasIndex("TriggeredById");
+
+                    b.HasIndex("GroupId", "CairoDate")
+                        .IsUnique();
+
+                    b.ToTable("GroupInactiveEncourageLogs");
+                });
+
             modelBuilder.Entity("RegalElfajr.Api.Domain.GroupMember", b =>
                 {
                     b.Property<Guid>("GroupId")
@@ -436,6 +593,53 @@ namespace RegalElfajr.Api.Migrations
                     b.HasIndex("UserId");
 
                     b.ToTable("GroupMembers");
+                });
+
+            modelBuilder.Entity("RegalElfajr.Api.Domain.GroupReport", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<DateOnly>("CairoDate")
+                        .HasColumnType("date");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<Guid>("GroupId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(32)");
+
+                    b.Property<Guid>("ReporterUserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTimeOffset?>("ResolvedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<Guid?>("ResolvedById")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ResolvedById");
+
+                    b.HasIndex("ReporterUserId", "CairoDate");
+
+                    b.HasIndex("GroupId", "ReporterUserId", "ResolvedAt");
+
+                    b.ToTable("GroupReports");
                 });
 
             modelBuilder.Entity("RegalElfajr.Api.Domain.Message", b =>
@@ -459,6 +663,9 @@ namespace RegalElfajr.Api.Migrations
 
                     b.Property<Guid?>("GroupId")
                         .HasColumnType("uniqueidentifier");
+
+                    b.Property<bool>("IsSystemMessage")
+                        .HasColumnType("bit");
 
                     b.Property<string>("Kind")
                         .IsRequired()
@@ -755,6 +962,33 @@ namespace RegalElfajr.Api.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("RegalElfajr.Api.Domain.EncouragementLog", b =>
+                {
+                    b.HasOne("RegalElfajr.Api.Domain.Group", null)
+                        .WithMany()
+                        .HasForeignKey("GroupId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("RegalElfajr.Api.Domain.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("RecipientId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("RegalElfajr.Api.Domain.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("SenderId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("RegalElfajr.Api.Domain.EncouragementTemplate", null)
+                        .WithMany()
+                        .HasForeignKey("TemplateId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("RegalElfajr.Api.Domain.Group", b =>
                 {
                     b.HasOne("RegalElfajr.Api.Domain.AppUser", null)
@@ -778,6 +1012,26 @@ namespace RegalElfajr.Api.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("RegalElfajr.Api.Domain.GroupInactiveEncourageLog", b =>
+                {
+                    b.HasOne("RegalElfajr.Api.Domain.Group", null)
+                        .WithMany()
+                        .HasForeignKey("GroupId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("RegalElfajr.Api.Domain.EncouragementTemplate", null)
+                        .WithMany()
+                        .HasForeignKey("TemplateId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("RegalElfajr.Api.Domain.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("TriggeredById")
+                        .OnDelete(DeleteBehavior.NoAction);
+                });
+
             modelBuilder.Entity("RegalElfajr.Api.Domain.GroupMember", b =>
                 {
                     b.HasOne("RegalElfajr.Api.Domain.Group", null)
@@ -791,6 +1045,26 @@ namespace RegalElfajr.Api.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("RegalElfajr.Api.Domain.GroupReport", b =>
+                {
+                    b.HasOne("RegalElfajr.Api.Domain.Group", null)
+                        .WithMany()
+                        .HasForeignKey("GroupId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("RegalElfajr.Api.Domain.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("ReporterUserId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("RegalElfajr.Api.Domain.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("ResolvedById")
+                        .OnDelete(DeleteBehavior.NoAction);
                 });
 
             modelBuilder.Entity("RegalElfajr.Api.Domain.Message", b =>

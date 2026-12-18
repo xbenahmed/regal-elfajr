@@ -2,16 +2,27 @@ using System.ComponentModel.DataAnnotations;
 
 namespace RegalElfajr.Api.Features.Admin;
 
+/// <summary>Capability flags returned to the admin shell without naming internal roles.</summary>
+public sealed class AdminCapabilitiesDto
+{
+    public bool Broadcast { get; init; }
+    public bool ManageTemplates { get; init; }
+    public bool ManageAllGroups { get; init; }
+    public bool ManageUsers { get; init; }
+    public bool ManageReports { get; init; }
+    public bool ManageSettings { get; init; }
+}
+
 /// <summary>Response of <c>GET /api/admin/me</c>.</summary>
 public sealed class AdminMeDto
 {
-    /// <summary>True for the SuperAdmin (sees everything).</summary>
-    public bool IsSuperAdmin { get; init; }
+    /// <summary>Capability flags granted to the caller.</summary>
+    public AdminCapabilitiesDto Capabilities { get; init; } = new();
 
     /// <summary>Display name of the caller.</summary>
     public string DisplayName { get; init; } = string.Empty;
 
-    /// <summary>Groups in the caller's scope (all groups for the SuperAdmin).</summary>
+    /// <summary>Groups in the caller's scope.</summary>
     public List<AdminGroupRef> Groups { get; init; } = [];
 }
 

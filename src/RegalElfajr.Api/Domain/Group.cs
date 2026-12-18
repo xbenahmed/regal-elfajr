@@ -66,6 +66,9 @@ public class Message
     public DateTimeOffset CreatedAt { get; set; }
 
     public Guid? CreatedById { get; set; }
+
+    /// <summary>True for SuperAdmin/system messages so sender always displays strictly as «رجال الفجر».</summary>
+    public bool IsSystemMessage { get; set; }
 }
 
 public class MessageRead

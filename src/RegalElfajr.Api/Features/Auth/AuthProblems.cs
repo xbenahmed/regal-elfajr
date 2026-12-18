@@ -24,6 +24,14 @@ public static class AuthCodes
     public const string MonthUnavailable = "month_unavailable";
     public const string NotFinal = "not_final";
     public const string GroupNotFound = "group_not_found";
+    public const string EncouragementDailyLimit = "encouragement_daily_limit";
+    public const string EncouragementPairLimit = "encouragement_pair_limit";
+    public const string EncouragementDisabled = "encouragement_disabled";
+    public const string InactiveEncourageDailyLimit = "inactive_encourage_daily_limit";
+    public const string TemplateNotFound = "template_not_found";
+    public const string ReportNotFound = "report_not_found";
+    public const string ReportDailyLimit = "report_daily_limit";
+    public const string InvalidRecipientToken = "invalid_recipient_token";
 }
 
 /// <summary>A failed account operation: the code, plus an optional wait before trying again.</summary>
@@ -31,11 +39,11 @@ public sealed record AuthFailure(string Code, TimeSpan? RetryAfter = null)
 {
     public int Status => Code switch
     {
-        AuthCodes.EmailTaken or AuthCodes.NotFinal => StatusCodes.Status409Conflict,
+        AuthCodes.EmailTaken or AuthCodes.NotFinal or AuthCodes.EncouragementDisabled => StatusCodes.Status409Conflict,
         AuthCodes.OutOfScope => StatusCodes.Status403Forbidden,
-        AuthCodes.InvalidCode or AuthCodes.UserNotFound or AuthCodes.NotAdmin or AuthCodes.MonthUnavailable or AuthCodes.GroupNotFound => StatusCodes.Status404NotFound,
+        AuthCodes.InvalidCode or AuthCodes.UserNotFound or AuthCodes.NotAdmin or AuthCodes.MonthUnavailable or AuthCodes.GroupNotFound or AuthCodes.TemplateNotFound or AuthCodes.ReportNotFound => StatusCodes.Status404NotFound,
         AuthCodes.InvalidCredentials => StatusCodes.Status401Unauthorized,
-        AuthCodes.LockedOut or AuthCodes.RateLimited => StatusCodes.Status429TooManyRequests,
+        AuthCodes.LockedOut or AuthCodes.RateLimited or AuthCodes.EncouragementDailyLimit or AuthCodes.EncouragementPairLimit or AuthCodes.InactiveEncourageDailyLimit or AuthCodes.ReportDailyLimit => StatusCodes.Status429TooManyRequests,
         _ => StatusCodes.Status400BadRequest,
     };
 
@@ -60,6 +68,14 @@ public sealed record AuthFailure(string Code, TimeSpan? RetryAfter = null)
         AuthCodes.MonthUnavailable => "No rankings exist for that month.",
         AuthCodes.NotFinal => "This month is not finalized yet.",
         AuthCodes.GroupNotFound => "No such group.",
+        AuthCodes.EncouragementDailyLimit => "Daily encouragement limit reached.",
+        AuthCodes.EncouragementPairLimit => "You already encouraged this member today.",
+        AuthCodes.EncouragementDisabled => "This member turned off encouragement messages.",
+        AuthCodes.InactiveEncourageDailyLimit => "Inactive encouragement was already sent for this group today.",
+        AuthCodes.TemplateNotFound => "No such encouragement template.",
+        AuthCodes.ReportNotFound => "No such report.",
+        AuthCodes.ReportDailyLimit => "Daily report limit reached.",
+        AuthCodes.InvalidRecipientToken => "The recipient link expired or is not valid for this group.",
         _ => "The request is not valid.",
     };
 

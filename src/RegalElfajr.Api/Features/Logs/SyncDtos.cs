@@ -66,6 +66,9 @@ public sealed class ProfileUpdate
     [StringLength(16)]
     public string? Theme { get; init; }
 
+    /// <summary>Whether the user accepts anonymous encouragement phrases. Null leaves the saved value unchanged.</summary>
+    public bool? AllowEncouragement { get; init; }
+
     /// <summary>When the device last changed the profile (UTC), compared with the server's profile timestamp.</summary>
     public DateTimeOffset UpdatedAt { get; init; }
 }
