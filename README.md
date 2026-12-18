@@ -10,7 +10,7 @@ An offline-first Progressive Web App and full-stack platform for tracking daily 
 
 **Who it is for:**
 - **Individual worshippers (guests & members):** Instant, private tracking on mobile or desktop—fully usable offline without signing up, with optional account sync and anonymous pre-prayer Web Push notifications.
-- **Mosque & community coordinators (`Admin` / `SuperAdmin`):** Scoped group dashboards, invite-code onboarding, encouragement broadcasts, and monthly Hijri honor boards without sharing private member emails or cross-group data.
+- **Mosque & community coordinators (`Admin` / `SuperAdmin`):** Scoped aggregate group dashboards, self-serve and invite-code onboarding, anonymous template-only encouragement, and monthly Hijri honor boards—with per-member reports and platform-wide messaging restricted strictly to `SuperAdmin`.
 
 ---
 
@@ -19,7 +19,7 @@ An offline-first Progressive Web App and full-stack platform for tracking daily 
 - **Offline-First Worship Tracking:** One-tap logging for Fajr (mosque / home), remaining daily prayers, daily Quran page progress, morning/evening adhkar completion *(adhkar reader texts: content pending review)*, and voluntary fasting (`fast_white`, `fast_mon_thu`), persisted immediately in IndexedDB.
 - **Guest Mode & Seamless Promotion:** Zero server requests in guest mode (aside from opt-in anonymous prayer reminders); registering later merges local logs and profile history into the user's account in a single sync pass.
 - **Anonymous Pre-Prayer Web Push:** Configurable per-prayer reminder lead times (including an opt-in post-Fajr log check) using Egyptian governorate presets—no GPS coordinates, IP addresses, or worship logs stored on push subscriptions.
-- **Community Groups & Role-Based Administration:** Invite-code groups (`/join/{code}`), group admin views clipped strictly to each member's join date (`JoinedOn`), "needs encouragement" inactivity insights, targeted broadcasts, and global SuperAdmin oversight.
+- **Privacy-First Groups & Encouragement-Only Messaging:** Self-serve (up to 3 created per user) and invite-code groups (`/join/{code}`) with group-name reporting. Members never see member lists or group admin names; group admins see **aggregate stats only** (counts, percentages, trends—no per-member reports, names, IDs, or inactive lists). There is **no free-form messaging** for members or group admins: members send fixed anonymous encouragement phrases from the group honor board (10/day per sender, 1/day per pair, opt-out toggle in Account) via short-lived scoped tokens, and group admins trigger a fixed anonymous nudge to inactive members once per day per group (returning only the count sent). Only the platform (`SuperAdmin`) can send free-text messages, always displayed strictly as `رجال الفجر`.
 - **Hijri Monthly Rankings & Certificates:** Server-finalized global top 100 and per-group leaderboards, tie-breaking rules, symmetric client/server scoring rules, admin-configurable Hijri calendar offset (`-1` / `0` / `+1`), and client-side HTML5 Canvas appreciation certificates.
 - **Arabic RTL Design System:** Light default theme with optional dark and system modes (synced across devices for signed-in accounts, kept per-device for guests) and Arabic-Indic or Latin numeral switching (`arDigits`), responsive from `360px` mobile viewports to desktop.
 
@@ -91,8 +91,9 @@ flowchart LR
 ## Engineering Highlights
 
 - **Offline-First Sync with Last-Write-Wins:** All edits commit locally to IndexedDB first. `LogSyncService` (`POST /api/sync`) merges batches of daily logs using per-`(Date, HabitKey)` `UpdatedAt` timestamps, rejects out-of-window mutations, synchronizes profile edits independently, and preserves a cursor for incremental pulls.
-- **Role-Based Access with Server-Side Group Scoping:** Admin rights (`AdminArea`, `SuperAdminOnly`) are evaluated against database records per request rather than trusting cookie claims alone. Every admin read path starts from `IGroupScope` / `ScopeQueries`, hiding user emails from group admins and clipping visible logs at `JoinedOn`.
-- **Security Defense-in-Depth:** Every unsafe `/api` endpoint requires an `X-Requested-With: XMLHttpRequest` header with no CORS allowed (`SameSite=Lax`, `__Host-rf_auth` cookie). Endpoints are deny-by-default (`FallbackPolicy`), protected by CGNAT-friendly per-IP rate limiters (`register` 30/hr, `login` 120/5m) paired with strict per-user scoped buckets, account lockouts (5 failed logins / 15m), in-memory recovery-code throttling, strict CSP (`object-src 'none'`, `frame-ancestors 'none'`, zero inline scripts), HSTS, and direct IIS remote IP handling.
+- **Role-Based Access, Privacy Lockdown & Server-Side Group Scoping:** Admin rights (`AdminArea`, `SuperAdminOnly`) are evaluated against database records per request rather than trusting cookie claims alone, with immediate role revocation and `SecurityStamp` rotation when a user stops managing groups. Every admin query starts from `IGroupScope` / `ScopeQueries`: non-`SuperAdmin` endpoints expose aggregate counts only, never return `SuperAdmin` identity or role strings (neutral `capabilities` flags), and clip all historical views at `JoinedOn`. Free-text messaging (`SuperAdminOnly`) always displays `رجال الفجر` as the sender.
+- **Anonymous Template-Only Encouragement & Scoped Tokens:** Encouragement phrases are seeded server-side (`SuperAdmin` manages add/edit/disable) and sent through short-lived (6-hour) `IDataProtector` tokens bound to `(groupId, HijriYear, HijriMonth, userId)` so tokens cannot be reused across groups or months or linked between boards. User-submitted group reports enforce unresolved deduplication plus a 5/user/day cap.
+- **Security & Overload Protection:** Every unsafe `/api` endpoint requires an `X-Requested-With: XMLHttpRequest` header with no CORS allowed (`SameSite=Lax`, `__Host-rf_auth` cookie). Endpoints are deny-by-default (`FallbackPolicy`), protected by a global `ConcurrencyLimiter` before auth/compression (shedding overload with `503` + `Retry-After` to stay under the 256 MB RAM ceiling), CGNAT-friendly per-IP rate limiters (`register` 30/hr, `login` 120/5m) paired with per-user buckets and repeated-429 warning aggregation, account lockouts (5 failed logins / 15m), in-memory recovery-code throttling, strict CSP (`object-src 'none'`, `frame-ancestors 'none'`, zero inline scripts), HSTS, and direct IIS remote IP handling.
 - **Hijri Month Rankings with Shared Umm al-Qura Table:** Because `.NET UmAlQuraCalendar` and ICU `Intl` diverge on later Hijri years, both client (`HijriService`) and server (`HijriCalendar` embedded resource) consume one shared lookup table (`src/shared/umalqura.json`, 1440–1500 AH) with `-1`/`0`/`+1` admin offset applied symmetrically, shared scoring rules (including `fast_white` enforced exclusively on Hijri days 13–15), and automated ledger finalization (`RankingFinalizerService`).
 - **Web Push & Installable PWA UX:** `PushReminderService` calculates per-governorate prayer windows (Egyptian General Authority of Survey method, Shafi'i Asr) using in-memory day caches, skips stale reminders past TTL, honors post-Fajr logging state (`FajrLoggedOn`), and prunes dead endpoints (`404`/`410`). Chrome/Edge install prompts are captured via `beforeinstallprompt` (dismissible card on Today + install option on Account), and new Service Worker updates display a reload toast rather than reloading unexpectedly.
 
@@ -104,9 +105,9 @@ All automated suites run locally without touching developer secrets:
 
 | Suite | Runner | Scope | Latest Result |
 |---|---|---|---|
-| **Backend Integration & Unit** | `dotnet test` (xUnit + `WebApplicationFactory` on SQLite in-memory) | Domain rules, prayer/Hijri parity vectors, auth & lockout, CGNAT rate limits, `IGroupScope` isolation, self-serve groups, sync merge, rankings, push scheduler | **425 passed**, 0 failed, 0 skipped |
+| **Backend Integration & Unit** | `dotnet test` (xUnit + `WebApplicationFactory` on SQLite in-memory) | Domain rules, prayer/Hijri parity vectors, auth & lockout, CGNAT rate limits, concurrency 503 shedding, `IGroupScope` isolation, self-serve groups, encouragement-only privacy & token scoping, group reports, seeder password safety, sync merge, rankings, push scheduler | **433 passed**, 0 failed, 0 skipped |
 | **Frontend Unit** | `npm test -- --watch=false` (Angular + Vitest) | Habit rules, offline queue & sync merge, stats/streak calculations, Hijri table & point vectors, guards, interceptors, PWA install/SW lifecycle, services | **41 files / 269 passed**, 0 failed |
-| **End-to-End** | `npm run e2e` (Playwright against live API + SQL Server LocalDB `_E2E`) | `360x740` mobile and `1280x800` desktop viewports: console/page errors, `securitypolicyviolation` CSP enforcement, horizontal overflow, form validation, theme toggle & sync, self-serve group flow, guest/auth/admin routes, Service Worker offline navigation | **70 passed**, 12 skipped (`SCREENS=1` screenshot specs) |
+| **End-to-End** | `npm run e2e` (Playwright against live API + SQL Server LocalDB `_E2E`) | `360x740` mobile and `1280x800` desktop viewports: console/page errors, `securitypolicyviolation` CSP enforcement, horizontal overflow, form validation, theme toggle & sync, self-serve group flow, anonymous encouragement & opt-out privacy flow, guest/auth/admin routes, Service Worker offline navigation | **70 passed**, 12 skipped (`SCREENS=1`) + `privacy-flow.e2e.ts` **1 passed** |
 
 ---
 
@@ -153,7 +154,7 @@ Never store credentials in `appsettings*.json`. Set required secrets in `dotnet 
 # 1. Database connection string (required)
 dotnet user-secrets set "ConnectionStrings:Default" "Server=(localdb)\MSSQLLocalDB;Database=RegalElfajr;Trusted_Connection=True;TrustServerCertificate=True" --project src/RegalElfajr.Api
 
-# 2. Initial SuperAdmin account seeded idempotently on startup (required for admin access)
+# 2. Initial SuperAdmin account created once on startup (never overwrites an existing password; change it in Account after first sign-in)
 dotnet user-secrets set "SuperAdmin:Email" "admin@example.com" --project src/RegalElfajr.Api
 dotnet user-secrets set "SuperAdmin:Password" "Replace-With-Strong-Password!" --project src/RegalElfajr.Api
 dotnet user-secrets set "SuperAdmin:DisplayName" "Admin" --project src/RegalElfajr.Api
@@ -206,7 +207,9 @@ regal-elfajr/
 │   ├── DECISIONS.md          # Architecture & engineering decision log
 │   ├── DEPLOY-MONSTERASP.md  # Step-by-step free-tier deployment guide (MonsterASP.NET)
 │   ├── DEPLOY-SECURITY.md    # Application & IIS security configuration guide
+│   ├── LOAD-TESTING.md       # Local k6 load-test guide and benchmark results
 │   └── PRD.md                # Product requirements specification
+├── load-tests/               # Local-only k6 scripts (smoke, load, breakpoint) and runner
 ├── scripts/
 │   ├── publish.ps1           # Release build pipeline (Angular + ASP.NET Core -> publish/)
 │   └── migrate.sql           # Idempotent EF Core SQL Server migration script
@@ -239,4 +242,4 @@ Released under the [MIT License](LICENSE).
 
 ## نبذة بالعربية
 
-**رجال الفجر** تطبيق ويب تقدمي (PWA) ومنصة متكاملة لمتابعة صلاة الفجر في المسجد والورد اليومي من الصلوات والقرآن والأذكار والصيام، يعمل دون اتصال بالإنترنت مع مزامنة آمنة وتذكيرات إشعارات قبل الصلاة دون تتبّع للموقع. يتضمن التطبيق نظام مجموعات بصلاحيات إشراف معزولة على الخادم ولوحات شرف شهرية وفق التقويم الهجري وشهادات تقدير رقمية.
+**رجال الفجر** تطبيق ويب تقدمي (PWA) ومنصة متكاملة لمتابعة صلاة الفجر في المسجد والورد اليومي من الصلوات والقرآن والأذكار والصيام، يعمل دون اتصال بالإنترنت مع مزامنة آمنة وتذكيرات إشعارات قبل الصلاة دون تتبّع للموقع. يتضمن التطبيق مجموعات بخصوصية مشدّدة (إحصائيات مجمّعة فقط للمشرفين وتشجيع بعبارات جاهزة بدون أسماء أو رسائل حرة بين المستخدمين) ولوحات شرف شهرية وفق التقويم الهجري وشهادات تقدير رقمية.
