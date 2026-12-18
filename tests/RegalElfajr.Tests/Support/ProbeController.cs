@@ -31,6 +31,14 @@ public class ProbeController : ControllerBase
 
     [HttpGet("ip")] public IActionResult Ip() => Ok(new { ip = HttpContext.Connection.RemoteIpAddress?.ToString() });
 
+    [HttpGet("hold")]
+    public async Task<IActionResult> Hold([FromServices] HoldGate gate, CancellationToken ct)
+    {
+        gate.Entered.TrySetResult();
+        await gate.Release.Task.WaitAsync(TimeSpan.FromSeconds(10), ct);
+        return Ok(new { released = true });
+    }
+
     [HttpPost("sign-in")]
     public async Task<IActionResult> SignIn([FromServices] UserManager<AppUser> users, [FromServices] SignInManager<AppUser> signIn,
         [FromQuery] string? email = null)
@@ -52,4 +60,11 @@ public class ProbeController : ControllerBase
 public class ProbeSecretController : ControllerBase
 {
     [HttpGet] public IActionResult Secret() => Ok(new { secret = true });
+}
+
+/// <summary>Deterministic barrier for concurrency-limit tests.</summary>
+public sealed class HoldGate
+{
+    public TaskCompletionSource Entered { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+    public TaskCompletionSource Release { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
 }

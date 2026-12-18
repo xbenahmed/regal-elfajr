@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
+using Microsoft.Extensions.DependencyInjection;
 using RegalElfajr.Api.Features.Security;
 using RegalElfajr.Tests.Support;
 
@@ -108,6 +109,44 @@ public class RateLimitingTests
         for (var i = 0; i < 60; i++)
             Assert.NotEqual(HttpStatusCode.TooManyRequests, (await client.PutAsJsonAsync("/api/push/subscription", new { })).StatusCode);
         Assert.Equal(HttpStatusCode.TooManyRequests, (await client.PutAsJsonAsync("/api/push/subscription", new { })).StatusCode);
+    }
+
+    [Fact]
+    public async Task Global_concurrency_limit_returns_503_with_retry_after_and_excludes_health()
+    {
+        var gate = new HoldGate();
+        using var factory = new ApiFactory(
+            useSqlite: false,
+            probes: true,
+            config: new Dictionary<string, string?>
+            {
+                ["Security:Concurrency:PermitLimit"] = "1",
+                ["Security:Concurrency:QueueLimit"] = "0",
+                ["Security:Concurrency:RetryAfterSeconds"] = "3",
+            },
+            services: s => s.AddSingleton(gate));
+
+        using var client = Client(factory);
+        var heldTask = client.GetAsync("/api/_probe/hold");
+        await gate.Entered.Task.WaitAsync(TimeSpan.FromSeconds(5));
+
+        try
+        {
+            var overloaded = await client.GetAsync("/api/_probe/echo");
+            Assert.Equal(HttpStatusCode.ServiceUnavailable, overloaded.StatusCode);
+            Assert.Equal("3", overloaded.Headers.GetValues("Retry-After").Single());
+            Assert.Equal("application/problem+json", overloaded.Content.Headers.ContentType?.MediaType);
+
+            var health = await client.GetAsync("/api/health");
+            Assert.Equal(HttpStatusCode.OK, health.StatusCode);
+        }
+        finally
+        {
+            gate.Release.TrySetResult();
+        }
+
+        Assert.Equal(HttpStatusCode.OK, (await heldTask).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await client.GetAsync("/api/_probe/echo")).StatusCode);
     }
 
     [Fact]

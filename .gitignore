@@ -40,6 +40,7 @@ bld/
 # Anchored to repo root so Features/Logs and Tests/Logs source folders stay tracked
 /[Ll]og/
 /[Ll]ogs/
+load-tests/.results/
 
 # Visual Studio 2015/2017 cache/options directory
 .vs/

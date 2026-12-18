@@ -22,7 +22,8 @@ public sealed class ApiFactory(
     Dictionary<string, string?>? config = null,
     string environment = "Testing",
     bool probes = false,
-    TimeProvider? time = null) : WebApplicationFactory<Program>
+    TimeProvider? time = null,
+    Action<IServiceCollection>? services = null) : WebApplicationFactory<Program>
 {
     private readonly SqliteConnection _conn = new("DataSource=:memory:");
 
@@ -53,6 +54,7 @@ public sealed class ApiFactory(
                 s.RemoveAll<TimeProvider>();
                 s.AddSingleton(time);
             }
+            services?.Invoke(s);
         });
 
         if (!useSqlite) return;

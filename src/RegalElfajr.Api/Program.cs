@@ -53,6 +53,7 @@ builder.Services.AddScoped<PushSubscriptionService>();
 builder.Services.AddScoped<PushDispatcher>();
 builder.Services.AddHostedService<PushReminderService>();
 
+builder.Services.AddApiConcurrencyLimit();
 builder.Services.AddAppRateLimiting();
 builder.Services.AddSingleton<RecoveryAttemptLimiter>();
 builder.Services.AddSingleton<LeaderboardCache>();
@@ -74,6 +75,7 @@ if (!app.Environment.IsEnvironment("Testing")) await IdentitySeeder.RunAtStartup
 // Order matters: headers survive errors, static files skip the limiter, the limiter runs after auth.
 app.UseAppSecurityHeaders();
 app.UseAppErrorHandling();
+app.UseApiConcurrencyLimit();
 app.UseResponseCompression();
 
 if (app.Environment.IsDevelopment())

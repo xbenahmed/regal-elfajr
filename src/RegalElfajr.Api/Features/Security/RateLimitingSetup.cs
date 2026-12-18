@@ -51,12 +51,24 @@ public static class RateLimitingSetup
 {
     public static IServiceCollection AddAppRateLimiting(this IServiceCollection services)
     {
+        services.AddSingleton<RateLimitWarningTracker>();
         services.AddProblemDetails();
         services.AddRateLimiter(o =>
         {
             o.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
             o.OnRejected = async (ctx, ct) =>
             {
+                var tracker = ctx.HttpContext.RequestServices.GetService<RateLimitWarningTracker>();
+                if (tracker is not null &&
+                    tracker.TryRecord(ClientIp(ctx.HttpContext), ctx.HttpContext.Request.Path.Value, out var count, out var ip, out var endpoint))
+                {
+                    var logger = ctx.HttpContext.RequestServices.GetRequiredService<ILoggerFactory>()
+                        .CreateLogger("RegalElfajr.Security.RateLimiting");
+                    logger.LogWarning(
+                        "Repeated 429 rate-limit rejections for IP {RemoteIp} on {Endpoint} (count: {Count} in 5m)",
+                        ip, endpoint, count);
+                }
+
                 var response = ctx.HttpContext.Response;
                 var retryAfter = ctx.Lease.TryGetMetadata(MetadataName.RetryAfter, out var retry)
                     ? Math.Max(1, (int)Math.Ceiling(retry.TotalSeconds))
