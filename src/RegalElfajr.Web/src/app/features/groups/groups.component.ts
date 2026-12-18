@@ -33,6 +33,7 @@ import { InviteCardComponent } from './invite-card/invite-card.component';
 import { JoinCardComponent } from './join-card/join-card.component';
 import { JoinConfirmComponent } from './join-confirm/join-confirm.component';
 import { RankTilesComponent } from './rank-tiles/rank-tiles.component';
+import { CreateGroupDialogComponent } from './create-group-dialog/create-group-dialog.component';
 
 /** A code that passed the preview: the consent step is open for it. */
 interface PendingJoin {
@@ -47,6 +48,7 @@ interface PendingJoin {
 @Component({
   imports: [
     ArDigitsPipe,
+    CreateGroupDialogComponent,
     GroupCardComponent,
     GroupTopComponent,
     InviteCardComponent,
@@ -76,6 +78,7 @@ export class GroupsComponent implements OnInit {
   private readonly joinSlot = viewChild<ElementRef<HTMLElement>>('joinSlot');
   private readonly confirmSlot = viewChild<ElementRef<HTMLElement>>('confirmSlot');
   private readonly leaveDialog = viewChild<ElementRef<HTMLDialogElement>>('leaveDialog');
+  private readonly createDialog = viewChild(CreateGroupDialogComponent);
 
   protected readonly ready = this.store.ready;
   protected readonly signedIn = this.auth.signedIn;
@@ -160,6 +163,15 @@ export class GroupsComponent implements OnInit {
 
   protected scrollToJoin(): void {
     this.joinSlot()?.nativeElement.scrollIntoView({ block: 'start' });
+  }
+
+  protected openCreate(): void {
+    this.createDialog()?.open();
+  }
+
+  protected onCreated(group: MyGroup): void {
+    this.selectedId.set(group.id);
+    this.joinedName.set(group.name);
   }
 
   /** From the join card: the raw typed code. Checks the format, then asks the server who the group is. */

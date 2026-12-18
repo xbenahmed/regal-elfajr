@@ -1,4 +1,4 @@
-import { inviteLink, normalizeInviteCode } from './invite-code';
+import { inviteLink, inviteMessage, normalizeInviteCode, whatsAppInviteUrl } from './invite-code';
 
 describe('normalizeInviteCode', () => {
   it('returns null for empty or whitespace-only input', () => {
@@ -47,5 +47,13 @@ describe('inviteLink', () => {
 
   it('strips one trailing slash from the origin', () => {
     expect(inviteLink('NOOR-7K2MQ', 'https://x.app/')).toBe('https://x.app/join/NOOR-7K2MQ');
+  });
+});
+
+describe('whatsAppInviteUrl', () => {
+  it('encodes the Arabic invite message for WhatsApp', () => {
+    const link = 'https://x.app/join/FJR-7K2MQ';
+    const url = whatsAppInviteUrl('شلة الفجر', link);
+    expect(url).toBe(`https://wa.me/?text=${encodeURIComponent(inviteMessage('شلة الفجر', link))}`);
   });
 });

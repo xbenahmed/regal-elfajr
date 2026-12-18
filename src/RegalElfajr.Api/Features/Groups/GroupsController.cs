@@ -18,6 +18,14 @@ public class GroupsController(GroupService groups) : ControllerBase
 
     private IActionResult Fail(AuthFailure failure) => new ObjectResult(failure.ToProblem()) { StatusCode = failure.Status };
 
+    [HttpPost]
+    [EnableRateLimiting(RateLimitPolicies.GroupsCreate)]
+    public async Task<IActionResult> Create([FromBody] CreateSelfGroupRequest request, CancellationToken ct)
+    {
+        var result = await groups.CreateAsync(UserId, request, ct);
+        return result.Ok ? StatusCode(StatusCodes.Status201Created, result.Value) : Fail(result.Failure!);
+    }
+
     [HttpGet("mine")]
     [EnableRateLimiting(RateLimitPolicies.AuthGeneral)]
     public async Task<IActionResult> Mine(CancellationToken ct) =>

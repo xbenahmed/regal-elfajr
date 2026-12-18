@@ -5,6 +5,9 @@
     <div class="head-actions">
       <app-theme-toggle />
       @if (ready() && signedIn()) {
+        <button type="button" class="add add--primary" (click)="openCreate()">
+          <span class="plus" aria-hidden="true">+</span>أنشئ مجموعة
+        </button>
         <button type="button" class="add" (click)="scrollToJoin()">
           <span class="plus" aria-hidden="true">+</span>انضم لمجموعة
         </button>
@@ -84,10 +87,14 @@
           <app-invite-card [group]="group" />
 
           <button type="button" class="leave" (click)="openLeave(group)">اخرج من المجموعة</button>
-        } @else {
+          <app-create-group-dialog (createdGroup)="onCreated($event)" />
+    } @else {
           <div class="empty">
             <h2 class="empty-title">لسه مش في أي مجموعة</h2>
-            <p class="empty-text">انضم لمجموعة مسجدك أو شلتك بالكود اللي هتاخده من المشرف.</p>
+            <p class="empty-text">انضم لمجموعة مسجدك أو شلتك بالكود، أو اعمل مجموعة جديدة وادعُ أصحابك.</p>
+            <button type="button" class="add add--primary empty-cta" (click)="openCreate()">
+              <span class="plus" aria-hidden="true">+</span>أنشئ مجموعة
+            </button>
           </div>
         }
       }
@@ -109,6 +116,7 @@
           </div>
         }
       </dialog>
+      <app-create-group-dialog (createdGroup)="onCreated($event)" />
     } @else {
       <div class="card">
         <span class="icon">

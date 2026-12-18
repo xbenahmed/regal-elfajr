@@ -116,6 +116,18 @@ describe('AdminApiService', () => {
     expect(r3.request.method).toBe('DELETE');
     r3.flush(null, { status: 204, statusText: 'No Content' });
     expect((await demote).ok).toBe(true);
+
+    const delGroup = api.deleteGroup('g1');
+    const r4 = http.expectOne('/api/admin/groups/g1');
+    expect(r4.request.method).toBe('DELETE');
+    r4.flush(null, { status: 204, statusText: 'No Content' });
+    expect((await delGroup).ok).toBe(true);
+
+    const remAdmin = api.removeGroupAdmin('g1', 'u2');
+    const r5 = http.expectOne('/api/admin/groups/g1/admins/u2');
+    expect(r5.request.method).toBe('DELETE');
+    r5.flush(null, { status: 204, statusText: 'No Content' });
+    expect((await remAdmin).ok).toBe(true);
   });
 
   it('calls rankings, sendCongrats, and setHijriOffset with right paths and error mapping', async () => {

@@ -14,7 +14,7 @@ export const baseURL = `http://localhost:${port}`;
 process.env['E2E_ADMIN_EMAIL'] ??= 'e2e-admin@regal-elfajr.test';
 process.env['E2E_ADMIN_PASSWORD'] ??= `e2e-${randomBytes(12).toString('hex')}`;
 
-const rateLimits = ['global', 'push', 'push-test', 'login', 'register', 'recover', 'auth-general', 'sync', 'groups', 'leaderboard', 'admin', 'admin-messages'];
+const rateLimits = ['global', 'push', 'push-test', 'login', 'register', 'recover', 'auth-general', 'sync', 'groups', 'groups-create', 'leaderboard', 'admin', 'admin-messages'];
 
 export default defineConfig({
   testDir: './e2e',

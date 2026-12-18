@@ -90,7 +90,43 @@
         ><span class="track"><span class="thumb"></span></span></button>
       </div>
 
+      @if (admins().length > 0) {
+        <div class="admins-box">
+          <span class="row-title">أدمنز المجموعة</span>
+          <div class="admin-chips">
+            @for (admin of admins(); track admin.id) {
+              <span class="admin-chip">
+                <span>{{ admin.displayName }}</span>
+                <button
+                  type="button"
+                  class="chip-remove"
+                  [disabled]="busy()"
+                  [attr.aria-label]="'إزالة ' + admin.displayName"
+                  (click)="removeAdmin(admin.id)"
+                >إزالة</button>
+              </span>
+            }
+          </div>
+        </div>
+      }
+
       <button type="button" class="btn btn-outline" (click)="regenerate()">كود جديد</button>
+
+      @if (!confirmDelete()) {
+        <button type="button" class="btn btn-danger-outline" [disabled]="busy()" (click)="confirmDelete.set(true)">
+          حذف المجموعة نهائيًا
+        </button>
+      } @else {
+        <div class="danger-box" role="alert">
+          <p class="danger-text">
+            الحذف النهائي هيمسح المجموعة وكل عضوياتها، ورسائل المجموعة، وترتيبها الشهري. تسجيلات الأعضاء والترتيب العام هيفضلوا زي ما هما.
+          </p>
+          <div class="actions">
+            <button type="button" class="btn btn-outline" [disabled]="busy()" (click)="confirmDelete.set(false)">تراجع</button>
+            <button type="button" class="btn btn-danger" [disabled]="busy()" (click)="deleteGroup()">تأكيد الحذف النهائي</button>
+          </div>
+        </div>
+      }
     }
 
     @if (error(); as message) {

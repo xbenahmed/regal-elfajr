@@ -325,6 +325,12 @@ public sealed class AdminGroupDto
 
     /// <summary>Mosque Fajr rate of the group, or null when there is no data.</summary>
     public double? MosqueRate { get; init; }
+
+    /// <summary>Display name of the creator (SuperAdmin only; null when unknown or for regular group admins).</summary>
+    public string? CreatedByName { get; init; }
+
+    /// <summary>When the group was created (UTC).</summary>
+    public DateTimeOffset CreatedAt { get; init; }
 }
 
 /// <summary>An admin shown on a group card.</summary>

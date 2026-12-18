@@ -16,6 +16,7 @@ export type AuthError =
   | 'super_admin'
   | 'invalid_code'
   | 'too_many_groups'
+  | 'group_create_limit'
   | 'out_of_scope'
   | 'too_many_recipients'
   | 'user_not_found'
@@ -28,7 +29,7 @@ export type AuthError =
 /** Every code, for runtime checks. */
 export const AUTH_ERRORS: readonly AuthError[] = [
   'invalid_input', 'weak_password', 'email_taken', 'invalid_credentials', 'locked_out', 'rate_limited',
-  'invalid_recovery', 'wrong_password', 'super_admin', 'invalid_code', 'too_many_groups', 'out_of_scope',
+  'invalid_recovery', 'wrong_password', 'super_admin', 'invalid_code', 'too_many_groups', 'group_create_limit', 'out_of_scope',
   'too_many_recipients', 'user_not_found', 'month_unavailable', 'not_final', 'group_not_found', 'offline', 'error',
 ];
 
@@ -46,6 +47,7 @@ const AUTH_ERROR_TEXT: Record<AuthError, string> = {
   super_admin: GENERIC,
   invalid_code: 'الكود ده مش صحيح أو المجموعة مبقتش موجودة.',
   too_many_groups: 'وصلت للحد الأقصى (١٠ مجموعات). اخرج من واحدة الأول.',
+  group_create_limit: 'وصلت للحد الأقصى (٣ مجموعات من إنشائك).',
   out_of_scope: 'مالكش صلاحية على ده.',
   too_many_recipients: 'عدد كبير أوي. ابعت لـ٥٠٠ بالكتير مرة واحدة.',
   user_not_found: 'مفيش حساب بالإيميل ده. اكتب اسمه عشان نعمله حساب.',

@@ -1,6 +1,8 @@
+using System.Net;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using RegalElfajr.Api.Data;
+using RegalElfajr.Api.Domain;
 using RegalElfajr.Api.Features.Admin;
 using RegalElfajr.Tests.Support;
 using static RegalElfajr.Tests.Support.GroupTestHelpers;
@@ -153,5 +155,38 @@ public sealed class GroupScopeTests : IDisposable
             await db.GroupMembers.Where(m => m.UserId == _u1).ExecuteDeleteAsync();
         }
         Assert.Null(await WithDb(async (db, sc) => await ScopeQueries.FindVisibleAsync(db, await sc.ForUserAsync(_a), _u1, default)));
+    }
+
+    [Fact]
+    public async Task An_admin_with_zero_managed_groups_sees_nothing()
+    {
+        await SeedAsync();
+        await MakeAdminAsync(_f, _plain); // Admin role, zero GroupAdmin rows
+
+        var (scope, groups, members, logs, found) = await WithDb(async (db, sc) =>
+        {
+            var s = await sc.ForUserAsync(_plain);
+            return (
+                s,
+                await ScopeQueries.VisibleGroups(db, s).ToListAsync(),
+                await ScopeQueries.VisibleMembers(db, s, ScopeFilter.All).ToListAsync(),
+                await ScopeQueries.VisibleLogs(db, s, ScopeFilter.All).ToListAsync(),
+                await ScopeQueries.FindVisibleAsync(db, s, _u1, default)
+            );
+        });
+
+        Assert.False(scope.IsSuperAdmin);
+        Assert.False(scope.IsAdmin);
+        Assert.Empty(scope.GroupIds);
+        Assert.Empty(groups);
+        Assert.Empty(members);
+        Assert.Empty(logs);
+        Assert.Null(found);
+
+        var (client, uid) = await _f.SignedInAsync("emptyadmin@x.com");
+        await MakeAdminAsync(_f, uid); // zero managed groups
+        Assert.Equal(HttpStatusCode.Forbidden, (await client.GetAsync("/api/admin/me")).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await client.GetAsync("/api/admin/groups")).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await client.GetAsync("/api/admin/users")).StatusCode);
     }
 }

@@ -2,6 +2,7 @@ import { signal } from '@angular/core';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, TestRequest, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { AuthService } from './auth.service';
 import { GroupsService } from './groups.service';
 import { InboxService } from './inbox.service';
 import { ACCOUNT_DATA_RESET, DEFAULT_SETTINGS, LocalStore } from './local-store.service';
@@ -30,21 +31,31 @@ class FakeInbox {
   };
 }
 
+class FakeAuth {
+  refreshed = 0;
+  refreshSession = async () => {
+    this.refreshed++;
+  };
+}
+
 describe('GroupsService', () => {
   let store: FakeStore;
   let inbox: FakeInbox;
+  let auth: FakeAuth;
   let http: HttpTestingController;
   let service: GroupsService;
 
   beforeEach(() => {
     store = new FakeStore();
     inbox = new FakeInbox();
+    auth = new FakeAuth();
     TestBed.configureTestingModule({
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
         { provide: LocalStore, useValue: store },
         { provide: InboxService, useValue: inbox },
+        { provide: AuthService, useValue: auth },
       ],
     });
     http = TestBed.inject(HttpTestingController);
@@ -60,10 +71,34 @@ describe('GroupsService', () => {
   it('makes zero requests for a guest', async () => {
     await service.refresh();
     expect(await service.preview('NOOR-7K2MQ')).toEqual({ ok: false, error: 'error' });
+    expect(await service.create({ name: 'شلة', kind: 'friends', place: null })).toEqual({ ok: false, error: 'error' });
     expect(await service.join('NOOR-7K2MQ')).toEqual({ ok: false, error: 'error' });
     expect(await service.leave('g1')).toEqual({ ok: false, error: 'error' });
     expect(http.match(() => true)).toHaveLength(0);
     expect(inbox.refreshed).toBe(0);
+  });
+
+  it('creates a group, updates cache, and refreshes auth roles', async () => {
+    signIn();
+    const created = { ...group('g-new', 'شلة الفجر'), kind: 'friends' as const, isAdmin: true };
+    const done = service.create({ name: 'شلة الفجر', kind: 'friends', place: 'المعادي' });
+    const req = await waitFor(http, '/api/groups');
+    expect(req.request.method).toBe('POST');
+    expect(req.request.body).toEqual({ name: 'شلة الفجر', kind: 'friends', place: 'المعادي' });
+    req.flush(created, { status: 201, statusText: 'Created' });
+    const res = await done;
+    expect(res).toEqual({ ok: true, value: created });
+    expect(service.groups().map(g => g.id)).toEqual(['g-new']);
+    expect(auth.refreshed).toBe(1);
+    expect(inbox.refreshed).toBe(1);
+  });
+
+  it('maps group_create_limit on create', async () => {
+    signIn();
+    const done = service.create({ name: 'الرابعة', kind: 'friends', place: null });
+    (await waitFor(http, '/api/groups')).flush({ code: 'group_create_limit' }, { status: 400, statusText: 'Bad Request' });
+    expect(await done).toEqual({ ok: false, error: 'group_create_limit' });
+    expect(auth.refreshed).toBe(0);
   });
 
   it('loads «mine» into the cache and the signal', async () => {

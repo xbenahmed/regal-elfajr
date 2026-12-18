@@ -2,6 +2,25 @@ using System.ComponentModel.DataAnnotations;
 
 namespace RegalElfajr.Api.Features.Groups;
 
+/// <summary>Body of <c>POST /api/groups</c> (self-serve group creation for any signed-in user).</summary>
+public sealed class CreateSelfGroupRequest
+{
+    /// <summary>Group name, 2 to 60 characters.</summary>
+    [Required]
+    [StringLength(60, MinimumLength = 2)]
+    public string Name { get; init; } = string.Empty;
+
+    /// <summary>Group kind: <c>mosque</c>, <c>friends</c>, or <c>area</c>.</summary>
+    [Required]
+    [StringLength(16)]
+    [RegularExpression("^(mosque|friends|area)$")]
+    public string Kind { get; init; } = string.Empty;
+
+    /// <summary>Optional free-text place, up to 80 characters.</summary>
+    [StringLength(80)]
+    public string? Place { get; init; }
+}
+
 /// <summary>Body of <c>POST /api/groups/join</c>.</summary>
 public sealed class JoinGroupRequest
 {

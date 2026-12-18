@@ -39,6 +39,10 @@ public sealed class AdminManagementService(
             .Select(g => new { g.Key, N = g.Count() }).ToListAsync(ct)).ToDictionary(x => x.Key, x => x.N);
         var admins = (await (from a in db.GroupAdmins join u in db.Users on a.UserId equals u.Id where ids.Contains(a.GroupId)
                              select new { a.GroupId, u.Id, u.DisplayName }).ToListAsync(ct)).GroupBy(x => x.GroupId).ToDictionary(g => g.Key, g => g.ToList());
+        var creatorIds = groups.Select(g => g.CreatedById).Where(id => id is not null).Select(id => id!.Value).Distinct().ToList();
+        var creators = scope.IsSuperAdmin && creatorIds.Count > 0
+            ? await db.Users.Where(u => creatorIds.Contains(u.Id)).ToDictionaryAsync(u => u.Id, u => u.DisplayName, ct)
+            : new Dictionary<Guid, string>();
 
         var today = EgyptTime.Today(time);
         var end = to < today ? to : today;
@@ -58,6 +62,8 @@ public sealed class AdminManagementService(
             {
                 Id = g.Id, Name = g.Name, Kind = GroupService.KindText(g.Kind), Place = g.Place, InviteCode = g.InviteCode, IsActive = g.IsActive,
                 CongratsTopN = g.CongratsTopN, MemberCount = counts.GetValueOrDefault(g.Id), MosqueRate = rate,
+                CreatedByName = scope.IsSuperAdmin && g.CreatedById is { } cid ? creators.GetValueOrDefault(cid) : null,
+                CreatedAt = g.CreatedAt,
                 Admins = admins.GetValueOrDefault(g.Id)?.Select(a => new GroupAdminRef { Id = a.Id, DisplayName = a.DisplayName }).ToList() ?? [],
             });
         }
@@ -66,17 +72,16 @@ public sealed class AdminManagementService(
         return new AdminGroupsResponse { Items = items, UngroupedCount = ungrouped };
     }
 
-    private static GroupKind ParseKind(string kind) => Enum.Parse<GroupKind>(kind, ignoreCase: true);
-
     public async Task<AuthResult<AdminGroupDto>> CreateGroupAsync(AdminScope scope, CreateGroupRequest request, CancellationToken ct)
     {
-        var name = request.Name.Trim();
-        if (name.Length is < 2 or > 60 || name.Any(char.IsControl)) return new AuthFailure(AuthCodes.InvalidInput);
+        var name = GroupRules.CleanName(request.Name);
+        var (placeOk, place) = GroupRules.CleanPlace(request.Place);
+        if (name is null || !placeOk) return new AuthFailure(AuthCodes.InvalidInput);
         for (var attempt = 0; attempt < 5; attempt++)
         {
             var group = new Group
             {
-                Id = Guid.NewGuid(), Name = name, Kind = ParseKind(request.Kind), Place = string.IsNullOrWhiteSpace(request.Place) ? null : request.Place.Trim(),
+                Id = Guid.NewGuid(), Name = name, Kind = GroupRules.ParseKind(request.Kind), Place = place,
                 InviteCode = InviteCodes.Generate(request.CodePrefix), CongratsTopN = request.CongratsTopN, IsActive = true,
                 CreatedById = scope.UserId, CreatedAt = time.GetUtcNow(),
             };
@@ -85,7 +90,7 @@ public sealed class AdminManagementService(
             {
                 await db.SaveChangesAsync(ct);
                 log.LogInformation("Audit: {Actor} created group {Group}", scope.UserId, group.Id);
-                return ToDto(group);
+                return await ToDtoAsync(group, ct);
             }
             catch (DbUpdateException)
             {
@@ -98,24 +103,61 @@ public sealed class AdminManagementService(
     public async Task<AuthResult<AdminGroupDto>> UpdateGroupAsync(AdminScope scope, Guid id, UpdateGroupRequest request, CancellationToken ct)
     {
         var group = await db.Groups.FirstOrDefaultAsync(g => g.Id == id, ct);
-        if (group is null) return new AuthFailure(AuthCodes.UserNotFound);
-        var name = request.Name.Trim();
-        if (name.Length is < 2 or > 60 || name.Any(char.IsControl)) return new AuthFailure(AuthCodes.InvalidInput);
+        if (group is null) return new AuthFailure(AuthCodes.GroupNotFound);
+        var name = GroupRules.CleanName(request.Name);
+        var (placeOk, place) = GroupRules.CleanPlace(request.Place);
+        if (name is null || !placeOk) return new AuthFailure(AuthCodes.InvalidInput);
         group.Name = name;
-        group.Kind = ParseKind(request.Kind);
-        group.Place = string.IsNullOrWhiteSpace(request.Place) ? null : request.Place.Trim();
+        group.Kind = GroupRules.ParseKind(request.Kind);
+        group.Place = place;
         group.IsActive = request.IsActive;
         group.CongratsTopN = request.CongratsTopN;
         await db.SaveChangesAsync(ct);
         log.LogInformation("Audit: {Actor} updated group {Group}", scope.UserId, id);
-        return ToDto(group);
+        return await ToDtoAsync(group, ct);
     }
 
-    private static AdminGroupDto ToDto(Group g) => new()
+    public async Task<AuthFailure?> DeleteGroupAsync(AdminScope scope, Guid id, CancellationToken ct)
     {
-        Id = g.Id, Name = g.Name, Kind = GroupService.KindText(g.Kind), Place = g.Place, InviteCode = g.InviteCode,
-        IsActive = g.IsActive, CongratsTopN = g.CongratsTopN,
-    };
+        var group = await db.Groups.FirstOrDefaultAsync(g => g.Id == id, ct);
+        if (group is null) return new AuthFailure(AuthCodes.GroupNotFound);
+        var adminIds = await db.GroupAdmins.Where(a => a.GroupId == id).Select(a => a.UserId).ToListAsync(ct);
+
+        await db.MonthlyRankings.Where(r => r.GroupId == id).ExecuteDeleteAsync(ct);
+        await db.Messages.Where(m => m.GroupId == id).ExecuteDeleteAsync(ct);
+        await db.GroupAdmins.Where(a => a.GroupId == id).ExecuteDeleteAsync(ct);
+        await db.GroupMembers.Where(m => m.GroupId == id).ExecuteDeleteAsync(ct);
+        db.Groups.Remove(group);
+        await db.SaveChangesAsync(ct);
+
+        foreach (var adminId in adminIds)
+            await AdminRoleRevocation.RevokeIfNoGroupsAsync(db, users, adminId, ct);
+
+        log.LogInformation("Audit: {Actor} deleted group {Group}", scope.UserId, id);
+        return null;
+    }
+
+    public async Task<AuthFailure?> RemoveGroupAdminAsync(AdminScope scope, Guid groupId, Guid userId, CancellationToken ct)
+    {
+        if (!await db.Groups.AnyAsync(g => g.Id == groupId, ct)) return new AuthFailure(AuthCodes.GroupNotFound);
+        var removed = await db.GroupAdmins.Where(a => a.GroupId == groupId && a.UserId == userId).ExecuteDeleteAsync(ct);
+        if (removed == 0) return new AuthFailure(AuthCodes.NotAdmin);
+        await AdminRoleRevocation.RevokeIfNoGroupsAsync(db, users, userId, ct);
+        log.LogInformation("Audit: {Actor} removed admin {Target} from group {Group}", scope.UserId, userId, groupId);
+        return null;
+    }
+
+    private async Task<AdminGroupDto> ToDtoAsync(Group g, CancellationToken ct)
+    {
+        var creatorName = g.CreatedById is { } cid
+            ? await db.Users.Where(u => u.Id == cid).Select(u => u.DisplayName).FirstOrDefaultAsync(ct)
+            : null;
+        return new AdminGroupDto
+        {
+            Id = g.Id, Name = g.Name, Kind = GroupService.KindText(g.Kind), Place = g.Place, InviteCode = g.InviteCode,
+            IsActive = g.IsActive, CongratsTopN = g.CongratsTopN, CreatedByName = creatorName, CreatedAt = g.CreatedAt,
+        };
+    }
 
     public async Task<AuthResult<InviteCodeResponse>> RegenerateCodeAsync(AdminScope scope, Guid id, CancellationToken ct)
     {
@@ -195,6 +237,7 @@ public sealed class AdminManagementService(
         var groupIds = requested.Distinct().ToList();
         if (groupIds.Count > 0 && await db.Groups.CountAsync(g => groupIds.Contains(g.Id), ct) != groupIds.Count) return new AuthFailure(AuthCodes.InvalidInput);
         await ReplaceGroupsAsync(id, groupIds, ct);
+        if (groupIds.Count == 0) await AdminRoleRevocation.RevokeIfNoGroupsAsync(db, users, id, ct);
         log.LogInformation("Audit: {Actor} set the groups of admin {Target} to {Count} groups", scope.UserId, id, groupIds.Count);
         return (await RowAsync(id, ct))!;
     }
@@ -206,6 +249,7 @@ public sealed class AdminManagementService(
         if (await users.IsInRoleAsync(user, AppRoles.SuperAdmin)) return new AuthFailure(AuthCodes.SuperAdmin);
         await users.RemoveFromRoleAsync(user, AppRoles.Admin);
         await db.GroupAdmins.Where(a => a.UserId == id).ExecuteDeleteAsync(ct);
+        await users.UpdateSecurityStampAsync(user);
         log.LogInformation("Audit: {Actor} demoted {Target}", scope.UserId, id);
         return null;
     }

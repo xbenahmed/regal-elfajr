@@ -161,6 +161,11 @@ export class AuthService {
     void this.sync.syncNow();
   }
 
+  /** Re-reads `/api/auth/me` so role promotions or revocations (e.g. creating or leaving a group) reflect immediately. */
+  async refreshSession(): Promise<void> {
+    await this.checkSession();
+  }
+
   private async checkSession(): Promise<void> {
     const account = this.account();
     if (!account || account.sessionExpired || navigator.onLine === false) {

@@ -1,5 +1,5 @@
 import { Component, DestroyRef, inject, input, signal } from '@angular/core';
-import { inviteLink } from '../../../core/invite-code';
+import { inviteLink, inviteMessage } from '../../../core/invite-code';
 import type { MyGroup } from '../../../core/models';
 
 /** How long «اتنسخ اللينك» stays on screen. */
@@ -27,7 +27,7 @@ export class InviteCardComponent {
     const link = inviteLink(inviteCode, window.location.origin);
     if (typeof navigator.share === 'function') {
       try {
-        await navigator.share({ title: name, text: `انضم لمجموعة «${name}» في رجال الفجر: ${link}` });
+        await navigator.share({ title: name, text: inviteMessage(name, link), url: link });
         return;
       } catch (err) {
         if (err instanceof DOMException && err.name === 'AbortError') {

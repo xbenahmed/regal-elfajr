@@ -147,6 +147,16 @@ export class AdminApiService {
     return this.call(() => this.http.put<AdminGroup>(`/api/admin/groups/${encodeURIComponent(groupId)}`, request));
   }
 
+  deleteGroup(groupId: string): Promise<AuthResult<void>> {
+    return this.call(() => this.http.delete<void>(`/api/admin/groups/${encodeURIComponent(groupId)}`));
+  }
+
+  removeGroupAdmin(groupId: string, userId: string): Promise<AuthResult<void>> {
+    return this.call(() =>
+      this.http.delete<void>(`/api/admin/groups/${encodeURIComponent(groupId)}/admins/${encodeURIComponent(userId)}`),
+    );
+  }
+
   admins(): Promise<AuthResult<AdminAccountsResponse>> {
     return this.call(() => this.http.get<AdminAccountsResponse>('/api/admin/admins'));
   }

@@ -1,12 +1,13 @@
 import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http';
 import { DestroyRef, Injectable, Signal, computed, effect, inject, signal } from '@angular/core';
 import { Observable, firstValueFrom } from 'rxjs';
+import { AuthService } from './auth.service';
 import type { AuthResult } from './auth.service';
 import { AUTH_ERRORS, AuthError, httpErrorToAuthError } from './auth-errors';
 import { silentHttpContext } from './http-error.interceptor';
 import { InboxService } from './inbox.service';
 import { LocalStore } from './local-store.service';
-import { GroupPreview, MyGroup } from './models';
+import { CreateSelfGroupRequest, GroupPreview, MyGroup } from './models';
 
 /** First load after start-up or sign-in; the cache is on screen meanwhile. */
 const START_DELAY_MS = 1500;
@@ -20,6 +21,7 @@ export class GroupsService {
   private readonly store = inject(LocalStore);
   private readonly http = inject(HttpClient);
   private readonly inbox = inject(InboxService);
+  private readonly auth = inject(AuthService);
 
   private readonly busy = signal(false);
   private running: Promise<void> | null = null;
@@ -51,6 +53,20 @@ export class GroupsService {
     clearTimeout(this.timer);
     this.running ??= this.run().finally(() => (this.running = null));
     return this.running;
+  }
+
+  /** Creates a self-serve group for the caller, updates local group cache, and refreshes roles so Admin unlocks. */
+  async create(request: CreateSelfGroupRequest): Promise<AuthResult<MyGroup>> {
+    const result = await this.call(() => this.http.post<MyGroup>('/api/groups', request));
+    if (result.ok) {
+      await this.running;
+      const created = result.value;
+      const next = [...this.groups().filter(g => g.id !== created.id), created];
+      await this.store.setSettings({ groupsCache: next }, { fromServer: true });
+      await this.auth.refreshSession();
+      this.afterMembershipChange();
+    }
+    return result;
   }
 
   /** Group name, kind, place, member count and admins for a code, shown before the user agrees to join. */
@@ -85,6 +101,7 @@ export class GroupsService {
     }
     await this.running;
     await this.store.setSettings({ groupsCache: this.groups().filter(g => g.id !== groupId) }, { fromServer: true });
+    await this.auth.refreshSession();
     this.afterMembershipChange();
     return { ok: true, value: undefined };
   }

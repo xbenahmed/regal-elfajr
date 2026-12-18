@@ -46,4 +46,20 @@ public class AdminGroupsController(AdminManagementService management, AdminQuery
         var result = await management.UpdateGroupAsync(await scopes.CurrentAsync(ct), id, request, ct);
         return result.Ok ? Ok(result.Value) : Fail(result.Failure!);
     }
+
+    [HttpDelete("{id:guid}")]
+    [Authorize(Policy = AdminPolicies.SuperAdminOnly)]
+    public async Task<IActionResult> Delete(Guid id, CancellationToken ct)
+    {
+        var failure = await management.DeleteGroupAsync(await scopes.CurrentAsync(ct), id, ct);
+        return failure is null ? NoContent() : Fail(failure);
+    }
+
+    [HttpDelete("{id:guid}/admins/{userId:guid}")]
+    [Authorize(Policy = AdminPolicies.SuperAdminOnly)]
+    public async Task<IActionResult> RemoveAdmin(Guid id, Guid userId, CancellationToken ct)
+    {
+        var failure = await management.RemoveGroupAdminAsync(await scopes.CurrentAsync(ct), id, userId, ct);
+        return failure is null ? NoContent() : Fail(failure);
+    }
 }

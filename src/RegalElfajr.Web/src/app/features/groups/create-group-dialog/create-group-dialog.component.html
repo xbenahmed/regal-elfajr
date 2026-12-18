@@ -1,0 +1,95 @@
+<dialog #dialog class="dialog" aria-labelledby="create-group-title" (close)="onClosed()">
+  @if (created(); as group) {
+    <div class="body success">
+      <div class="badge" aria-hidden="true">✓</div>
+      <h2 id="create-group-title" class="title">تم إنشاء «{{ group.name }}»</h2>
+      <p class="subtitle">ابعت اللينك لأصحابك عشان ينضمّوا ويدخلوا لوحة شرف المجموعة. وكمان فتحت لك «لوحة الأدمن» في حسابي لمتابعة مجموعتك.</p>
+
+      <div class="code-row">
+        <span class="code-label">كود الدعوة</span>
+        <span class="code" dir="ltr">{{ group.inviteCode }}</span>
+      </div>
+
+      <div class="link-box" dir="ltr">{{ shareLink() }}</div>
+
+      <div class="share-actions">
+        <button type="button" class="btn btn-primary" (click)="copyLink()">نسخ اللينك</button>
+        <button type="button" class="btn btn-outline" (click)="shareNative()">مشاركة</button>
+      </div>
+
+      <a class="btn btn-wa" [href]="whatsAppUrl()" target="_blank" rel="noopener noreferrer">
+        ابعت على واتساب
+      </a>
+
+      <p class="copied" aria-live="polite">{{ copied() ? 'اتنسخ اللينك' : '' }}</p>
+
+      <button type="button" class="btn btn-ghost done" (click)="close()">تم</button>
+    </div>
+  } @else {
+    <form class="body" novalidate (submit)="submit($event)">
+      <h2 id="create-group-title" class="title">أنشئ مجموعة جديدة</h2>
+      <p class="subtitle">اعمل مجموعة لمسجدك أو شلتك أو منطقتك، وهتبقى مشرفها تلقائيًا وتتابع أعضائها من لوحة الأدمن.</p>
+
+      <div class="field">
+        <label for="create-group-name">اسم المجموعة</label>
+        <input
+          id="create-group-name"
+          class="input"
+          [class.input--invalid]="nameError() !== null"
+          type="text"
+          required
+          maxlength="60"
+          autocomplete="off"
+          placeholder="مثال: شلة الفجر بالمعادي"
+          [value]="name()"
+          [attr.aria-invalid]="nameError() ? 'true' : null"
+          [attr.aria-describedby]="nameError() ? 'create-group-name-error' : null"
+          (input)="setName($event)"
+          (blur)="nameTouched.set(true)"
+        />
+        @if (nameError(); as err) {
+          <p id="create-group-name-error" class="field-error" role="alert">{{ err }}</p>
+        }
+      </div>
+
+      <div class="field">
+        <label for="create-group-kind">نوع المجموعة</label>
+        <select id="create-group-kind" class="input" (change)="setKind($event)">
+          @for (k of kinds; track k) {
+            <option [value]="k" [selected]="k === kind()">{{ kindLabels[k] }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="create-group-place">المكان (اختياري)</label>
+        <input
+          id="create-group-place"
+          class="input"
+          [class.input--invalid]="placeError() !== null"
+          type="text"
+          maxlength="80"
+          autocomplete="off"
+          placeholder="مثال: حي المعادي"
+          [value]="place()"
+          [attr.aria-invalid]="placeError() ? 'true' : null"
+          [attr.aria-describedby]="placeError() ? 'create-group-place-error' : null"
+          (input)="setPlace($event)"
+          (blur)="placeTouched.set(true)"
+        />
+        @if (placeError(); as err) {
+          <p id="create-group-place-error" class="field-error" role="alert">{{ err }}</p>
+        }
+      </div>
+
+      @if (error(); as err) {
+        <p class="field-error" role="alert">{{ err }}</p>
+      }
+
+      <div class="actions">
+        <button type="button" class="btn btn-ghost" (click)="close()">إلغاء</button>
+        <button type="submit" class="btn btn-primary" [disabled]="busy()">أنشئ المجموعة</button>
+      </div>
+    </form>
+  }
+</dialog>

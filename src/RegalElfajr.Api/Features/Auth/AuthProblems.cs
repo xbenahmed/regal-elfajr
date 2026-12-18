@@ -17,6 +17,7 @@ public static class AuthCodes
     public const string OutOfScope = "out_of_scope";
     public const string InvalidCode = "invalid_code";
     public const string TooManyGroups = "too_many_groups";
+    public const string GroupCreateLimit = "group_create_limit";
     public const string TooManyRecipients = "too_many_recipients";
     public const string UserNotFound = "user_not_found";
     public const string NotAdmin = "not_admin";
@@ -52,6 +53,7 @@ public sealed record AuthFailure(string Code, TimeSpan? RetryAfter = null)
         AuthCodes.OutOfScope => "This is outside your groups.",
         AuthCodes.InvalidCode => "The invite code is not valid.",
         AuthCodes.TooManyGroups => "You are in too many groups.",
+        AuthCodes.GroupCreateLimit => "You have reached the maximum number of created groups.",
         AuthCodes.TooManyRecipients => "Too many recipients.",
         AuthCodes.UserNotFound => "No such user.",
         AuthCodes.NotAdmin => "This user is not an admin.",

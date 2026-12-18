@@ -89,6 +89,19 @@ export class AdminGroupsComponent {
   );
   protected readonly monthName = computed(() => this.store.month().name);
 
+  protected createdDate(iso: string): string {
+    const ms = Date.parse(iso);
+    if (!Number.isFinite(ms)) {
+      return '—';
+    }
+    return new Intl.DateTimeFormat('ar-EG', {
+      timeZone: 'Africa/Cairo',
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+    }).format(ms);
+  }
+
   /** Only the newest request may write the list (a month change can overtake a slow request). */
   private requestSeq = 0;
 

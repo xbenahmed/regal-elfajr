@@ -43,6 +43,43 @@
     }
   </div>
 
+  @if (store.isSuperAdmin() && groups().length > 0) {
+    <section class="table-card" aria-labelledby="groups-ledger-title">
+      <h2 id="groups-ledger-title" class="table-title">تفاصيل المجموعات</h2>
+      <div class="scroll">
+        <table class="gt">
+          <thead>
+            <tr>
+              <th scope="col">المجموعة</th>
+              <th scope="col">أنشأها</th>
+              <th scope="col">تاريخ الإنشاء</th>
+              <th scope="col">الأعضاء</th>
+              <th scope="col">الحالة</th>
+              <th scope="col"><span class="visually-hidden">إدارة</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (group of groups(); track group.id) {
+              <tr>
+                <th scope="row">
+                  <span class="g-name">{{ group.name }}</span>
+                  <span class="g-code" dir="ltr">{{ group.inviteCode }}</span>
+                </th>
+                <td data-label="أنشأها" class="muted">{{ group.createdByName || '—' }}</td>
+                <td data-label="تاريخ الإنشاء" class="muted">{{ createdDate(group.createdAt) | arDigits }}</td>
+                <td data-label="الأعضاء" class="muted">{{ group.memberCount | arDigits }}</td>
+                <td data-label="الحالة" [class.off]="!group.isActive">{{ group.isActive ? 'شغالة' : 'متوقفة' }}</td>
+                <td class="t-action">
+                  <button type="button" class="edit-btn" (click)="openEditGroup(group)">إدارة</button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+  }
+
   @if (store.isSuperAdmin() && ungroupedCount() !== null) {
     <p class="ungrouped">{{ ungroupedCount() | arDigits }} مستخدم مش في أي مجموعة — بيظهروا في الترتيب العام بس، وإنت اللي بتتابعهم.</p>
   }

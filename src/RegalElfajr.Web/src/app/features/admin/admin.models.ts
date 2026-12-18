@@ -78,6 +78,8 @@ export interface AdminGroup {
   memberCount: number;
   admins: { id: string; displayName: string }[];
   mosqueRate: number | null;
+  createdByName: string | null;
+  createdAt: string;
 }
 export interface AdminGroupsResponse { items: AdminGroup[]; ungroupedCount: number | null }
 export interface AdminAccountRow { id: string; displayName: string; email: string; role: 'SuperAdmin' | 'Admin'; groups: AdminGroupRef[]; lastSeenAt: string | null }

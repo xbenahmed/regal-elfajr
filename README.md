@@ -104,9 +104,9 @@ All automated suites run locally without touching developer secrets:
 
 | Suite | Runner | Scope | Latest Result |
 |---|---|---|---|
-| **Backend Integration & Unit** | `dotnet test` (xUnit + `WebApplicationFactory` on SQLite in-memory) | Domain rules, prayer/Hijri parity vectors, auth & lockout, CGNAT rate limits, `IGroupScope` isolation, sync merge, rankings, push scheduler | **407 passed**, 0 failed, 0 skipped |
-| **Frontend Unit** | `npm test -- --watch=false` (Angular + Vitest) | Habit rules, offline queue & sync merge, stats/streak calculations, Hijri table & point vectors, guards, interceptors, PWA install/SW lifecycle, services | **40 files / 264 passed**, 0 failed |
-| **End-to-End** | `npm run e2e` (Playwright against live API + SQL Server LocalDB `_E2E`) | `360x740` mobile and `1280x800` desktop viewports: console/page errors, `securitypolicyviolation` CSP enforcement, horizontal overflow, form validation, theme toggle & sync, guest/auth/admin routes, Service Worker offline navigation | **68 passed**, 12 skipped (`SCREENS=1` screenshot specs) |
+| **Backend Integration & Unit** | `dotnet test` (xUnit + `WebApplicationFactory` on SQLite in-memory) | Domain rules, prayer/Hijri parity vectors, auth & lockout, CGNAT rate limits, `IGroupScope` isolation, self-serve groups, sync merge, rankings, push scheduler | **425 passed**, 0 failed, 0 skipped |
+| **Frontend Unit** | `npm test -- --watch=false` (Angular + Vitest) | Habit rules, offline queue & sync merge, stats/streak calculations, Hijri table & point vectors, guards, interceptors, PWA install/SW lifecycle, services | **41 files / 269 passed**, 0 failed |
+| **End-to-End** | `npm run e2e` (Playwright against live API + SQL Server LocalDB `_E2E`) | `360x740` mobile and `1280x800` desktop viewports: console/page errors, `securitypolicyviolation` CSP enforcement, horizontal overflow, form validation, theme toggle & sync, self-serve group flow, guest/auth/admin routes, Service Worker offline navigation | **70 passed**, 12 skipped (`SCREENS=1` screenshot specs) |
 
 ---
 

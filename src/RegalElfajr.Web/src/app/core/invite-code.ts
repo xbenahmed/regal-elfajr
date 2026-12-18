@@ -30,3 +30,13 @@ export function inviteLink(code: string, origin: string): string {
   const base = origin.endsWith('/') ? origin.slice(0, -1) : origin;
   return `${base}/join/${code}`;
 }
+
+/** Arabic invite message shared via clipboard, Web Share API, or WhatsApp. */
+export function inviteMessage(groupName: string, link: string): string {
+  return `انضم لمجموعة «${groupName}» في رجال الفجر: ${link}`;
+}
+
+/** Direct WhatsApp share link (`wa.me`) with pre-filled Arabic invite text. */
+export function whatsAppInviteUrl(groupName: string, link: string): string {
+  return `https://wa.me/?text=${encodeURIComponent(inviteMessage(groupName, link))}`;
+}

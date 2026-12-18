@@ -1,7 +1,11 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using RegalElfajr.Api.Data;
+using RegalElfajr.Api.Domain;
 using RegalElfajr.Tests.Support;
 using static RegalElfajr.Tests.Support.AccountTestHelpers;
 using static RegalElfajr.Tests.Support.GroupTestHelpers;
@@ -151,5 +155,67 @@ public sealed class AdminWritesTests : IAsyncLifetime
         Assert.Equal(HttpStatusCode.BadRequest, (await _fx.S.PutAsJsonAsync($"/api/admin/admins/{_fx.SId}/groups", new { groupIds = Array.Empty<Guid>() })).StatusCode);
         Assert.Equal(HttpStatusCode.BadRequest, (await _fx.S.DeleteAsync($"/api/admin/admins/{_fx.SId}")).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await _fx.S.PutAsJsonAsync($"/api/admin/admins/{_fx.U1}/groups", new { groupIds = Array.Empty<Guid>() })).StatusCode);
+    }
+
+    [Fact]
+    public async Task SuperAdmin_sees_creator_and_date_and_can_disable_delete_and_remove_group_admins()
+    {
+        var (creator, creatorId) = await _fx.F.SignedInAsync("gcreator@x.com");
+        var res = await creator.PostAsJsonAsync("/api/groups", new { name = "شلة الذكر", kind = "friends" });
+        Assert.Equal(HttpStatusCode.Created, res.StatusCode);
+        var groupId = (await Json(res)).GetProperty("id").GetGuid();
+
+        // SuperAdmin sees creator display name & createdAt; GroupAdmin A sees createdByName null on own groups.
+        var superGroups = (await Json(await _fx.S.GetAsync("/api/admin/groups"))).GetProperty("items").EnumerateArray().ToList();
+        var item = superGroups.Single(g => g.GetProperty("id").GetGuid() == groupId);
+        Assert.Equal("أحمد", item.GetProperty("createdByName").GetString());
+        Assert.True(item.GetProperty("createdAt").GetDateTimeOffset() > DateTimeOffset.MinValue);
+
+        var aGroups = (await Json(await _fx.A.GetAsync("/api/admin/groups"))).GetProperty("items").EnumerateArray().ToList();
+        Assert.All(aGroups, g => Assert.Equal(JsonValueKind.Null, g.GetProperty("createdByName").ValueKind));
+
+        // Seed a DailyLog + Global MonthlyRanking + Group MonthlyRanking + Message to verify delete cascade is safe.
+        using (var scope = _fx.F.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            db.DailyLogs.Add(new DailyLog { UserId = creatorId, Date = Today(), HabitKey = "fajr", Value = 2, UpdatedAt = DateTimeOffset.UtcNow });
+            db.RankingMonths.Add(new RankingMonth { HijriYear = 1448, HijriMonth = 7, FromDate = Today().AddDays(-30), ToDate = Today().AddDays(-1), FinalizedAt = DateTimeOffset.UtcNow, RankedUsers = 1 });
+            db.MonthlyRankings.Add(new MonthlyRanking { HijriYear = 1448, HijriMonth = 7, GroupId = null, UserId = creatorId, Rank = 1, FajrMosqueDays = 20, Points = 200, LongestStreak = 20 });
+            db.MonthlyRankings.Add(new MonthlyRanking { HijriYear = 1448, HijriMonth = 7, GroupId = groupId, UserId = creatorId, Rank = 1, FajrMosqueDays = 20, Points = 200, LongestStreak = 20 });
+            db.Messages.Add(new Message { GroupId = groupId, Kind = MessageKind.Admin, Body = "msg", CreatedAt = DateTimeOffset.UtcNow, CreatedById = creatorId });
+            await db.SaveChangesAsync();
+        }
+
+        // Removing admin removes Admin role + updates security stamp; next admin request returns 403 immediately.
+        string? stampBefore;
+        using (var scope = _fx.F.Services.CreateScope())
+        {
+            stampBefore = (await scope.ServiceProvider.GetRequiredService<UserManager<AppUser>>().FindByIdAsync(creatorId.ToString()))!.SecurityStamp;
+        }
+        Assert.Equal(HttpStatusCode.NoContent, (await _fx.S.DeleteAsync($"/api/admin/groups/{groupId}/admins/{creatorId}")).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await creator.GetAsync("/api/admin/me")).StatusCode);
+        using (var scope = _fx.F.Services.CreateScope())
+        {
+            var um = scope.ServiceProvider.GetRequiredService<UserManager<AppUser>>();
+            var u = await um.FindByIdAsync(creatorId.ToString());
+            Assert.False(await um.IsInRoleAsync(u!, AppRoles.Admin));
+            Assert.NotEqual(stampBefore, u!.SecurityStamp);
+        }
+
+        // Disable is non-destructive; Hard delete removes group + members + group rankings + group messages while keeping logs & global rankings.
+        Assert.Equal(HttpStatusCode.OK, (await _fx.S.PutAsJsonAsync($"/api/admin/groups/{groupId}", new { name = "شلة الذكر", kind = "friends", isActive = false, congratsTopN = 10 })).StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, (await _fx.S.DeleteAsync($"/api/admin/groups/{groupId}")).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await _fx.S.DeleteAsync($"/api/admin/groups/{groupId}")).StatusCode);
+
+        using (var scope = _fx.F.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            Assert.False(await db.Groups.AnyAsync(g => g.Id == groupId));
+            Assert.False(await db.GroupMembers.AnyAsync(m => m.GroupId == groupId));
+            Assert.False(await db.Messages.AnyAsync(m => m.GroupId == groupId));
+            Assert.False(await db.MonthlyRankings.AnyAsync(r => r.GroupId == groupId));
+            Assert.True(await db.MonthlyRankings.AnyAsync(r => r.GroupId == null && r.UserId == creatorId));
+            Assert.True(await db.DailyLogs.AnyAsync(l => l.UserId == creatorId));
+        }
     }
 }

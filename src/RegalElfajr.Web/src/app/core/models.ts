@@ -250,6 +250,13 @@ export interface PushSubscriptionRequest {
 }
 
 export type GroupKind = 'mosque' | 'friends' | 'area' | 'other';
+export type SelfGroupKind = 'friends' | 'mosque' | 'area';
+
+export interface CreateSelfGroupRequest {
+  name: string;
+  kind: SelfGroupKind;
+  place: string | null;
+}
 
 /** A group I belong to. Aggregates only: the API never sends a member list (PRD §12.4). */
 export interface MyGroup {

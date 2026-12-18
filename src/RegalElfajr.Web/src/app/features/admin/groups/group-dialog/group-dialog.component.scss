@@ -119,3 +119,72 @@
   background: var(--sf2);
   color: var(--tx);
 }
+
+.admins-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.admin-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.admin-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--ln2);
+  background: var(--sf2);
+  font-size: 13px;
+}
+
+.chip-remove {
+  min-block-size: 32px;
+  padding-inline: 8px;
+  border: 1px solid var(--miss);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--misstx);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+  }
+}
+
+.btn-danger-outline {
+  border: 1px solid var(--miss);
+  background: transparent;
+  color: var(--misstx);
+}
+
+.btn-danger {
+  border: 0;
+  background: var(--missbg);
+  color: var(--missfg);
+}
+
+.danger-box {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 14px;
+  border: 1px solid var(--miss);
+  background: var(--sf2);
+}
+
+.danger-text {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--misstx);
+}

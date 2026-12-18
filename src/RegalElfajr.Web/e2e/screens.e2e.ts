@@ -54,6 +54,12 @@ async function shoot(page: Page, projectName: string, theme: string, list: typeo
     if (onlyPortfolio && !PORTFOLIO_SCREENS.has(name)) continue;
     await page.goto(route);
     await settle(page);
+    await page.evaluate(t => {
+      const light = t === 'light';
+      document.documentElement.classList.toggle('light', light);
+      const meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute('content', light ? '#F8F3EA' : '#0B0A16');
+    }, theme);
     await page.screenshot({ path: `${OUT}/${projectName}/${theme}/${name}.png`, fullPage: true });
     if (PORTFOLIO_SCREENS.has(name)) {
       await page.screenshot({ path: `${DOCS_OUT}/${name}-${projectName}-${theme}.png`, fullPage: true });

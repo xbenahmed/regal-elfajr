@@ -50,4 +50,16 @@ public class AnonymousEndpointsTests
             .Where(e => e.RoutePattern.RawText!.StartsWith("api/push", StringComparison.Ordinal));
         Assert.All(push, e => Assert.NotNull(e.Metadata.GetMetadata<EnableRateLimitingAttribute>()));
     }
+
+    [Fact]
+    public void Groups_endpoints_require_authentication_and_are_never_anonymous()
+    {
+        using var factory = new ApiFactory(useSqlite: false);
+        var groupEndpoints = factory.Services.GetRequiredService<EndpointDataSource>().Endpoints.OfType<RouteEndpoint>()
+            .Where(e => e.RoutePattern.RawText!.TrimStart('/').StartsWith("api/groups", StringComparison.Ordinal))
+            .ToList();
+
+        Assert.NotEmpty(groupEndpoints);
+        Assert.All(groupEndpoints, e => Assert.Null(e.Metadata.GetMetadata<IAllowAnonymous>()));
+    }
 }

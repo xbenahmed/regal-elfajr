@@ -1,5 +1,6 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using RegalElfajr.Api.Data;
 using RegalElfajr.Api.Domain;
@@ -154,5 +155,22 @@ public sealed class ScopeHandler(IGroupScope scope) : AuthorizationHandler<Scope
     {
         var current = await scope.CurrentAsync();
         if (requirement.SuperAdminOnly ? current.IsSuperAdmin : current.IsAdmin) context.Succeed(requirement);
+    }
+}
+
+/// <summary>Revokes <see cref="AppRoles.Admin"/> and rotates the security stamp immediately once zero managed groups remain.</summary>
+public static class AdminRoleRevocation
+{
+    public static async Task RevokeIfNoGroupsAsync(AppDbContext db, UserManager<AppUser> users, Guid userId, CancellationToken ct)
+    {
+        var user = await users.FindByIdAsync(userId.ToString());
+        if (user is null || await users.IsInRoleAsync(user, AppRoles.SuperAdmin)) return;
+        if (await db.GroupAdmins.AnyAsync(a => a.UserId == userId, ct)) return;
+
+        if (await users.IsInRoleAsync(user, AppRoles.Admin))
+        {
+            await users.RemoveFromRoleAsync(user, AppRoles.Admin);
+            await users.UpdateSecurityStampAsync(user);
+        }
     }
 }

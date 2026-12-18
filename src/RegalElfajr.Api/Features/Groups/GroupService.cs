@@ -1,6 +1,8 @@
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using RegalElfajr.Api.Data;
 using RegalElfajr.Api.Domain;
+using RegalElfajr.Api.Features.Admin;
 using RegalElfajr.Api.Features.Auth;
 
 namespace RegalElfajr.Api.Features.Groups;
@@ -9,11 +11,77 @@ namespace RegalElfajr.Api.Features.Groups;
 /// What a MEMBER may do with groups. A member gets aggregates only: counts, the admins' names, and how many prayed Fajr
 /// in the mosque today. Never a member list or a per-member field (PRD §12.4: no public list of who missed).
 /// </summary>
-public sealed class GroupService(AppDbContext db, TimeProvider time)
+public sealed class GroupService(AppDbContext db, UserManager<AppUser> users, RoleManager<IdentityRole<Guid>> roles, TimeProvider time)
 {
     public const int MaxGroupsPerUser = 10;
+    public const int MaxCreatedGroupsPerUser = 3;
+    public const int DefaultCongratsTopN = 10;
 
     public static string KindText(GroupKind kind) => kind.ToString().ToLowerInvariant();
+
+    public async Task<AuthResult<MyGroupDto>> CreateAsync(Guid userId, CreateSelfGroupRequest request, CancellationToken ct)
+    {
+        var name = GroupRules.CleanName(request.Name);
+        var (placeOk, place) = GroupRules.CleanPlace(request.Place);
+        if (name is null || !placeOk) return new AuthFailure(AuthCodes.InvalidInput);
+
+        var user = await users.FindByIdAsync(userId.ToString());
+        if (user is null) return new AuthFailure(AuthCodes.InvalidCredentials);
+
+        await using var tx = await db.Database.BeginTransactionAsync(ct);
+        var createdCount = await db.Groups.CountAsync(g => g.CreatedById == userId, ct);
+        if (createdCount >= MaxCreatedGroupsPerUser) return new AuthFailure(AuthCodes.GroupCreateLimit);
+
+        var memberCount = await (from m in db.GroupMembers join g in db.Groups on m.GroupId equals g.Id
+                                 where m.UserId == userId && g.IsActive select m).CountAsync(ct);
+        if (memberCount >= MaxGroupsPerUser) return new AuthFailure(AuthCodes.TooManyGroups);
+
+        var now = time.GetUtcNow();
+        var today = EgyptTime.Today(time);
+        string? inviteCode = null;
+        for (var attempt = 0; attempt < 5; attempt++)
+        {
+            var candidate = InviteCodes.Generate();
+            if (!await db.Groups.AnyAsync(g => g.InviteCode == candidate, ct))
+            {
+                inviteCode = candidate;
+                break;
+            }
+        }
+        if (inviteCode is null) return new AuthFailure(AuthCodes.InvalidInput);
+
+        var group = new Group
+        {
+            Id = Guid.NewGuid(),
+            Name = name,
+            Kind = GroupRules.ParseKind(request.Kind),
+            Place = place,
+            InviteCode = inviteCode,
+            CongratsTopN = DefaultCongratsTopN,
+            IsActive = true,
+            CreatedById = userId,
+            CreatedAt = now,
+        };
+        var member = new GroupMember { GroupId = group.Id, UserId = userId, JoinedAt = now, JoinedOn = today };
+        db.Groups.Add(group);
+        db.GroupMembers.Add(member);
+        db.GroupAdmins.Add(new GroupAdmin { GroupId = group.Id, UserId = userId });
+        await db.SaveChangesAsync(ct);
+
+        if (await db.Groups.CountAsync(g => g.CreatedById == userId, ct) > MaxCreatedGroupsPerUser)
+        {
+            await tx.RollbackAsync(ct);
+            return new AuthFailure(AuthCodes.GroupCreateLimit);
+        }
+
+        if (!await roles.RoleExistsAsync(AppRoles.Admin))
+            await roles.CreateAsync(new IdentityRole<Guid>(AppRoles.Admin));
+        if (!await users.IsInRoleAsync(user, AppRoles.Admin))
+            await users.AddToRoleAsync(user, AppRoles.Admin);
+
+        await tx.CommitAsync(ct);
+        return await ToDtoAsync(group, member, userId, ct);
+    }
 
     public async Task<GroupPreviewDto?> PreviewAsync(Guid userId, string? rawCode, CancellationToken ct)
     {
@@ -75,8 +143,12 @@ public sealed class GroupService(AppDbContext db, TimeProvider time)
         return result;
     }
 
-    public async Task LeaveAsync(Guid userId, Guid groupId, CancellationToken ct) =>
+    public async Task LeaveAsync(Guid userId, Guid groupId, CancellationToken ct)
+    {
         await db.GroupMembers.Where(m => m.GroupId == groupId && m.UserId == userId).ExecuteDeleteAsync(ct);
+        var removedAdmin = await db.GroupAdmins.Where(a => a.GroupId == groupId && a.UserId == userId).ExecuteDeleteAsync(ct);
+        if (removedAdmin > 0) await AdminRoleRevocation.RevokeIfNoGroupsAsync(db, users, userId, ct);
+    }
 
     private async Task<Group?> FindActiveAsync(string? rawCode, CancellationToken ct)
     {

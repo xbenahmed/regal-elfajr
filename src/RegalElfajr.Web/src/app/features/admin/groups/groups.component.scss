@@ -80,6 +80,152 @@
   color: var(--tx5);
 }
 
+.table-card {
+  padding: 18px 20px;
+  border-radius: 20px;
+  background: var(--sf);
+  border: 1px solid var(--ln);
+}
+
+.table-title {
+  margin: 0 0 12px;
+  font-family: var(--f-head);
+  font-size: 19px;
+  font-weight: 600;
+}
+
+.scroll {
+  overflow-x: auto;
+}
+
+.gt {
+  inline-size: 100%;
+  min-inline-size: 680px;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 14px;
+  text-align: start;
+
+  th,
+  td {
+    padding: 12px;
+    text-align: start;
+    border-bottom: 1px solid var(--ln);
+  }
+
+  thead th {
+    padding-block: 10px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--tx5);
+  }
+
+  tbody th {
+    font-weight: 600;
+  }
+
+  tbody tr:last-child > * {
+    border-bottom: 0;
+  }
+}
+
+.g-name {
+  display: block;
+}
+
+.g-code {
+  display: inline-block;
+  margin-block-start: 2px;
+  font-family: monospace;
+  font-size: 12px;
+  color: var(--tx5);
+}
+
+.muted {
+  color: var(--tx3);
+}
+
+.off {
+  color: var(--misstx);
+}
+
+.edit-btn {
+  min-block-size: 44px;
+  padding-inline: 12px;
+  border-radius: 9px;
+  border: 1px solid var(--ln2);
+  background: var(--sf2);
+  color: var(--tx);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.visually-hidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+@media (max-width: 720px) {
+  .gt {
+    min-inline-size: 0;
+
+    thead {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+    }
+
+    tbody,
+    tr,
+    th,
+    td {
+      display: block;
+      inline-size: 100%;
+    }
+
+    tbody tr {
+      padding-block: 10px;
+      border-block-end: 1px solid var(--ln);
+
+      &:last-child {
+        border-block-end: 0;
+      }
+    }
+
+    tbody th,
+    tbody td {
+      padding: 5px 0;
+      border-bottom: 0;
+    }
+
+    tbody td[data-label] {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      text-align: end;
+
+      &::before {
+        content: attr(data-label);
+        flex: none;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--tx5);
+        text-align: start;
+      }
+    }
+  }
+
+  .edit-btn {
+    inline-size: 100%;
+  }
+}
+
 .role {
   padding: 16px;
   border-radius: 20px;

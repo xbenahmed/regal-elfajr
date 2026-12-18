@@ -17,6 +17,7 @@ public class AdminRouteCatalogTests
         "api/admin/admins/{id:guid}/groups",
         "api/admin/groups",
         "api/admin/groups/{id:guid}",
+        "api/admin/groups/{id:guid}/admins/{userId:guid}",
         "api/admin/groups/{id:guid}/regenerate-code",
         "api/admin/inactive",
         "api/admin/me",

@@ -42,6 +42,8 @@ export class GroupDialogComponent {
   /** The group being edited, or null in create mode. */
   protected readonly editing = signal<AdminGroup | null>(null);
   protected readonly isEdit = computed(() => this.editing() !== null);
+  protected readonly admins = computed(() => this.editing()?.admins ?? []);
+  protected readonly confirmDelete = signal(false);
   protected readonly name = signal('');
   protected readonly kind = signal<GroupKind>('mosque');
   protected readonly place = signal('');
@@ -118,8 +120,43 @@ export class GroupDialogComponent {
     }
   }
 
+  protected async removeAdmin(userId: string): Promise<void> {
+    const group = this.editing();
+    if (!group || this.busy()) {
+      return;
+    }
+    this.error.set(null);
+    this.busy.set(true);
+    const res = await this.api.removeGroupAdmin(group.id, userId);
+    this.busy.set(false);
+    if (!res.ok) {
+      this.error.set(authErrorText(res.error));
+      return;
+    }
+    this.editing.set({ ...group, admins: group.admins.filter(a => a.id !== userId) });
+    this.changed.emit();
+  }
+
+  protected async deleteGroup(): Promise<void> {
+    const group = this.editing();
+    if (!group || this.busy()) {
+      return;
+    }
+    this.error.set(null);
+    this.busy.set(true);
+    const res = await this.api.deleteGroup(group.id);
+    this.busy.set(false);
+    if (!res.ok) {
+      this.error.set(authErrorText(res.error));
+      return;
+    }
+    this.dialog().nativeElement.close();
+    this.changed.emit();
+  }
+
   private fill(group: AdminGroup | null): void {
     this.editing.set(group);
+    this.confirmDelete.set(false);
     this.name.set(group?.name ?? '');
     this.kind.set(group?.kind ?? 'mosque');
     this.place.set(group?.place ?? '');

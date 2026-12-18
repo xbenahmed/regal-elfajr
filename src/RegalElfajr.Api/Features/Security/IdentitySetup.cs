@@ -36,6 +36,8 @@ public static class IdentitySetup
             .AddSignInManager()
             .AddDefaultTokenProviders();
 
+        services.Configure<SecurityStampValidatorOptions>(o => o.ValidationInterval = TimeSpan.FromMinutes(1));
+
         // Cookie-signing keys live in the database, so a deploy or restart does not log everyone out.
         services.AddDataProtection().PersistKeysToDbContext<AppDbContext>().SetApplicationName("RegalElfajr");
 

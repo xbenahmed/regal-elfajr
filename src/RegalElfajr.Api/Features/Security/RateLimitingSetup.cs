@@ -17,12 +17,13 @@ public static class RateLimitPolicies
     public const string AuthGeneral = "auth-general";
     public const string Sync = "sync";
     public const string Groups = "groups";
+    public const string GroupsCreate = "groups-create";
     public const string Leaderboard = "leaderboard";
     public const string Admin = "admin";
     public const string AdminMessages = "admin-messages";
 
     public static readonly IReadOnlyList<string> All =
-        [Global, Push, PushTest, Login, Register, Recover, AuthGeneral, Sync, Groups, Leaderboard, Admin, AdminMessages];
+        [Global, Push, PushTest, Login, Register, Recover, AuthGeneral, Sync, Groups, GroupsCreate, Leaderboard, Admin, AdminMessages];
 
     /// <summary>
     /// Generous per-IP defaults for CGNAT mobile carriers and shared mosque Wi-Fi; account lockout guards logins per account.
@@ -40,6 +41,7 @@ public static class RateLimitPolicies
             [AuthGeneral] = (60, TimeSpan.FromMinutes(1)),
             [Sync] = (60, TimeSpan.FromMinutes(1)),
             [Groups] = (20, TimeSpan.FromMinutes(15)),
+            [GroupsCreate] = (10, TimeSpan.FromMinutes(15)),
             [Leaderboard] = (60, TimeSpan.FromMinutes(1)),
             [Admin] = (120, TimeSpan.FromMinutes(1)),
             [AdminMessages] = (20, TimeSpan.FromMinutes(10)),
@@ -107,7 +109,7 @@ public static class RateLimitingSetup
     }
 
     private static readonly string[] PerUser =
-        [RateLimitPolicies.Sync, RateLimitPolicies.Groups, RateLimitPolicies.Leaderboard, RateLimitPolicies.Admin, RateLimitPolicies.AdminMessages];
+        [RateLimitPolicies.Sync, RateLimitPolicies.Groups, RateLimitPolicies.GroupsCreate, RateLimitPolicies.Leaderboard, RateLimitPolicies.Admin, RateLimitPolicies.AdminMessages];
 
     private static string ClientIp(HttpContext http) => http.Connection.RemoteIpAddress?.ToString() ?? "unknown";
 
