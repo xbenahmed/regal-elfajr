@@ -237,6 +237,12 @@ export class AdminApiService {
     );
   }
 
+  dbSize(): Promise<AuthResult<{ usedMb: number; quotaMb: number; percent: number; level: 'ok' | 'warning' | 'critical' }>> {
+    return this.call(() =>
+      this.http.get<{ usedMb: number; quotaMb: number; percent: number; level: 'ok' | 'warning' | 'critical' }>('/api/admin/system/db-size'),
+    );
+  }
+
   /**
    * Same mapping as AuthService, plus: a 401/403 without a known code is `out_of_scope`
    * (the admin shell shows the forbidden copy).

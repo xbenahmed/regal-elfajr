@@ -10,6 +10,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
     : IdentityDbContext<AppUser, IdentityRole<Guid>, Guid>(options), IDataProtectionKeyContext
 {
     public DbSet<PushSubscription> PushSubscriptions => Set<PushSubscription>();
+    public DbSet<PushSendLog> PushSendLogs => Set<PushSendLog>();
     public DbSet<DailyLog> DailyLogs => Set<DailyLog>();
     public DbSet<UserHabit> UserHabits => Set<UserHabit>();
     public DbSet<Group> Groups => Set<Group>();
@@ -20,6 +21,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
     public DbSet<AppSetting> AppSettings => Set<AppSetting>();
     public DbSet<RankingMonth> RankingMonths => Set<RankingMonth>();
     public DbSet<MonthlyRanking> MonthlyRankings => Set<MonthlyRanking>();
+    public DbSet<MonthlyUserStat> MonthlyUserStats => Set<MonthlyUserStat>();
     public DbSet<EncouragementTemplate> EncouragementTemplates => Set<EncouragementTemplate>();
     public DbSet<EncouragementLog> EncouragementLogs => Set<EncouragementLog>();
     public DbSet<GroupInactiveEncourageLog> GroupInactiveEncourageLogs => Set<GroupInactiveEncourageLog>();
@@ -59,13 +61,25 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
             sub.HasIndex(s => s.UserId);
         });
 
+        builder.Entity<PushSendLog>(log =>
+        {
+            log.HasKey(l => new { l.SubscriptionId, l.PrayerKey, l.CairoDate });
+            log.Property(l => l.PrayerKey).HasMaxLength(16).IsUnicode(false);
+            log.HasIndex(l => l.CairoDate);
+            log.HasOne<PushSubscription>().WithMany().HasForeignKey(l => l.SubscriptionId).OnDelete(DeleteBehavior.Cascade);
+        });
+
         builder.Entity<DailyLog>(log =>
         {
             log.HasKey(l => l.Id);
             log.Property(l => l.HabitKey).HasMaxLength(16).IsUnicode(false).IsRequired();
             log.HasIndex(l => new { l.UserId, l.Date, l.HabitKey }).IsUnique();
             log.HasIndex(l => new { l.UserId, l.Version });
-            log.HasIndex(l => l.Date).IncludeProperties(l => new { l.UserId, l.HabitKey, l.Value });
+            // Filtered narrow index for mosque-Fajr lookback/streak queries (12.8x smaller than full Date INCLUDE index).
+            log.HasIndex(l => l.Date)
+                .HasDatabaseName("IX_DailyLogs_Date_FajrMosque")
+                .HasFilter("[HabitKey] = 'fajr' AND [Value] = 2")
+                .IncludeProperties(l => l.UserId);
             log.HasOne<AppUser>().WithMany().HasForeignKey(l => l.UserId).OnDelete(DeleteBehavior.Cascade);
         });
 
@@ -150,6 +164,13 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
             ranking.HasOne<RankingMonth>().WithMany()
                 .HasForeignKey(r => new { r.HijriYear, r.HijriMonth })
                 .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        builder.Entity<MonthlyUserStat>(stat =>
+        {
+            stat.HasKey(s => new { s.HijriYear, s.HijriMonth, s.UserId });
+            stat.HasIndex(s => new { s.HijriYear, s.HijriMonth, s.FajrMosqueDays, s.Points, s.LongestStreak });
+            stat.HasOne<AppUser>().WithMany().HasForeignKey(s => s.UserId).OnDelete(DeleteBehavior.Cascade);
         });
 
         builder.Entity<EncouragementTemplate>(template =>

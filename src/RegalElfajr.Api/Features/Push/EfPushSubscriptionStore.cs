@@ -1,21 +1,53 @@
 using Microsoft.EntityFrameworkCore;
 using RegalElfajr.Api.Data;
+using RegalElfajr.Api.Domain;
 using RegalElfajr.Api.Domain.Prayer;
 
 namespace RegalElfajr.Api.Features.Push;
 
 public sealed class EfPushSubscriptionStore(AppDbContext db) : IPushSubscriptionStore
 {
-    public async Task<IReadOnlyList<ActiveSubscription>> LoadActiveAsync(CancellationToken ct)
+    public Task<IReadOnlyList<ActiveSubscription>> LoadActiveAsync(CancellationToken ct) =>
+        LoadBatchAsync(afterId: null, take: int.MaxValue, ct);
+
+    public async Task<IReadOnlyList<ActiveSubscription>> LoadBatchAsync(Guid? afterId, int take, CancellationToken ct)
     {
-        var rows = await db.PushSubscriptions.AsNoTracking()
+        var query = db.PushSubscriptions.AsNoTracking()
             .Where(s => s.FajrLogReminder || s.FajrMinutes != null || s.DhuhrMinutes != null || s.AsrMinutes != null
-                        || s.MaghribMinutes != null || s.IshaMinutes != null)
+                        || s.MaghribMinutes != null || s.IshaMinutes != null);
+
+        if (afterId is { } last)
+        {
+            query = query.Where(s => s.Id.CompareTo(last) > 0);
+        }
+
+        var rows = await query
+            .OrderBy(s => s.Id)
+            .Take(Math.Max(1, take))
+            .Select(s => new
+            {
+                s.Id,
+                s.Endpoint,
+                s.P256dh,
+                s.Auth,
+                s.Governorate,
+                s.TimeZone,
+                s.Digits,
+                s.FajrMinutes,
+                s.DhuhrMinutes,
+                s.AsrMinutes,
+                s.MaghribMinutes,
+                s.IshaMinutes,
+                s.FajrLogReminder,
+                s.FajrLoggedOn,
+                s.LastReminderAt,
+                s.FailureCount,
+            })
             .ToListAsync(ct);
 
         return rows.Select(s =>
         {
-            var minutes = new Dictionary<Prayer, int>();
+            var minutes = new Dictionary<Prayer, int>(5);
             if (s.FajrMinutes is { } f) minutes[Prayer.Fajr] = f;
             if (s.DhuhrMinutes is { } d) minutes[Prayer.Dhuhr] = d;
             if (s.AsrMinutes is { } a) minutes[Prayer.Asr] = a;
@@ -26,21 +58,57 @@ public sealed class EfPushSubscriptionStore(AppDbContext db) : IPushSubscription
         }).ToList();
     }
 
+    public async Task<bool> TryClaimSendAsync(Guid subscriptionId, string prayerKey, DateOnly cairoDate, DateTimeOffset now, CancellationToken ct)
+    {
+        var entry = new PushSendLog
+        {
+            SubscriptionId = subscriptionId,
+            PrayerKey = prayerKey,
+            CairoDate = cairoDate,
+            SentAt = now,
+        };
+        db.PushSendLogs.Add(entry);
+        try
+        {
+            await db.SaveChangesAsync(ct);
+            return true;
+        }
+        catch (DbUpdateException)
+        {
+            db.Entry(entry).State = EntityState.Detached;
+            return false;
+        }
+    }
+
+    public async Task ReleaseClaimAsync(Guid subscriptionId, string prayerKey, DateOnly cairoDate, CancellationToken ct)
+    {
+        await db.PushSendLogs
+            .Where(l => l.SubscriptionId == subscriptionId && l.PrayerKey == prayerKey && l.CairoDate == cairoDate)
+            .ExecuteDeleteAsync(ct);
+    }
+
     public async Task ApplyAsync(IReadOnlyList<SubscriptionOutcome> outcomes, CancellationToken ct)
     {
-        foreach (var o in outcomes)
+        var deleteIds = outcomes.Where(o => o.Delete).Select(o => o.Id).ToList();
+        if (deleteIds.Count > 0)
         {
-            if (o.Delete)
+            foreach (var chunk in deleteIds.Chunk(500))
             {
-                await db.PushSubscriptions.Where(s => s.Id == o.Id).ExecuteDeleteAsync(ct);
-                continue;
+                await db.PushSubscriptions.Where(s => chunk.Contains(s.Id)).ExecuteDeleteAsync(ct);
             }
+        }
 
-            // Only these two columns: a concurrent PUT from the browser is never overwritten.
-            await db.PushSubscriptions.Where(s => s.Id == o.Id)
-                .ExecuteUpdateAsync(u => u
-                    .SetProperty(s => s.LastReminderAt, o.Watermark)
-                    .SetProperty(s => s.FailureCount, o.FailureCount), ct);
+        // Group updates by (Watermark, FailureCount) to collapse identical updates into one SQL command.
+        foreach (var group in outcomes.Where(o => !o.Delete).GroupBy(o => (o.Watermark, o.FailureCount)))
+        {
+            var ids = group.Select(o => o.Id).ToList();
+            foreach (var chunk in ids.Chunk(500))
+            {
+                await db.PushSubscriptions.Where(s => chunk.Contains(s.Id))
+                    .ExecuteUpdateAsync(u => u
+                        .SetProperty(s => s.LastReminderAt, group.Key.Watermark)
+                        .SetProperty(s => s.FailureCount, group.Key.FailureCount), ct);
+            }
         }
     }
 }

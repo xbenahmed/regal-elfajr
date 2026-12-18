@@ -27,6 +27,11 @@ public sealed class PushOptions
     public int TickSeconds { get; set; } = 30;
     public int MaxConcurrency { get; set; } = 8;
     public int MaxConsecutiveFailures { get; set; } = 5;
+    public int BatchSize { get; set; } = 500;
+    /// <summary>Spreads pre-prayer reminders BEFORE scheduled time (never late); post-Fajr reminder spreads AFTER.</summary>
+    public int SpreadMinutes { get; set; } = 3;
+    public int MaxRetries { get; set; } = 2;
+    public int RetryBaseDelayMs { get; set; } = 200;
 
     public bool IsConfigured =>
         !string.IsNullOrWhiteSpace(PublicKey) && !string.IsNullOrWhiteSpace(PrivateKey) &&

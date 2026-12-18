@@ -14,12 +14,20 @@ builder.Services.Configure<SecurityOptions>(builder.Configuration.GetSection(Sec
 builder.Services.AddAppErrorHandling();
 builder.Services.AddAppSecurityHeaders();
 
-builder.Services.AddResponseCompression(o =>
+var compressionEnabled = builder.Configuration.GetValue("Compression:Enabled", true);
+var compressionMinBytes = builder.Configuration.GetValue("Compression:MinSizeBytes", 1024);
+if (compressionEnabled)
 {
-    o.EnableForHttps = true;
-    o.Providers.Add<BrotliCompressionProvider>();
-    o.Providers.Add<GzipCompressionProvider>();
-});
+    builder.Services.AddResponseCompression(o =>
+    {
+        o.EnableForHttps = true;
+        o.MimeTypes = ResponseCompressionDefaults.MimeTypes.Concat(["application/json"]);
+        o.Providers.Add<BrotliCompressionProvider>();
+        o.Providers.Add<GzipCompressionProvider>();
+    });
+    builder.Services.Configure<BrotliCompressionProviderOptions>(o => o.Level = System.IO.Compression.CompressionLevel.Fastest);
+    builder.Services.Configure<GzipCompressionProviderOptions>(o => o.Level = System.IO.Compression.CompressionLevel.Fastest);
+}
 
 // Connection string comes from user-secrets (dev) or the host's environment (prod), never appsettings.
 builder.Services.AddDbContext<AppDbContext>(o =>
@@ -63,11 +71,13 @@ builder.Services.AddSingleton<RankingLedgerCounter>();
 builder.Services.AddSingleton<IRankingFinalizer, RankingFinalizer>();
 builder.Services.AddScoped<AppSettingsService>();
 builder.Services.AddScoped<RankingCalendar>();
+builder.Services.AddScoped<MonthlyUserStatService>();
 builder.Services.AddScoped<RankingService>();
 builder.Services.AddScoped<CongratsService>();
 if (!builder.Environment.IsEnvironment("Testing") && !builder.Environment.IsEnvironment(E2EDatabase.Environment))
 {
     builder.Services.AddHostedService<RankingFinalizerService>();
+    builder.Services.AddHostedService<MonthlyUserStatRebuildService>();
 }
 
 var app = builder.Build();
@@ -78,7 +88,14 @@ if (!app.Environment.IsEnvironment("Testing")) await IdentitySeeder.RunAtStartup
 app.UseAppSecurityHeaders();
 app.UseAppErrorHandling();
 app.UseApiConcurrencyLimit();
-app.UseResponseCompression();
+if (compressionEnabled)
+{
+    app.UseWhen(
+        ctx => compressionMinBytes <= 0 || !ctx.Request.Path.StartsWithSegments("/api")
+            || ctx.Request.Path.StartsWithSegments("/api/leaderboard")
+            || ctx.Request.Path.StartsWithSegments("/api/sync"),
+        branch => branch.UseResponseCompression());
+}
 
 if (app.Environment.IsDevelopment())
 {

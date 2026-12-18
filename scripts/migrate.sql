@@ -878,3 +878,102 @@ END;
 COMMIT;
 GO
 
+BEGIN TRANSACTION;
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261218220423_AddScalePrepTables'
+)
+BEGIN
+    CREATE TABLE [MonthlyUserStats] (
+        [HijriYear] int NOT NULL,
+        [HijriMonth] int NOT NULL,
+        [UserId] uniqueidentifier NOT NULL,
+        [FajrMosqueDays] int NOT NULL,
+        [Points] int NOT NULL,
+        [LongestStreak] int NOT NULL,
+        [UpdatedAt] datetimeoffset NOT NULL,
+        CONSTRAINT [PK_MonthlyUserStats] PRIMARY KEY ([HijriYear], [HijriMonth], [UserId]),
+        CONSTRAINT [FK_MonthlyUserStats_AspNetUsers_UserId] FOREIGN KEY ([UserId]) REFERENCES [AspNetUsers] ([Id]) ON DELETE CASCADE
+    );
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261218220423_AddScalePrepTables'
+)
+BEGIN
+    CREATE TABLE [PushSendLogs] (
+        [SubscriptionId] uniqueidentifier NOT NULL,
+        [PrayerKey] varchar(16) NOT NULL,
+        [CairoDate] date NOT NULL,
+        [SentAt] datetimeoffset NOT NULL,
+        CONSTRAINT [PK_PushSendLogs] PRIMARY KEY ([SubscriptionId], [PrayerKey], [CairoDate]),
+        CONSTRAINT [FK_PushSendLogs_PushSubscriptions_SubscriptionId] FOREIGN KEY ([SubscriptionId]) REFERENCES [PushSubscriptions] ([Id]) ON DELETE CASCADE
+    );
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261218220423_AddScalePrepTables'
+)
+BEGIN
+    CREATE INDEX [IX_MonthlyUserStats_HijriYear_HijriMonth_FajrMosqueDays_Points_LongestStreak] ON [MonthlyUserStats] ([HijriYear], [HijriMonth], [FajrMosqueDays], [Points], [LongestStreak]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261218220423_AddScalePrepTables'
+)
+BEGIN
+    CREATE INDEX [IX_MonthlyUserStats_UserId] ON [MonthlyUserStats] ([UserId]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261218220423_AddScalePrepTables'
+)
+BEGIN
+    CREATE INDEX [IX_PushSendLogs_CairoDate] ON [PushSendLogs] ([CairoDate]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261218220423_AddScalePrepTables'
+)
+BEGIN
+    INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+    VALUES (N'20261218220423_AddScalePrepTables', N'10.0.16');
+END;
+
+COMMIT;
+GO
+
+BEGIN TRANSACTION;
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261218221718_OptimizeDailyLogIndexes'
+)
+BEGIN
+    DROP INDEX [IX_DailyLogs_Date] ON [DailyLogs];
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261218221718_OptimizeDailyLogIndexes'
+)
+BEGIN
+    EXEC(N'CREATE INDEX [IX_DailyLogs_Date_FajrMosque] ON [DailyLogs] ([Date]) INCLUDE ([UserId]) WHERE [HabitKey] = ''fajr'' AND [Value] = 2');
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261218221718_OptimizeDailyLogIndexes'
+)
+BEGIN
+    INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+    VALUES (N'20261218221718_OptimizeDailyLogIndexes', N'10.0.16');
+END;
+
+COMMIT;
+GO
+

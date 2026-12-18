@@ -42,7 +42,7 @@ public class PushDispatcherTests
     private static PushDispatcher Dispatcher(FakeStore store, FakeSender sender, bool configured = true, int concurrency = 8,
         PrayerDayCache? cache = null)
     {
-        var o = new PushOptions { MaxConcurrency = concurrency };
+        var o = new PushOptions { MaxConcurrency = concurrency, SpreadMinutes = 0, MaxRetries = 0, RetryBaseDelayMs = 0 };
         if (configured) { o.PublicKey = "pub"; o.PrivateKey = "priv"; o.Subject = "mailto:dev@example.com"; }
         return new PushDispatcher(store, sender, cache ?? new PrayerDayCache(), new FakeTimeProvider(Due),
             Microsoft.Extensions.Options.Options.Create(o), NullLogger<PushDispatcher>.Instance);

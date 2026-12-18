@@ -72,6 +72,13 @@ public sealed class RankingFinalizer(
                 return false;
             }
 
+            // Rebuild compact MonthlyUserStat from raw DailyLog right before finalization (guarantees parity).
+            var statsSvc = scope.ServiceProvider.GetService<MonthlyUserStatService>();
+            if (statsSvc is not null)
+            {
+                await statsSvc.RebuildMonthAsync(hy, hm, ct);
+            }
+
             // Build ledger strictly over [info.From, info.To] using today = info.To so logs after info.To are excluded.
             var ledger = await MonthLedger.BuildAsync(db, info.From, info.To, info.Offset, info.To, ct);
             var globalRanked = ledger.GlobalRanked;

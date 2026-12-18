@@ -30,6 +30,7 @@ public class AdminRouteCatalogTests
         "api/admin/rankings/{hy:int}/{hm:int}",
         "api/admin/rankings/{hy:int}/{hm:int}/send-congrats",
         "api/admin/settings/hijri-offset",
+        "api/admin/system/db-size",
         "api/admin/templates",
         "api/admin/templates/{id:int}",
         "api/admin/users",

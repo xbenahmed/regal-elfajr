@@ -2,7 +2,8 @@
   [ValidateSet('smoke', 'load-limited', 'load-raw', 'breakpoint', 'all')]
   [string]$Mode = 'all',
   [string]$BaseUrl = 'https://localhost:5190',
-  [switch]$NoMemoryCap
+  [switch]$NoMemoryCap,
+  [hashtable]$ApiEnv = @{}
 )
 
 $ErrorActionPreference = 'Stop'
@@ -74,6 +75,9 @@ function Start-LoadApi([bool]$RaiseLimits) {
     $envMap['DOTNET_GCHeapHardLimit'] = '0x10000000'
   } else {
     $envMap['DOTNET_GCHeapHardLimit'] = $null
+  }
+  foreach ($ek in $ApiEnv.Keys) {
+    $envMap[$ek] = $ApiEnv[$ek]
   }
   foreach ($p in $rateLimitPolicies) {
     if ($RaiseLimits) {

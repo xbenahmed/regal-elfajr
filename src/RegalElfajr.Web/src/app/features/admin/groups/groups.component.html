@@ -109,6 +109,20 @@
 
     <app-admins-section [groups]="groupRefs()" (changed)="reload()" />
 
+    @if (dbSize(); as db) {
+      <section class="table-card" aria-labelledby="db-size-title">
+        <h2 id="db-size-title" class="table-title">حجم قاعدة البيانات</h2>
+        <p class="status" [class.form-error]="db.level === 'critical'" [attr.role]="db.level === 'ok' ? null : 'alert'">
+          {{ db.usedMb | arDigits }} MB / {{ db.quotaMb | arDigits }} MB ({{ db.percent | arDigits }}%)
+          @if (db.level === 'critical') {
+            — تحذير حرج: المساحة قاربت على الامتلاء!
+          } @else if (db.level === 'warning') {
+            — تنبيه: تجاوزت ٧٠٪ من الحد الأقصى.
+          }
+        </p>
+      </section>
+    }
+
     <section class="table-card" aria-labelledby="templates-title">
       <h2 id="templates-title" class="table-title">قوالب التشجيع</h2>
       <div class="scroll">

@@ -34,11 +34,23 @@ public static class ReminderScheduler
     private static readonly TimeSpan FajrLogTtl = TimeSpan.FromHours(1);
     private static readonly TimeSpan MinimumLead = TimeSpan.FromSeconds(60);
 
+    /// <summary>Deterministic offset in [0, spreadWindow) derived from the subscription id.</summary>
+    public static TimeSpan SpreadOffset(Guid subscriptionId, TimeSpan spreadWindow)
+    {
+        if (spreadWindow <= TimeSpan.Zero || subscriptionId == Guid.Empty) return TimeSpan.Zero;
+        Span<byte> bytes = stackalloc byte[16];
+        subscriptionId.TryWriteBytes(bytes);
+        var bucket = BitConverter.ToUInt32(bytes[..4]);
+        var ms = (double)bucket / uint.MaxValue * spreadWindow.TotalMilliseconds;
+        return TimeSpan.FromMilliseconds(Math.Min(ms, spreadWindow.TotalMilliseconds));
+    }
+
     public static ScheduleResult Due(ReminderPrefs prefs, DateTimeOffset watermark, DateTimeOffset now,
-        Func<string, DateOnly, PrayerDay> timesFor, TimeSpan grace)
+        Func<string, DateOnly, PrayerDay> timesFor, TimeSpan grace, TimeSpan spread = default, Guid subscriptionId = default)
     {
         var candidates = new List<(ReminderKind Kind, Prayer Prayer, DateOnly Date, DateTimeOffset PrayerAt, DateTimeOffset Due, int Minutes)>();
         var localToday = DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(now, prefs.TimeZone).DateTime);
+        var jitter = SpreadOffset(subscriptionId, spread);
 
         for (var offset = -1; offset <= 1; offset++)
         {
@@ -48,14 +60,18 @@ public static class ReminderScheduler
             {
                 day ??= timesFor(prefs.Governorate, date);
                 var prayerAt = day.At(prayer);
-                candidates.Add((ReminderKind.BeforePrayer, prayer, date, prayerAt, prayerAt.AddMinutes(-minutes), minutes));
+                // Pre-prayer reminders spread BEFORE their scheduled time (window ENDS at scheduled time, never late).
+                var due = prayerAt.AddMinutes(-minutes) - jitter;
+                candidates.Add((ReminderKind.BeforePrayer, prayer, date, prayerAt, due, minutes));
             }
 
             if (prefs.FajrLogReminder)
             {
                 day ??= timesFor(prefs.Governorate, date);
                 var after = PushReminderData.FajrLogAfterMinutes;
-                candidates.Add((ReminderKind.FajrLog, Prayer.Fajr, date, day.Fajr, day.Fajr.AddMinutes(after), after));
+                // Post-Fajr "log your Fajr" reminder can spread AFTER its scheduled time.
+                var due = day.Fajr.AddMinutes(after) + jitter;
+                candidates.Add((ReminderKind.FajrLog, Prayer.Fajr, date, day.Fajr, due, after));
             }
         }
 

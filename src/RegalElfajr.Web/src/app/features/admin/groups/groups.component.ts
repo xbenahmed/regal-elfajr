@@ -153,9 +153,10 @@ export class AdminGroupsComponent {
       this.ungroupedCount.set(result.value.ungroupedCount);
       this.loaded.set(true);
       if (this.store.canManageAll()) {
-        const [t, r] = await Promise.all([this.api.templates(), this.api.groupReports()]);
+        const [t, r, db] = await Promise.all([this.api.templates(), this.api.groupReports(), this.api.dbSize()]);
         if (t.ok) this.templates.set(t.value);
         if (r.ok) this.reports.set(r.value);
+        if (db.ok) this.dbSize.set(db.value);
       }
     } else {
       this.error.set(result.error);
@@ -164,6 +165,7 @@ export class AdminGroupsComponent {
 
   protected readonly templates = signal<import('../admin.models').AdminTemplate[]>([]);
   protected readonly reports = signal<import('../admin.models').AdminGroupReport[]>([]);
+  protected readonly dbSize = signal<{ usedMb: number; quotaMb: number; percent: number; level: 'ok' | 'warning' | 'critical' } | null>(null);
   protected readonly newTemplateText = signal('');
   protected readonly actionMsg = signal<string | null>(null);
 

@@ -346,9 +346,11 @@ namespace RegalElfajr.Api.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("Date");
+                    b.HasIndex("Date")
+                        .HasDatabaseName("IX_DailyLogs_Date_FajrMosque")
+                        .HasFilter("[HabitKey] = 'fajr' AND [Value] = 2");
 
-                    SqlServerIndexBuilderExtensions.IncludeProperties(b.HasIndex("Date"), new[] { "UserId", "HabitKey", "Value" });
+                    SqlServerIndexBuilderExtensions.IncludeProperties(b.HasIndex("Date"), new[] { "UserId" });
 
                     b.HasIndex("UserId", "Version");
 
@@ -761,6 +763,61 @@ namespace RegalElfajr.Api.Migrations
                     b.ToTable("MonthlyRankings");
                 });
 
+            modelBuilder.Entity("RegalElfajr.Api.Domain.MonthlyUserStat", b =>
+                {
+                    b.Property<int>("HijriYear")
+                        .HasColumnType("int");
+
+                    b.Property<int>("HijriMonth")
+                        .HasColumnType("int");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("FajrMosqueDays")
+                        .HasColumnType("int");
+
+                    b.Property<int>("LongestStreak")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Points")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.HasKey("HijriYear", "HijriMonth", "UserId");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("HijriYear", "HijriMonth", "FajrMosqueDays", "Points", "LongestStreak");
+
+                    b.ToTable("MonthlyUserStats");
+                });
+
+            modelBuilder.Entity("RegalElfajr.Api.Domain.PushSendLog", b =>
+                {
+                    b.Property<Guid>("SubscriptionId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("PrayerKey")
+                        .HasMaxLength(16)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(16)");
+
+                    b.Property<DateOnly>("CairoDate")
+                        .HasColumnType("date");
+
+                    b.Property<DateTimeOffset>("SentAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.HasKey("SubscriptionId", "PrayerKey", "CairoDate");
+
+                    b.HasIndex("CairoDate");
+
+                    b.ToTable("PushSendLogs");
+                });
+
             modelBuilder.Entity("RegalElfajr.Api.Domain.PushSubscription", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1116,6 +1173,24 @@ namespace RegalElfajr.Api.Migrations
                     b.HasOne("RegalElfajr.Api.Domain.RankingMonth", null)
                         .WithMany()
                         .HasForeignKey("HijriYear", "HijriMonth")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("RegalElfajr.Api.Domain.MonthlyUserStat", b =>
+                {
+                    b.HasOne("RegalElfajr.Api.Domain.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("RegalElfajr.Api.Domain.PushSendLog", b =>
+                {
+                    b.HasOne("RegalElfajr.Api.Domain.PushSubscription", null)
+                        .WithMany()
+                        .HasForeignKey("SubscriptionId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });

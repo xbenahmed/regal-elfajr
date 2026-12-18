@@ -75,6 +75,7 @@ powershell -ExecutionPolicy Bypass -File load-tests/run-load-tests.ps1 -Mode smo
 | **load.js (Rate Limits Raised)** | 10 → 100 → 300 VUs · 2m15s | 34,936 | 245.46/s | **3.76 ms** | **0.00% أخطاء** (0/34,936) | 211.4 MB WS · 95.8 MB Priv · 54.0% CPU | صمود كامل عند 300 مستخدم متزامن تحت 256 MB |
 | **breakpoint.js (Hot Reads — قبل ConcurrencyLimiter)** | 50 → 6,839 RPS مستهدف (توقف عند 1m46s) | 112,836 | 1,044.4/s فعلي (وصل لـ ~4,272 RPS بأقل من ثانية) | كسر **1,000 ms** عند 6,839 RPS مستهدف | **0.02%** (23 / 112,836) | 442.8 MB WS · 335.1 MB Priv · 201.8% CPU | أول أخطاء كانت `OutOfMemoryException` بسبب سقف الـ 256 MiB عند ~2,000 VU متزامن |
 | **breakpoint.js (Hot Reads — بعد ConcurrencyLimiter = 150)** | 50 → 12,800 RPS مستهدف (اكتمل 2m02s · `exit=0`) | **286,645** | **2,339.3/s** فعلي (`1,351.9/s` نجاح `200` + `987.0/s` صدّ `503`) | **68.45 ms** عام / **76.97 ms** للـ `200` (أقصى 470.63 ms) | **0.00%** أخطاء غير متوقعة (`0 / 286,605`) · **120,944** رد `503` بـ `Retry-After` | **324.9 MB WS · 216.1 MB Priv** · 238.7% CPU | **صفر `OutOfMemoryException`** — التطبيق ظل شغالًا وثابتًا تمامًا |
+| **breakpoint.js (بعد Scale Prep: `Fastest` compression + Workstation/DATAS GC)** | 50 → 12,800 RPS مستهدف (اكتمل 2m02s · `exit=0`) | **283,957** | **2,312.9/s** فعلي (`726.0/s` نجاح `200` + `1,586.9/s` صدّ `503`) | **164.8 ms** عام / **225.57 ms** للـ `200` (أقصى 428.38 ms) | **0.00%** أخطاء غير متوقعة (`0 / 283,917`) · **194,824** رد `503` بـ `Retry-After` | **331.3 MB WS · 214.5 MB Priv** · **157.1% CPU** | **صفر `OutOfMemoryException`** · انخفض CPU من 238.7% إلى **157.1%** وحجم البيانات المنقولة من 284 MB إلى **162 MB** |
 
 ### خلاصة النتيجة الهندسية
 - **نقطة الانكسار قبل الحماية:** السيرفر حافظ على زمن استجابة تحت الثانية حتى تجاوز **~4,272 RPS** مستهدف؛ وتخطّى `p95` حاجز الـ **1 ثانية** عند موجة **6,839 RPS** مستهدف (بمعدل تنفيذ فعلي مستمر **1,044 req/s** عبر 2,000 VU متزامن)، حيث ظهرت أول 23 حالة فشل (`0.02%`) كـ `System.OutOfMemoryException` أثناء `SecurityStampValidator` / `AppDbContext` نتيجة الوصول لسقف `DOTNET_GCHeapHardLimit` البالغ 256 MiB.
@@ -83,3 +84,18 @@ powershell -ExecutionPolicy Bypass -File load-tests/run-load-tests.ps1 -Mode smo
   - في إعادة تشغيل `breakpoint.js` حتى **12,800 RPS** مستهدف، اكتمل الاختبار بنجاح (`exit=0`) مع **صفر `OutOfMemoryException`**، **`0.00%`** أخطاء غير متوقعة، **165,661** رد `200 OK`، **120,944** رد `503` نظيف كلها تحمل `Retry-After`، وتراجع الذروة في الذاكرة الخاصة من **335.1 MB** إلى **216.1 MB** (وفي `p95` من **>1,000 ms** إلى **68.45 ms**).
 - **مراقبة تكرار 429 (`RateLimitWarningTracker`):** في اختبار `load-limited` رغم استقبال **34,558** رفض `429` من `127.0.0.1`، التزم اللوج بإصدار تحذير واحد فقط في نافذة الـ 5 دقايق:
   `Repeated 429 rate-limit rejections for IP 127.0.0.1 on /api/groups/mine (count: 2 in 5m)` بدون أي بيانات شخصية أو تكرار يملأ اللوج.
+
+---
+
+## ٦. تحليل انحدار `p95` بعد Scale Prep (68 ms → 165 ms) واختيار الإعداد الأفضل
+
+السبب المباشر كان ضغط استجابات الـ API الصغيرة (مثل `503` وردود JSON الصغيرة < 1 KB) على كل طلب. المقارنة الكاملة تحت سقف **256 MiB GC Heap**:
+
+| الإعداد | نوع الاختبار | إجمالي الطلبات | RPS الفعلي | p95 | أقصى زمن | الأخطاء | الذروة (WS / Priv) | البيانات | CPU |
+|---|---|---|---|---|---|---|---|---|---|
+| **(a)** Compression **OFF** · Workstation/DATAS | `breakpoint.js` | 285,481 | 2,327.3/s | **63.90 ms** | 285.4 ms | 0.00% | 264.1 / 147.7 MB | 195 MB | 179.5% |
+| **(b)** Selective Compression (`Fastest`, > 1 KB) · Workstation/DATAS *(الافتراضي المختار)* | `breakpoint.js` | 285,025 | 2,324.0/s | **65.85 ms** | **248.5 ms** | 0.00% | **251.6 / 136.7 MB** | **191 MB** | **171.5%** |
+| **(c)** Selective Compression · **Server GC** (`DOTNET_gcServer=1`) | `breakpoint.js` | 286,876 | 2,340.1/s | **26.64 ms** | **235.4 ms** | 0.00% | 319.6 / 209.8 MB | 326 MB | 249.1% |
+| **(b)** على الحمل الطبيعي (300 VUs) | `load.js` | 34,908 | 245.2/s | **5.56 ms** | 294.9 ms | 0.00% | **217.9 / 97.2 MB** | 17 MB | 57.4% |
+
+- **القرار:** الإبقاء على **(b) Selective Compression (`Fastest`, مسارات الملفات الثابتة + `/api/leaderboard` + `/api/sync`) + Workstation/DATAS GC** كافتراضي لخطة **256 MB RAM** (حتى الـ Working Set أقل من 256 MB)، وتفعيل `DOTNET_gcServer=1` فقط على الخطط الأكبر (`>= 1 GB RAM`).

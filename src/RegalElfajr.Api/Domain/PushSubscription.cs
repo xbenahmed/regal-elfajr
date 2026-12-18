@@ -54,3 +54,16 @@ public class PushSubscription
 
     public DateTimeOffset UpdatedAt { get; set; }
 }
+
+/// <summary>Idempotency record ensuring each (subscription, prayer, CairoDate) reminder is sent at most once.</summary>
+public class PushSendLog
+{
+    public Guid SubscriptionId { get; set; }
+
+    /// <summary>Prayer key: fajr, dhuhr, asr, maghrib, isha, or fajr_log.</summary>
+    public string PrayerKey { get; set; } = string.Empty;
+
+    public DateOnly CairoDate { get; set; }
+
+    public DateTimeOffset SentAt { get; set; }
+}

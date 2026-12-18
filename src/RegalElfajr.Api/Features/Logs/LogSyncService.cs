@@ -18,7 +18,12 @@ public readonly record struct SyncResult(SyncStatus Status, SyncResponse? Respon
 /// Every call is one SaveChanges; the user's ConcurrencyStamp is renewed whenever the version counter moves,
 /// so two devices syncing at once conflict and retry instead of sharing a version.
 /// </summary>
-public sealed class LogSyncService(AppDbContext db, TimeProvider time, IOptions<SyncOptions> options, AppSettingsService settings)
+public sealed class LogSyncService(
+    AppDbContext db,
+    TimeProvider time,
+    IOptions<SyncOptions> options,
+    AppSettingsService settings,
+    MonthlyUserStatService? monthlyStats = null)
 {
     private const int Attempts = 3;
 
@@ -55,10 +60,23 @@ public sealed class LogSyncService(AppDbContext db, TimeProvider time, IOptions<
         var losers = await ApplyLogsAsync(user, request.Logs, now, zone, rejected, ct);
         var profileRejected = await ApplyProfileAsync(user, request.Profile, now, ct);
 
-        if (user.SyncVersion != startVersion || db.ChangeTracker.HasChanges())
+        var logsChanged = user.SyncVersion != startVersion;
+        if (logsChanged || db.ChangeTracker.HasChanges())
         {
             user.ConcurrencyStamp = Guid.NewGuid().ToString();
             await db.SaveChangesAsync(ct);
+        }
+
+        if (logsChanged && monthlyStats is not null && request.Logs.Count > 0)
+        {
+            var touchedDates = new List<DateOnly>(request.Logs.Count);
+            foreach (var l in request.Logs)
+            {
+                if (DateOnly.TryParseExact(l.Date, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var d))
+                    touchedDates.Add(d);
+            }
+            if (touchedDates.Count > 0)
+                await monthlyStats.RecomputeForUserDatesAsync(userId, touchedDates, ct);
         }
 
         var pageSize = Math.Max(1, options.Value.PageSize);
