@@ -23,6 +23,20 @@
   color: var(--misstx);
 }
 
+.action {
+  flex: none;
+  min-block-size: 36px;
+  padding-inline: 12px;
+  border: 1px solid var(--ln3);
+  border-radius: 10px;
+  background: var(--ban1);
+  color: var(--hi);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
 .close {
   display: flex;
   flex: none;

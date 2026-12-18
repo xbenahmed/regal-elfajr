@@ -5,12 +5,11 @@ import { authErrorText } from '../../../core/auth-errors';
 import { guestSummary, type GuestSummary } from '../../../core/guest-summary';
 import { LocalStore } from '../../../core/local-store.service';
 import { validateDisplayName, validateEmail, validateNewPassword } from '../../../core/validators';
+import { AVATAR_KEYS, type AvatarKey } from '../../../core/avatars';
 import { ArDigitsPipe } from '../../../shared/ar-digits.pipe';
-import { AvatarPickerComponent, type AvatarKey } from '../../../shared/avatar-picker/avatar-picker.component';
+import { AvatarPickerComponent } from '../../../shared/avatar-picker/avatar-picker.component';
 import { PasswordFieldComponent } from '../../../shared/password-field/password-field.component';
 import { RecoveryCodeComponent } from '../../../shared/recovery-code/recovery-code.component';
-
-const AVATAR_KEYS: readonly AvatarKey[] = ['av1', 'av2', 'av3', 'av4', 'av5'];
 
 function toAvatarKey(value: string | null | undefined): AvatarKey {
   return AVATAR_KEYS.find((k) => k === value) ?? 'av1';

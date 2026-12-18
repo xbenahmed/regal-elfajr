@@ -11,7 +11,6 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.AddAppServerLimits();
 builder.Services.Configure<SecurityOptions>(builder.Configuration.GetSection(SecurityOptions.Section));
-builder.Services.AddAppForwardedHeaders();
 builder.Services.AddAppErrorHandling();
 builder.Services.AddAppSecurityHeaders();
 
@@ -72,8 +71,7 @@ var app = builder.Build();
 if (app.Environment.IsEnvironment(E2EDatabase.Environment)) await E2EDatabase.ResetAsync(app);
 if (!app.Environment.IsEnvironment("Testing")) await IdentitySeeder.RunAtStartupAsync(app);
 
-// Order matters: real IP first, headers survive errors, static files skip the limiter, the limiter runs after auth.
-app.UseAppForwardedHeaders();
+// Order matters: headers survive errors, static files skip the limiter, the limiter runs after auth.
 app.UseAppSecurityHeaders();
 app.UseAppErrorHandling();
 app.UseResponseCompression();

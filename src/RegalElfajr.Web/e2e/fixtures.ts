@@ -16,6 +16,11 @@ export const test = base.extend<{ consoleWatch: ConsoleWatch }>({
   consoleWatch: [
     async ({ page }, use, testInfo) => {
       const watch: ConsoleWatch = { errors: [] };
+      await page.addInitScript(() => {
+        window.addEventListener('securitypolicyviolation', ev => {
+          console.error(`CSP violation: ${ev.violatedDirective} blocked ${ev.blockedURI || ev.sourceFile || 'inline'}`);
+        });
+      });
       page.on('console', msg => {
         if (msg.type() !== 'error') return;
         const text = msg.text();

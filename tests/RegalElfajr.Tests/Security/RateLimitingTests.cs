@@ -42,13 +42,18 @@ public class RateLimitingTests
     }
 
     [Fact]
-    public async Task Login_default_is_twenty_per_window()
+    public async Task Login_default_is_cgnat_friendly_and_register_allows_thirty_per_hour()
     {
         using var factory = new ApiFactory(useSqlite: false, probes: true);
         using var client = Client(factory);
-        for (var i = 0; i < 20; i++)
+        for (var i = 0; i < 120; i++)
             Assert.Equal(HttpStatusCode.NoContent, (await client.PostAsync("/api/_probe/login", null)).StatusCode);
         Assert.Equal(HttpStatusCode.TooManyRequests, (await client.PostAsync("/api/_probe/login", null)).StatusCode);
+
+        using var regClient = Client(factory, "203.0.113.99");
+        for (var i = 0; i < 30; i++)
+            Assert.Equal(HttpStatusCode.NoContent, (await regClient.PostAsync("/api/_probe/register", null)).StatusCode);
+        Assert.Equal(HttpStatusCode.TooManyRequests, (await regClient.PostAsync("/api/_probe/register", null)).StatusCode);
     }
 
     [Fact]
@@ -62,21 +67,19 @@ public class RateLimitingTests
     }
 
     [Fact]
-    public async Task Two_visitors_behind_one_cloudflare_edge_get_two_buckets()
+    public async Task Distinct_remote_ips_get_distinct_rate_limit_buckets()
     {
         using var factory = new ApiFactory(useSqlite: false, probes: true, config: Limit("login", 1));
-        using var client = Client(factory, "173.245.48.10");
 
-        async Task<HttpStatusCode> Post(string visitor)
+        async Task<HttpStatusCode> PostFrom(string ip)
         {
-            using var request = new HttpRequestMessage(HttpMethod.Post, "/api/_probe/login");
-            request.Headers.Add("CF-Connecting-IP", visitor);
-            return (await client.SendAsync(request)).StatusCode;
+            using var client = Client(factory, ip);
+            return (await client.PostAsync("/api/_probe/login", null)).StatusCode;
         }
 
-        Assert.Equal(HttpStatusCode.NoContent, await Post("41.33.1.2"));
-        Assert.Equal(HttpStatusCode.TooManyRequests, await Post("41.33.1.2"));
-        Assert.Equal(HttpStatusCode.NoContent, await Post("41.33.9.9"));
+        Assert.Equal(HttpStatusCode.NoContent, await PostFrom("41.33.1.2"));
+        Assert.Equal(HttpStatusCode.TooManyRequests, await PostFrom("41.33.1.2"));
+        Assert.Equal(HttpStatusCode.NoContent, await PostFrom("41.33.9.9"));
     }
 
     [Fact]

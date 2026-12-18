@@ -2,6 +2,7 @@ import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { DigitsSetting } from '../../core/models';
 import { AuthService } from '../../core/auth.service';
+import { InstallPromptService } from '../../core/install-prompt.service';
 import { LocalStore } from '../../core/local-store.service';
 import { ThemeService, ThemeSetting } from '../../core/theme.service';
 import { RosetteComponent } from '../../shared/rosette/rosette.component';
@@ -35,6 +36,7 @@ interface Choice<T extends string> {
 })
 export class AccountComponent {
   protected readonly auth = inject(AuthService);
+  protected readonly installer = inject(InstallPromptService);
   protected readonly theme = inject(ThemeService);
   protected readonly store = inject(LocalStore);
 
@@ -57,5 +59,9 @@ export class AccountComponent {
 
   protected setDigits(value: DigitsSetting): void {
     void this.store.setSetting('digits', value);
+  }
+
+  protected installApp(): void {
+    void this.installer.install();
   }
 }

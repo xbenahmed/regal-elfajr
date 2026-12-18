@@ -1,8 +1,7 @@
 import { Component, model } from '@angular/core';
+import { AVATAR_KEYS, type AvatarKey } from '../../core/avatars';
 
-// TODO: replace with the AVATAR_KEYS export from core/avatars.ts once it exists.
-const AVATAR_KEYS = ['av1', 'av2', 'av3', 'av4', 'av5'] as const;
-export type AvatarKey = (typeof AVATAR_KEYS)[number];
+export type { AvatarKey };
 
 @Component({
   selector: 'app-avatar-picker',

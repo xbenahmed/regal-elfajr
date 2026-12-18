@@ -42,6 +42,7 @@ export const POINTS = {
   quranGoal: 3,
   azkar: 2,
   fast: 5,
+  ramadanFast: 10,
   fajrStreakBonus: 10,
   fajrStreakBonusEvery: 7,
 } as const;
@@ -71,8 +72,7 @@ export function pointsFor(log: LogValue, quranGoal: number): number {
     case 'fast_white':
       return value >= 1 ? POINTS.fast : 0;
     case 'fast_ramadan':
-      // Not in the PRD §7 points table. TODO(Mohamed): decide Ramadan fasting points (Ramadan mode is M5).
-      return 0;
+      return value >= 1 ? POINTS.ramadanFast : 0;
   }
 }
 

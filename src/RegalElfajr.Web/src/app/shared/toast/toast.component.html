@@ -1,6 +1,9 @@
 @if (toast.message(); as message) {
   <div class="toast" role="status" aria-live="polite">
     <span class="text">{{ message }}</span>
+    @if (toast.action(); as action) {
+      <button type="button" class="action" (click)="toast.triggerAction()">{{ action.label }}</button>
+    }
     <button type="button" class="close" aria-label="إغلاق" (click)="toast.dismiss()">
       <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
         <path d="M6 6l12 12M18 6L6 18" />

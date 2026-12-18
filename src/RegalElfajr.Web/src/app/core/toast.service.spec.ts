@@ -25,4 +25,18 @@ describe('ToastService', () => {
     toast.dismiss();
     expect(toast.message()).toBeNull();
   });
+
+  it('triggers optional action and clears toast', () => {
+    TestBed.configureTestingModule({});
+    const toast = TestBed.inject(ToastService);
+    const onAction = vi.fn();
+
+    toast.show('يوجد تحديث جديد', 0, { label: 'تحديث', onAction });
+    expect(toast.action()?.label).toBe('تحديث');
+
+    toast.triggerAction();
+    expect(onAction).toHaveBeenCalledTimes(1);
+    expect(toast.message()).toBeNull();
+    expect(toast.action()).toBeNull();
+  });
 });

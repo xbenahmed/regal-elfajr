@@ -16,7 +16,7 @@ An offline-first Progressive Web App and full-stack platform for tracking daily 
 
 ## Key Features
 
-- **Offline-First Worship Tracking:** One-tap logging for Fajr (mosque / home), remaining daily prayers, daily Quran page progress, morning/evening adhkar, and voluntary fasting (`fast_white`, `fast_mon_thu`), persisted immediately in IndexedDB.
+- **Offline-First Worship Tracking:** One-tap logging for Fajr (mosque / home), remaining daily prayers, daily Quran page progress, morning/evening adhkar completion *(adhkar reader texts: content pending review)*, and voluntary fasting (`fast_white`, `fast_mon_thu`), persisted immediately in IndexedDB.
 - **Guest Mode & Seamless Promotion:** Zero server requests in guest mode (aside from opt-in anonymous prayer reminders); registering later merges local logs and profile history into the user's account in a single sync pass.
 - **Anonymous Pre-Prayer Web Push:** Configurable per-prayer reminder lead times (including an opt-in post-Fajr log check) using Egyptian governorate presets—no GPS coordinates, IP addresses, or worship logs stored on push subscriptions.
 - **Community Groups & Role-Based Administration:** Invite-code groups (`/join/{code}`), group admin views clipped strictly to each member's join date (`JoinedOn`), "needs encouragement" inactivity insights, targeted broadcasts, and global SuperAdmin oversight.
@@ -92,9 +92,9 @@ flowchart LR
 
 - **Offline-First Sync with Last-Write-Wins:** All edits commit locally to IndexedDB first. `LogSyncService` (`POST /api/sync`) merges batches of daily logs using per-`(Date, HabitKey)` `UpdatedAt` timestamps, rejects out-of-window mutations, synchronizes profile edits independently, and preserves a cursor for incremental pulls.
 - **Role-Based Access with Server-Side Group Scoping:** Admin rights (`AdminArea`, `SuperAdminOnly`) are evaluated against database records per request rather than trusting cookie claims alone. Every admin read path starts from `IGroupScope` / `ScopeQueries`, hiding user emails from group admins and clipping visible logs at `JoinedOn`.
-- **Security Defense-in-Depth:** Every unsafe `/api` endpoint requires an `X-Requested-With: XMLHttpRequest` header with no CORS allowed (`SameSite=Lax`, `__Host-rf_auth` cookie). Endpoints are deny-by-default (`FallbackPolicy`), protected by per-policy rate limiters, account lockouts, in-memory recovery-code throttling, strict CSP (`object-src 'none'`, `frame-ancestors 'none'`, zero inline scripts), HSTS, and `CF-Connecting-IP` validation restricted to trusted Cloudflare ranges.
+- **Security Defense-in-Depth:** Every unsafe `/api` endpoint requires an `X-Requested-With: XMLHttpRequest` header with no CORS allowed (`SameSite=Lax`, `__Host-rf_auth` cookie). Endpoints are deny-by-default (`FallbackPolicy`), protected by CGNAT-friendly per-IP rate limiters (`register` 30/hr, `login` 120/5m) paired with strict per-user scoped buckets, account lockouts (5 failed logins / 15m), in-memory recovery-code throttling, strict CSP (`object-src 'none'`, `frame-ancestors 'none'`, zero inline scripts), HSTS, and direct IIS remote IP handling.
 - **Hijri Month Rankings with Shared Umm al-Qura Table:** Because `.NET UmAlQuraCalendar` and ICU `Intl` diverge on later Hijri years, both client (`HijriService`) and server (`HijriCalendar` embedded resource) consume one shared lookup table (`src/shared/umalqura.json`, 1440–1500 AH) with `-1`/`0`/`+1` admin offset applied symmetrically, shared scoring rules (including `fast_white` enforced exclusively on Hijri days 13–15), and automated ledger finalization (`RankingFinalizerService`).
-- **Web Push Scheduler:** `PushReminderService` calculates per-governorate prayer windows (Egyptian General Authority of Survey method, Shafi'i Asr) using in-memory day caches, skips stale reminders past TTL, honors post-Fajr logging state (`FajrLoggedOn`), and cleans up dead push endpoints (`404`/`410`) or repeated delivery failures.
+- **Web Push & Installable PWA UX:** `PushReminderService` calculates per-governorate prayer windows (Egyptian General Authority of Survey method, Shafi'i Asr) using in-memory day caches, skips stale reminders past TTL, honors post-Fajr logging state (`FajrLoggedOn`), and prunes dead endpoints (`404`/`410`). Chrome/Edge install prompts are captured via `beforeinstallprompt` (dismissible card on Today + install option on Account), and new Service Worker updates display a reload toast rather than reloading unexpectedly.
 
 ---
 
@@ -104,21 +104,35 @@ All automated suites run locally without touching developer secrets:
 
 | Suite | Runner | Scope | Latest Result |
 |---|---|---|---|
-| **Backend Integration & Unit** | `dotnet test` (xUnit + `WebApplicationFactory` on SQLite in-memory) | Domain rules, prayer/Hijri parity vectors, auth & lockout, rate limits, `IGroupScope` isolation, sync merge, rankings, push scheduler | **413 passed**, 0 failed, 0 skipped |
-| **Frontend Unit** | `npm test -- --watch=false` (Angular + Vitest) | Habit rules, offline queue & sync merge, stats/streak calculations, Hijri table & point vectors, guards, interceptors, services | **37 files / 254 passed**, 0 failed |
-| **End-to-End** | `npm run e2e` (Playwright against live API + SQL Server LocalDB `_E2E`) | `360x740` mobile and `1280x800` desktop viewports: console/page errors, horizontal overflow, form validation, theme toggle, guest/auth/admin routes, Service Worker offline navigation | **64 passed**, 12 skipped (screenshot capture specs off by default) |
+| **Backend Integration & Unit** | `dotnet test` (xUnit + `WebApplicationFactory` on SQLite in-memory) | Domain rules, prayer/Hijri parity vectors, auth & lockout, CGNAT rate limits, `IGroupScope` isolation, sync merge, rankings, push scheduler | **405 passed**, 0 failed, 0 skipped |
+| **Frontend Unit** | `npm test -- --watch=false` (Angular + Vitest) | Habit rules, offline queue & sync merge, stats/streak calculations, Hijri table & point vectors, guards, interceptors, PWA install/SW lifecycle, services | **38 files / 259 passed**, 0 failed |
+| **End-to-End** | `npm run e2e` (Playwright against live API + SQL Server LocalDB `_E2E`) | `360x740` mobile and `1280x800` desktop viewports: console/page errors, `securitypolicyviolation` CSP enforcement, horizontal overflow, form validation, theme toggle, guest/auth/admin routes, Service Worker offline navigation | **66 passed**, 12 skipped (`SCREENS=1` screenshot specs) |
 
 ---
 
 ## Screenshots
 
-Placeholder paths for dark and light captures across mobile (`360px`) and desktop (`1280px`) viewports:
+Captured with Playwright across `360x740` mobile and `1280x800` desktop viewports in both dark and light themes:
 
-- `docs/screenshots/today-dark.png` / `docs/screenshots/today-light.png`
-- `docs/screenshots/progress-dark.png` / `docs/screenshots/progress-light.png`
-- `docs/screenshots/honor-dark.png` / `docs/screenshots/honor-light.png`
-- `docs/screenshots/groups-dark.png` / `docs/screenshots/groups-light.png`
-- `docs/screenshots/admin-rankings-dark.png` / `docs/screenshots/admin-rankings-light.png`
+### Mobile (`360px`)
+
+| Screen | Dark | Light |
+|---|---|---|
+| **Today** | ![Today Mobile Dark](docs/screenshots/today-mobile-dark.png) | ![Today Mobile Light](docs/screenshots/today-mobile-light.png) |
+| **Progress** | ![Progress Mobile Dark](docs/screenshots/progress-mobile-dark.png) | ![Progress Mobile Light](docs/screenshots/progress-mobile-light.png) |
+| **Honor Board** | ![Honor Mobile Dark](docs/screenshots/honor-mobile-dark.png) | ![Honor Mobile Light](docs/screenshots/honor-mobile-light.png) |
+| **Groups** | ![Groups Mobile Dark](docs/screenshots/groups-mobile-dark.png) | ![Groups Mobile Light](docs/screenshots/groups-mobile-light.png) |
+| **Admin Rankings** | ![Admin Rankings Mobile Dark](docs/screenshots/admin-rankings-mobile-dark.png) | ![Admin Rankings Mobile Light](docs/screenshots/admin-rankings-mobile-light.png) |
+
+### Desktop (`1280px`)
+
+| Screen | Dark | Light |
+|---|---|---|
+| **Today** | ![Today Desktop Dark](docs/screenshots/today-desktop-dark.png) | ![Today Desktop Light](docs/screenshots/today-desktop-light.png) |
+| **Progress** | ![Progress Desktop Dark](docs/screenshots/progress-desktop-dark.png) | ![Progress Desktop Light](docs/screenshots/progress-desktop-light.png) |
+| **Honor Board** | ![Honor Desktop Dark](docs/screenshots/honor-desktop-dark.png) | ![Honor Desktop Light](docs/screenshots/honor-desktop-light.png) |
+| **Groups** | ![Groups Desktop Dark](docs/screenshots/groups-desktop-dark.png) | ![Groups Desktop Light](docs/screenshots/groups-desktop-light.png) |
+| **Admin Rankings** | ![Admin Rankings Desktop Dark](docs/screenshots/admin-rankings-desktop-dark.png) | ![Admin Rankings Desktop Light](docs/screenshots/admin-rankings-desktop-light.png) |
 
 ---
 
@@ -186,11 +200,16 @@ npm run e2e
 ```text
 regal-elfajr/
 ├── docs/
-│   ├── content/              # Sacred texts catalog (Quran, hadith, dua)
+│   ├── content/              # Sacred texts catalog (Quran, hadith, dua; adhkar pending review)
 │   ├── design/               # Design tokens & static screen references (dark/light)
+│   ├── screenshots/          # Captured dark/light mobile (360px) & desktop (1280px) screenshots
 │   ├── DECISIONS.md          # Architecture & engineering decision log
-│   ├── DEPLOY-SECURITY.md    # Deployment hardening & Cloudflare checklist
+│   ├── DEPLOY-MONSTERASP.md  # Step-by-step free-tier deployment guide (MonsterASP.NET)
+│   ├── DEPLOY-SECURITY.md    # Application & IIS security configuration guide
 │   └── PRD.md                # Product requirements specification
+├── scripts/
+│   ├── publish.ps1           # Release build pipeline (Angular + ASP.NET Core -> publish/)
+│   └── migrate.sql           # Idempotent EF Core SQL Server migration script
 ├── src/
 │   ├── shared/               # Embedded/imported JSON tables (governorates, reminders, umalqura)
 │   ├── RegalElfajr.Api/      # .NET 10 Web API (vertical-slice Features/, Domain/, Data/, Migrations/)

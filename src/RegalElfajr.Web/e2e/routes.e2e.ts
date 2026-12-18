@@ -1,4 +1,4 @@
-import { ADMIN, expectNoHorizontalOverflow, login, onboard, settle, test } from './fixtures';
+import { ADMIN, expect, expectNoHorizontalOverflow, login, onboard, settle, test } from './fixtures';
 
 /** Every screen a guest can open. Each loads with no console error and no horizontal scroll. */
 const GUEST_ROUTES = [
@@ -57,4 +57,34 @@ test('/start and / load on a fresh device (before onboarding)', async ({ page })
     await settle(page);
     await expectNoHorizontalOverflow(page);
   }
+});
+
+test('enforces CSP with zero securitypolicyviolation across main routes', async ({ page }) => {
+  const violations: string[] = [];
+  await page.addInitScript(() => {
+    (window as unknown as { __cspViolations: string[] }).__cspViolations = [];
+    window.addEventListener('securitypolicyviolation', ev => {
+      (window as unknown as { __cspViolations: string[] }).__cspViolations.push(
+        `${ev.violatedDirective} -> ${ev.blockedURI || ev.sourceFile || 'inline'}`,
+      );
+    });
+  });
+
+  const collect = async (route: string): Promise<void> => {
+    await page.goto(route);
+    await settle(page);
+    const items = await page.evaluate(() => (window as unknown as { __cspViolations: string[] }).__cspViolations);
+    for (const item of items) violations.push(`${route}: ${item}`);
+  };
+
+  await onboard(page);
+  for (const route of ['/', '/start', '/today', '/progress', '/groups', '/honor', '/account', '/about', '/login', '/register']) {
+    await collect(route);
+  }
+  await login(page, ADMIN.email, ADMIN.password);
+  for (const route of ['/groups', '/honor', '/account', '/messages', '/admin', '/admin/rankings']) {
+    await collect(route);
+  }
+
+  expect(violations, 'CSP violations detected').toEqual([]);
 });

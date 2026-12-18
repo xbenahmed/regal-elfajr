@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
 import { FajrCardComponent } from './fajr-card/fajr-card.component';
+import { InstallCardComponent } from './install-card/install-card.component';
 import { PushCardComponent } from './push-card/push-card.component';
 import { SaveBannerComponent } from './save-banner/save-banner.component';
 import { StreakCardComponent } from './streak-card/streak-card.component';
@@ -12,6 +13,7 @@ import { WirdListComponent } from './wird-list/wird-list.component';
   imports: [
     TodayHeaderComponent,
     FajrCardComponent,
+    InstallCardComponent,
     PushCardComponent,
     StreakCardComponent,
     WirdListComponent,

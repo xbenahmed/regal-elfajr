@@ -49,6 +49,8 @@ export interface Settings {
   pushFajrLoggedSynced: string | null;
   /** ISO time the Today reminder card was dismissed (hidden for 7 days). */
   pushCardDismissedAt: string | null;
+  /** ISO time the Today PWA install card was dismissed on this device. */
+  installCardDismissedAt: string | null;
   /** ISO time the server said reminders are unavailable (no keys configured). */
   pushUnavailableAt: string | null;
   /** The signed-in account on this device; null for a guest. */

@@ -116,4 +116,12 @@ public class PointsEngineTests
         Assert.Equal(5, PointsEngine.PointsFor("fast_white", 1, 5, new DateOnly(2026, 12, 21), 1));
         Assert.Equal(0, PointsEngine.PointsFor("fast_white", 1, 5, new DateOnly(2026, 12, 24), 1));
     }
+
+    [Fact]
+    public void PointsFor_scores_ramadan_fasting_ten_points()
+    {
+        var day = new DateOnly(2026, 12, 24);
+        Assert.Equal(10, PointsEngine.PointsFor("fast_ramadan", 1, 5, day, 0));
+        Assert.Equal(0, PointsEngine.PointsFor("fast_ramadan", 0, 5, day, 0));
+    }
 }

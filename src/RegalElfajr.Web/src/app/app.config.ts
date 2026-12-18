@@ -7,6 +7,7 @@ import { AppErrorHandler } from './core/app-error.handler';
 import { csrfHeaderInterceptor } from './core/csrf.interceptor';
 import { httpErrorInterceptor } from './core/http-error.interceptor';
 import { AuthService } from './core/auth.service';
+import { InstallPromptService } from './core/install-prompt.service';
 import { SwLifecycleService } from './core/sw-lifecycle.service';
 import { SyncService } from './core/sync.service';
 import { ThemeService } from './core/theme.service';
@@ -24,6 +25,7 @@ export const appConfig: ApplicationConfig = {
     provideAppInitializer(() => {
       inject(ThemeService);
       inject(SwLifecycleService);
+      inject(InstallPromptService);
       inject(AuthService);
       inject(SyncService);
     }),

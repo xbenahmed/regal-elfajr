@@ -1,8 +1,9 @@
 import { DestroyRef, Injectable, InjectionToken, inject, isDevMode } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { NavigationStart, Router } from '@angular/router';
+import { Router } from '@angular/router';
 import { SwUpdate } from '@angular/service-worker';
 import { filter } from 'rxjs';
+import { ToastService } from './toast.service';
 
 export const SW_IS_DEV_MODE = new InjectionToken<boolean>('SW_IS_DEV_MODE', {
   providedIn: 'root',
@@ -22,8 +23,8 @@ export const SW_CONTAINER = new InjectionToken<Pick<ServiceWorkerContainer, 'get
 /**
  * Keeps the service worker from serving stale chunks or 504s:
  * - In dev mode (`ng serve`), unregisters any SW left behind by an earlier production run on this origin.
- * - In production, reloads immediately when the SW hits an unrecoverable cache state, and activates +
- *   hard-navigates on the next route transition when a new version is ready.
+ * - In production, reloads immediately when the SW hits an unrecoverable cache state, and shows an update
+ *   toast when a new version is ready so the user chooses when to reload.
  */
 @Injectable({ providedIn: 'root' })
 export class SwLifecycleService {
@@ -32,9 +33,8 @@ export class SwLifecycleService {
   private readonly container = inject(SW_CONTAINER);
   private readonly swUpdate = inject(SwUpdate, { optional: true });
   private readonly router = inject(Router);
+  private readonly toast = inject(ToastService);
   private readonly destroyRef = inject(DestroyRef);
-
-  private updateReady = false;
 
   constructor() {
     if (this.devMode) {
@@ -58,30 +58,31 @@ export class SwLifecycleService {
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe(() => {
-        this.updateReady = true;
-        void this.swUpdate?.activateUpdate();
+        this.toast.show('يوجد تحديث جديد', 0, {
+          label: 'تحديث',
+          onAction: () => {
+            void this.applyUpdate();
+          },
+        });
       });
+  }
 
-    this.router.events
-      .pipe(
-        filter((event): event is NavigationStart => event instanceof NavigationStart),
-        takeUntilDestroyed(this.destroyRef),
-      )
-      .subscribe(event => {
-        if (this.updateReady) {
-          this.updateReady = false;
-          this.navigate(event.url);
-        }
-      });
+  private async applyUpdate(): Promise<void> {
+    try {
+      await this.swUpdate?.activateUpdate();
+    } catch {
+      // Fall through to hard reload so the latest assets load from network.
+    }
+    this.navigate(this.router.url || '/');
   }
 
   private async unregisterStaleInDev(): Promise<void> {
     if (!this.container) return;
     try {
-      const registrations = await this.container.getRegistrations();
-      await Promise.all(registrations.map(reg => reg.unregister()));
+      const regs = await this.container.getRegistrations();
+      await Promise.all(regs.map(r => r.unregister()));
     } catch {
-      // Best-effort cleanup in dev mode.
+      // Nothing to clear if registration lookup fails.
     }
   }
 }

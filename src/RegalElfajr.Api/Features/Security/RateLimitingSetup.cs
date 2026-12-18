@@ -25,18 +25,18 @@ public static class RateLimitPolicies
         [Global, Push, PushTest, Login, Register, Recover, AuthGeneral, Sync, Groups, Leaderboard, Admin, AdminMessages];
 
     /// <summary>
-    /// Generous on purpose: Egyptian mobile carriers put many users behind one IP, and Cloudflare is the first line.
+    /// Generous per-IP defaults for CGNAT mobile carriers and shared mosque Wi-Fi; account lockout guards logins per account.
     /// Override with <c>Security:RateLimits:&lt;policy&gt;:PermitLimit|WindowSeconds</c>.
     /// </summary>
     public static readonly IReadOnlyDictionary<string, (int Permits, TimeSpan Window)> Defaults =
         new Dictionary<string, (int, TimeSpan)>
         {
-            [Global] = (600, TimeSpan.FromMinutes(1)),
+            [Global] = (1000, TimeSpan.FromMinutes(1)),
             [Push] = (60, TimeSpan.FromMinutes(1)),
             [PushTest] = (20, TimeSpan.FromMinutes(10)),
-            [Login] = (20, TimeSpan.FromMinutes(5)),
-            [Register] = (20, TimeSpan.FromMinutes(15)),
-            [Recover] = (10, TimeSpan.FromMinutes(15)),
+            [Login] = (120, TimeSpan.FromMinutes(5)),
+            [Register] = (30, TimeSpan.FromHours(1)),
+            [Recover] = (15, TimeSpan.FromMinutes(15)),
             [AuthGeneral] = (60, TimeSpan.FromMinutes(1)),
             [Sync] = (60, TimeSpan.FromMinutes(1)),
             [Groups] = (20, TimeSpan.FromMinutes(15)),

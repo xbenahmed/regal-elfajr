@@ -176,7 +176,7 @@
       }
     },
     {
-      "name": "fast_white_enforced_and_ramadan_zero_offset_0",
+      "name": "fast_white_enforced_and_ramadan_ten_offset_0",
       "quranGoal": 5,
       "hijriOffset": 0,
       "from": "2026-12-10",
@@ -214,7 +214,7 @@
         ]
       ],
       "expected": {
-        "points": 15,
+        "points": 25,
         "fajrMosqueDays": 0,
         "longestStreak": 0
       }
@@ -1149,7 +1149,7 @@
         ]
       ],
       "expected": {
-        "points": 39,
+        "points": 49,
         "fajrMosqueDays": 1,
         "longestStreak": 1
       }

@@ -52,8 +52,9 @@ describe('habits', () => {
       expect(pointsFor({ habitKey: 'fast_mon_thu', value: 0 }, goal)).toBe(0);
     });
 
-    it('gives Ramadan fasting no points (not in the PRD §7 table)', () => {
-      expect(pointsFor({ habitKey: 'fast_ramadan', value: 1 }, goal)).toBe(0);
+    it('scores Ramadan fasting 10', () => {
+      expect(pointsFor({ habitKey: 'fast_ramadan', value: 1 }, goal)).toBe(10);
+      expect(pointsFor({ habitKey: 'fast_ramadan', value: 0 }, goal)).toBe(0);
     });
 
     it('keeps the 7-day Fajr bonus as a constant for the stats service', () => {

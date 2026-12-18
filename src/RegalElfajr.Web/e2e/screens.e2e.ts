@@ -4,13 +4,18 @@ import type { Page } from '@playwright/test';
 import { ADMIN, login, onboard, settle, test } from './fixtures';
 
 /**
- * Not a check: `SCREENS=1 npx playwright test screens --project=mobile` saves full-page screenshots of every
- * screen at 360px, dark and light, next to the design mockups, into e2e/.screens/ for a side-by-side look.
+ * Screenshot generator (skipped in normal test runs):
+ *   SCREENS=1 npx playwright test screens
+ * Captures docs/screenshots/{today,progress,honor,groups,admin-rankings}-{mobile,desktop}-{dark,light}.png
+ * plus full screen & design mockup comparisons in e2e/.screens/.
  */
 test.skip(!process.env['SCREENS'], 'set SCREENS=1 to capture screenshots');
 
 const OUT = resolve(__dirname, '.screens');
+const DOCS_OUT = resolve(__dirname, '../../../docs/screenshots');
 const DESIGN = resolve(__dirname, '../../../docs/design/screens');
+
+const PORTFOLIO_SCREENS = new Set(['today', 'progress', 'honor', 'groups', 'admin-rankings']);
 
 const GUEST: [name: string, route: string, design?: string][] = [
   ['landing', '/', 'welcome'],
@@ -28,43 +33,51 @@ const GUEST: [name: string, route: string, design?: string][] = [
 ];
 
 const SIGNED_IN: [name: string, route: string, design?: string][] = [
+  ['honor', '/honor', 'honor'],
+  ['groups', '/groups', 'groups'],
   ['account-signed-in', '/account'],
   ['admin', '/admin', 'admin'],
   ['admin-groups', '/admin/groups', 'admin-groups'],
   ['admin-users', '/admin/users'],
   ['admin-messages', '/admin/messages'],
+  ['admin-rankings', '/admin/rankings'],
 ];
 
 async function useTheme(page: Page, theme: 'dark' | 'light'): Promise<void> {
   await page.addInitScript(t => localStorage.setItem('rf.theme', t), theme);
 }
 
-async function shoot(page: Page, theme: string, list: typeof GUEST): Promise<void> {
+async function shoot(page: Page, projectName: string, theme: string, list: typeof GUEST, onlyPortfolio = false): Promise<void> {
   for (const [name, route] of list) {
+    if (onlyPortfolio && !PORTFOLIO_SCREENS.has(name)) continue;
     await page.goto(route);
     await settle(page);
-    await page.screenshot({ path: `${OUT}/${theme}/${name}.png`, fullPage: true });
+    await page.screenshot({ path: `${OUT}/${projectName}/${theme}/${name}.png`, fullPage: true });
+    if (PORTFOLIO_SCREENS.has(name)) {
+      await page.screenshot({ path: `${DOCS_OUT}/${name}-${projectName}-${theme}.png`, fullPage: true });
+    }
   }
 }
 
 for (const theme of ['dark', 'light'] as const) {
-  test(`guest screens · ${theme}`, async ({ page }) => {
+  test(`guest screens · ${theme}`, async ({ page }, testInfo) => {
     test.setTimeout(120_000);
     await useTheme(page, theme);
     await onboard(page);
-    await shoot(page, theme, GUEST);
+    await shoot(page, testInfo.project.name, theme, GUEST.filter(([n]) => n !== 'honor' && n !== 'groups'));
   });
 
-  test(`signed-in screens · ${theme}`, async ({ page }) => {
+  test(`signed-in screens · ${theme}`, async ({ page }, testInfo) => {
     test.setTimeout(120_000);
     await useTheme(page, theme);
     await onboard(page);
     await login(page, ADMIN.email, ADMIN.password);
-    await shoot(page, theme, SIGNED_IN);
+    await shoot(page, testInfo.project.name, theme, SIGNED_IN);
   });
 
-  test(`design mockups · ${theme}`, async ({ browser }) => {
+  test(`design mockups · ${theme}`, async ({ browser }, testInfo) => {
     test.setTimeout(120_000);
+    if (testInfo.project.name !== 'mobile') return;
     const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
     const dir = theme === 'dark' ? DESIGN : `${DESIGN}/light`;
     for (const [, , design] of [...GUEST, ...SIGNED_IN]) {

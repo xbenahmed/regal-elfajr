@@ -20,6 +20,7 @@ public static class PointsEngine
     public const int QuranGoalPoints = 3;
     public const int AzkarPoints = 2;
     public const int FastPoints = 5;
+    public const int RamadanFastPoints = 10;
     public const int FajrStreakBonus = 10;
     public const int FajrStreakBonusEvery = 7;
 
@@ -39,6 +40,7 @@ public static class PointsEngine
         HabitKeys.Quran => quranGoal > 0 && value >= quranGoal ? QuranGoalPoints : 0,
         "azkar_am" or "azkar_pm" => value >= 1 ? AzkarPoints : 0,
         "fast_mon_thu" or "fast_white" => value >= 1 ? FastPoints : 0,
+        "fast_ramadan" => value >= 1 ? RamadanFastPoints : 0,
         _ => 0,
     };
 

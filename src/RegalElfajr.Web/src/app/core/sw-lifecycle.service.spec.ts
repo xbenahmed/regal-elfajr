@@ -4,6 +4,7 @@ import { Router, provideRouter } from '@angular/router';
 import { SwUpdate, UnrecoverableStateEvent, VersionEvent } from '@angular/service-worker';
 import { vi } from 'vitest';
 import { SW_CONTAINER, SW_IS_DEV_MODE, SW_NAVIGATE, SwLifecycleService } from './sw-lifecycle.service';
+import { ToastService } from './toast.service';
 
 describe('SwLifecycleService', () => {
   it('unregisters stale service workers in dev mode', async () => {
@@ -54,7 +55,7 @@ describe('SwLifecycleService', () => {
     expect(navigate).toHaveBeenCalledWith('/');
   });
 
-  it('activates VERSION_READY and hard-navigates on the next route transition', async () => {
+  it('shows update toast on VERSION_READY and reloads when user triggers action', async () => {
     const unrecoverable = new Subject<UnrecoverableStateEvent>();
     const versionUpdates = new Subject<VersionEvent>();
     const activateUpdate = vi.fn().mockResolvedValue(true);
@@ -74,16 +75,25 @@ describe('SwLifecycleService', () => {
     });
 
     TestBed.inject(SwLifecycleService);
+    const toast = TestBed.inject(ToastService);
+
     versionUpdates.next({
       type: 'VERSION_READY',
       currentVersion: { hash: 'old' },
       latestVersion: { hash: 'new' },
     });
 
-    expect(activateUpdate).toHaveBeenCalledTimes(1);
+    expect(toast.message()).toBe('يوجد تحديث جديد');
+    expect(toast.action()?.label).toBe('تحديث');
     expect(navigate).not.toHaveBeenCalled();
 
     await TestBed.inject(Router).navigateByUrl('/start');
+    expect(navigate).not.toHaveBeenCalled();
+
+    toast.triggerAction();
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(activateUpdate).toHaveBeenCalledTimes(1);
     expect(navigate).toHaveBeenCalledWith('/start');
   });
 });

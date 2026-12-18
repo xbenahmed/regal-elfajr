@@ -44,6 +44,7 @@ export const DEFAULT_SETTINGS: Settings = {
   pushSynced: null,
   pushFajrLoggedSynced: null,
   pushCardDismissedAt: null,
+  installCardDismissedAt: null,
   pushUnavailableAt: null,
   account: null,
   avatarKey: null,
