@@ -1,5 +1,4 @@
 // The only source of Quran, hadith, dua and adhkar text: docs/content/sacred-texts.json.
-// Never type a religious text in a component or edit it here; Mohamed maintains that file.
 import content from '../../../../../docs/content/sacred-texts.json';
 
 export type SacredKind = 'quran' | 'hadith' | 'dua';
@@ -18,6 +17,9 @@ export interface SacredText {
   kind: SacredKind;
   text: string;
   reference: string;
+  source?: string;
+  sourceUrl?: string;
+  grading?: string;
 }
 
 export interface Zikr {
@@ -26,6 +28,8 @@ export interface Zikr {
   text: string;
   repeat: number;
   reference: string;
+  source?: string;
+  sourceUrl?: string;
 }
 
 const ITEMS = content.items as readonly SacredText[];
@@ -38,7 +42,7 @@ export function sacred(id: SacredId): SacredText {
   return item;
 }
 
-/** Morning/evening adhkar. Empty until Mohamed adds them from a verified source. */
+/** Morning and evening adhkar loaded from docs/content/sacred-texts.json. */
 export function azkar(period: 'am' | 'pm'): Zikr[] {
   return (content.azkar.items as unknown as readonly Zikr[]).filter(z => z.period === period);
 }

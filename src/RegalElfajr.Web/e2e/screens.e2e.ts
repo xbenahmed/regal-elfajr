@@ -27,6 +27,8 @@ const GUEST: [name: string, route: string, design?: string][] = [
   ['account', '/account'],
   ['about', '/about', 'about'],
   ['accepted', '/accepted', 'accepted'],
+  ['azkar-am', '/azkar/am'],
+  ['azkar-pm', '/azkar/pm'],
   ['register', '/register', 'register'],
   ['login', '/login'],
   ['recover', '/recover'],

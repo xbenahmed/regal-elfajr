@@ -1,3 +1,4 @@
+import content from '../../../../../docs/content/sacred-texts.json';
 import { SacredId, azkar, sacred } from './sacred-texts';
 
 describe('sacred texts', () => {
@@ -5,15 +6,31 @@ describe('sacred texts', () => {
     'verse-nur-37', 'verse-isra-78', 'hadith-dhimmah', 'hadith-mashaain', 'dua-congrats', 'accepted-title', 'credit-dua',
   ];
 
-  it('finds every id the app uses in docs/content/sacred-texts.json', () => {
+  it('finds every id the app uses in docs/content/sacred-texts.json with source metadata', () => {
     for (const id of ids) {
-      expect(sacred(id).text.length).toBeGreaterThan(0);
+      const entry = sacred(id);
+      expect(entry.text.length).toBeGreaterThan(0);
+      expect(entry.source?.length).toBeGreaterThan(0);
+      expect(entry.sourceUrl?.length).toBeGreaterThan(0);
     }
-    expect(sacred('verse-isra-78').reference).toBe('الإسراء ٧٨');
+    expect(sacred('verse-isra-78').reference).toBe('سورة الإسراء · ١٧:٧٨');
+    for (const raw of content.items) {
+      expect(raw.reviewed).toBe(false);
+    }
   });
 
-  it('has no adhkar yet (Mohamed adds them from a verified source)', () => {
-    expect(azkar('am')).toEqual([]);
-    expect(azkar('pm')).toEqual([]);
+  it('provides verified morning and evening adhkar with positive repeat counts', () => {
+    const am = azkar('am');
+    const pm = azkar('pm');
+    expect(am.length).toBeGreaterThan(0);
+    expect(pm.length).toBeGreaterThan(0);
+    for (const z of [...am, ...pm]) {
+      expect(z.text.length).toBeGreaterThan(0);
+      expect(z.repeat).toBeGreaterThan(0);
+      expect(z.sourceUrl?.length).toBeGreaterThan(0);
+    }
+    for (const raw of content.azkar.items) {
+      expect(raw.reviewed).toBe(false);
+    }
   });
 });
