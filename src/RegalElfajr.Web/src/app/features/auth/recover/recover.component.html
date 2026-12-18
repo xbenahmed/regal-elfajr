@@ -1,0 +1,88 @@
+<div class="auth-page">
+  <svg class="rosette" aria-hidden="true" viewBox="0 0 24 24">
+    <rect x="5" y="5" width="14" height="14" />
+    <rect x="5" y="5" width="14" height="14" transform="rotate(45 12 12)" />
+    <circle cx="12" cy="12" r="5" />
+    <rect x="8.6" y="8.6" width="6.8" height="6.8" transform="rotate(22.5 12 12)" />
+    <rect x="8.6" y="8.6" width="6.8" height="6.8" transform="rotate(67.5 12 12)" />
+  </svg>
+
+  <a class="auth-back" routerLink="/login" aria-label="رجوع">
+    <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M9 6l6 6-6 6" />
+    </svg>
+  </a>
+
+  @if (newCode(); as code) {
+    <app-recovery-code [code]="code" (done)="finish()" />
+  } @else {
+    <div>
+      <h1>نسيت كلمة السر؟</h1>
+      <p class="sub">اكتب إيميلك وكود الاسترجاع اللي خدته وقت التسجيل.</p>
+    </div>
+
+    <form class="form" novalidate (submit)="submit($event)">
+      <div class="field">
+        <label for="recover-email">الإيميل</label>
+        <input
+          id="recover-email"
+          class="input"
+          [class.input--invalid]="emailError() !== null"
+          type="email"
+          dir="ltr"
+          autocomplete="username"
+          required
+          placeholder="name@example.com"
+          [value]="email()"
+          [attr.aria-invalid]="emailError() ? 'true' : null"
+          [attr.aria-describedby]="emailError() ? 'recover-email-error' : null"
+          (input)="email.set(valueOf($event))"
+          (blur)="emailTouched.set(true)"
+        />
+        @if (emailError(); as err) {
+          <p id="recover-email-error" class="field-error" role="alert">{{ err }}</p>
+        }
+      </div>
+
+      <div class="field">
+        <label for="recover-code">كود الاسترجاع</label>
+        <input
+          id="recover-code"
+          class="input code-input"
+          [class.input--invalid]="codeError() !== null"
+          type="text"
+          dir="ltr"
+          autocomplete="off"
+          autocapitalize="characters"
+          spellcheck="false"
+          required
+          placeholder="FJR-XXXX-XXXX"
+          [value]="code()"
+          [attr.aria-invalid]="codeError() ? 'true' : null"
+          [attr.aria-describedby]="codeError() ? 'recover-code-error' : null"
+          (input)="onCodeInput($event)"
+          (blur)="codeTouched.set(true)"
+        />
+        @if (codeError(); as err) {
+          <p id="recover-code-error" class="field-error" role="alert">{{ err }}</p>
+        }
+      </div>
+
+      <app-password-field
+        label="كلمة السر الجديدة"
+        autocomplete="new-password"
+        [error]="passwordError()"
+        [(value)]="newPassword"
+        (blurred)="passwordTouched.set(true)"
+      />
+
+      @if (error(); as message) {
+        <p class="form-error" role="alert">{{ message }}</p>
+      }
+
+      <button type="submit" class="cta" [disabled]="busy()">غيّر كلمة السر</button>
+    </form>
+
+    <div class="hint">مش معاك الكود؟ كلّم أدمن مجموعتك يعملك كلمة سر مؤقتة.</div>
+  }
+</div>

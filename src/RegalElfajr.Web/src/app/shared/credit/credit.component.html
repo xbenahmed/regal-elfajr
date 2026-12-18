@@ -1,0 +1,84 @@
+@switch (variant()) {
+  @case ('footer') {
+    <a routerLink="/about" class="footer">
+      <app-star-icon />
+      <span>{{ credit.label }}</span>
+      <span class="footer-name">{{ credit.name }}</span>
+      <app-star-icon />
+    </a>
+  }
+  @case ('card') {
+    <section class="card">
+      <svg
+        class="watermark"
+        aria-hidden="true"
+        width="200"
+        height="200"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke-width=".3"
+      >
+        <rect x="5" y="5" width="14" height="14" />
+        <rect x="5" y="5" width="14" height="14" transform="rotate(45 12 12)" />
+        <circle cx="12" cy="12" r="4" />
+      </svg>
+
+      <div class="label">
+        <span class="rule"></span>{{ credit.label }}<span class="rule"></span>
+      </div>
+
+      <div class="monogram-wrap">
+        <svg
+          class="ring"
+          aria-hidden="true"
+          width="124"
+          height="124"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke-width=".45"
+        >
+          <rect x="3.5" y="3.5" width="17" height="17" />
+          <rect x="3.5" y="3.5" width="17" height="17" transform="rotate(45 12 12)" />
+        </svg>
+        <span class="initial">م</span>
+      </div>
+
+      <div class="gt name">{{ credit.name }}</div>
+      <div class="role">{{ credit.role }}</div>
+
+      <a class="linkedin" [href]="credit.linkedInUrl" target="_blank" rel="noopener">
+        <svg
+          aria-hidden="true"
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <rect x="3" y="5" width="18" height="14" rx="2" />
+          <circle cx="9" cy="11" r="2.2" />
+          <path d="M5.8 16.5a3.4 3.4 0 0 1 6.4 0M14 10h4M14 13.5h3" />
+        </svg>
+        <span>{{ credit.linkedInCta }}</span>
+      </a>
+
+      <div dir="ltr" class="handle">{{ credit.linkedInHandle }}</div>
+      <p class="dua">{{ dua }}</p>
+    </section>
+  }
+  @case ('sidebar') {
+    <div class="sidebar">
+      {{ credit.label }}
+      <a
+        class="sidebar-name"
+        [href]="credit.linkedInUrl"
+        target="_blank"
+        rel="noopener"
+        >{{ credit.name }}</a
+      >
+      <span dir="ltr" class="sidebar-handle">{{ credit.linkedInHandle }}</span>
+    </div>
+  }
+}

@@ -1,0 +1,76 @@
+<app-rosette />
+<section class="page">
+  <header class="head">
+    <h1 class="title">حسابي</h1>
+    <app-theme-toggle />
+  </header>
+
+  @if (auth.signedIn()) {
+    @if (auth.sessionExpired()) {
+      <app-guest-card />
+    }
+    <app-profile-card />
+    <app-security-section />
+  } @else {
+    <app-guest-card />
+  }
+
+  <app-notification-settings id="notifications" />
+
+  <div class="settings">
+    <div class="setting">
+      <h2 class="setting-title">المظهر</h2>
+      <div class="segmented" role="radiogroup" aria-label="المظهر">
+        @for (choice of themeChoices; track choice.value) {
+          <button
+            type="button"
+            role="radio"
+            class="seg"
+            [attr.aria-checked]="theme.setting() === choice.value"
+            [attr.dir]="choice.dir"
+            (click)="theme.set(choice.value)"
+          >{{ choice.label }}</button>
+        }
+      </div>
+    </div>
+
+    <div class="setting">
+      <h2 class="setting-title">الأرقام</h2>
+      <div class="segmented" role="radiogroup" aria-label="الأرقام">
+        @for (choice of digitChoices; track choice.value) {
+          <button
+            type="button"
+            role="radio"
+            class="seg"
+            [attr.aria-checked]="store.settings().digits === choice.value"
+            [attr.dir]="choice.dir"
+            (click)="setDigits(choice.value)"
+          >{{ choice.label }}</button>
+        }
+      </div>
+    </div>
+  </div>
+
+  <div class="links">
+    @if (isAdmin()) {
+      <a class="link" routerLink="/admin">
+        <span>لوحة الأدمن</span>
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24">
+          <path d="M15 6l-6 6 6 6" />
+        </svg>
+      </a>
+    }
+    <a class="link" routerLink="/start">
+      <span>عدّل تحدّياتي ومحافظتي</span>
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24">
+        <path d="M15 6l-6 6 6 6" />
+      </svg>
+    </a>
+    <a class="link" routerLink="/about">
+      <span>عن التطبيق</span>
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24">
+        <path d="M15 6l-6 6 6 6" />
+      </svg>
+    </a>
+  </div>
+</section>

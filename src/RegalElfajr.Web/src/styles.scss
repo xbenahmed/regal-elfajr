@@ -1,0 +1,80 @@
+@use 'styles/tokens';
+@use 'styles/auth-forms';
+
+/* Fonts: Arabic and Latin subsets only. Amiri and Amiri Quran are imported lazily by the screens that need them. */
+@import '@fontsource/ibm-plex-sans-arabic/arabic-400.css';
+@import '@fontsource/ibm-plex-sans-arabic/arabic-500.css';
+@import '@fontsource/ibm-plex-sans-arabic/arabic-600.css';
+@import '@fontsource/ibm-plex-sans-arabic/arabic-700.css';
+@import '@fontsource/ibm-plex-sans-arabic/latin-400.css';
+@import '@fontsource/ibm-plex-sans-arabic/latin-600.css';
+@import '@fontsource/aref-ruqaa/arabic-700.css';
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html {
+  color-scheme: dark;
+  -webkit-text-size-adjust: 100%;
+}
+
+html.light {
+  color-scheme: light;
+}
+
+body {
+  margin: 0;
+  min-block-size: 100dvh;
+  background: var(--bg);
+  color: var(--tx);
+  font-family: 'IBM Plex Sans Arabic', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+button, input, select, textarea {
+  font: inherit;
+  color: inherit;
+}
+
+a {
+  color: var(--gtx);
+}
+
+a:hover {
+  color: var(--gtxh);
+}
+
+:focus-visible {
+  outline: 2px solid var(--gbd);
+  outline-offset: 2px;
+}
+
+.field-error {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--misstx);
+}
+
+.input--invalid {
+  border-color: var(--miss) !important;
+}
+
+/* Text for screen readers only (e.g. «جديدة» next to an unread dot). Global so every screen shares it. */
+.visually-hidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}

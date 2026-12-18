@@ -1,0 +1,108 @@
+using RegalElfajr.Api.Features.Admin;
+using RegalElfajr.Api.Features.Auth;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.ResponseCompression;
+using RegalElfajr.Api.Data;
+using RegalElfajr.Api.Features.Push;
+using RegalElfajr.Api.Features.Rankings;
+using RegalElfajr.Api.Features.Security;
+
+var builder = WebApplication.CreateBuilder(args);
+
+builder.AddAppServerLimits();
+builder.Services.Configure<SecurityOptions>(builder.Configuration.GetSection(SecurityOptions.Section));
+builder.Services.AddAppForwardedHeaders();
+builder.Services.AddAppErrorHandling();
+builder.Services.AddAppSecurityHeaders();
+
+builder.Services.AddResponseCompression(o =>
+{
+    o.EnableForHttps = true;
+    o.Providers.Add<BrotliCompressionProvider>();
+    o.Providers.Add<GzipCompressionProvider>();
+});
+
+// Connection string comes from user-secrets (dev) or the host's environment (prod), never appsettings.
+builder.Services.AddDbContext<AppDbContext>(o =>
+    o.UseSqlServer(builder.Configuration.GetConnectionString("Default")));
+
+builder.Services.AddAppIdentity();
+builder.Services.AddControllers().ConfigureApiBehaviorOptions(o =>
+    o.InvalidModelStateResponseFactory = AuthModelErrors.Respond);
+builder.Services.AddScoped<AccountService>();
+builder.Services.AddScoped<RegalElfajr.Api.Features.Admin.AdminManagementService>();
+builder.Services.AddSingleton<RegalElfajr.Api.Features.Messages.MessagePushQueue>();
+builder.Services.AddScoped<RegalElfajr.Api.Features.Messages.MessageService>();
+builder.Services.AddScoped<RegalElfajr.Api.Features.Messages.MessagePushDispatcher>();
+builder.Services.AddHostedService<RegalElfajr.Api.Features.Messages.MessagePushService>();
+builder.Services.AddScoped<RegalElfajr.Api.Features.Admin.AdminQueryService>();
+builder.Services.AddScoped<RegalElfajr.Api.Features.Groups.GroupService>();
+builder.Services.Configure<RegalElfajr.Api.Features.Admin.SuperAdminOptions>(builder.Configuration.GetSection(RegalElfajr.Api.Features.Admin.SuperAdminOptions.Section));
+builder.Services.Configure<RegalElfajr.Api.Features.Logs.SyncOptions>(builder.Configuration.GetSection(RegalElfajr.Api.Features.Logs.SyncOptions.Section));
+builder.Services.AddScoped<RegalElfajr.Api.Features.Logs.LogSyncService>();
+builder.Services.AddOpenApi();
+
+// Web Push reminders. Keys come from user-secrets / environment, never appsettings.
+builder.Services.Configure<PushOptions>(builder.Configuration.GetSection(PushOptions.Section));
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddMemoryCache();
+builder.Services.AddHttpClient(WebPushSender.HttpClientName, c => c.Timeout = TimeSpan.FromSeconds(10));
+builder.Services.AddSingleton<PrayerDayCache>();
+builder.Services.AddSingleton<IPushSender, WebPushSender>();
+builder.Services.AddScoped<IPushSubscriptionStore, EfPushSubscriptionStore>();
+builder.Services.AddScoped<PushSubscriptionService>();
+builder.Services.AddScoped<PushDispatcher>();
+builder.Services.AddHostedService<PushReminderService>();
+
+builder.Services.AddAppRateLimiting();
+builder.Services.AddSingleton<RecoveryAttemptLimiter>();
+builder.Services.AddSingleton<LeaderboardCache>();
+builder.Services.AddSingleton<RankingLedgerCounter>();
+builder.Services.AddSingleton<IRankingFinalizer, RankingFinalizer>();
+builder.Services.AddScoped<AppSettingsService>();
+builder.Services.AddScoped<RankingCalendar>();
+builder.Services.AddScoped<RankingService>();
+builder.Services.AddScoped<CongratsService>();
+if (!builder.Environment.IsEnvironment("Testing") && !builder.Environment.IsEnvironment(E2EDatabase.Environment))
+{
+    builder.Services.AddHostedService<RankingFinalizerService>();
+}
+
+var app = builder.Build();
+if (app.Environment.IsEnvironment(E2EDatabase.Environment)) await E2EDatabase.ResetAsync(app);
+if (!app.Environment.IsEnvironment("Testing")) await IdentitySeeder.RunAtStartupAsync(app);
+
+// Order matters: real IP first, headers survive errors, static files skip the limiter, the limiter runs after auth.
+app.UseAppForwardedHeaders();
+app.UseAppSecurityHeaders();
+app.UseAppErrorHandling();
+app.UseResponseCompression();
+
+if (app.Environment.IsDevelopment())
+{
+    app.MapOpenApi().AllowAnonymous();
+}
+
+app.UseHttpsRedirection();
+
+app.UseDefaultFiles();
+app.UseStaticFiles(StaticCacheSetup.FileOptions);
+
+app.UseApiHeaderCheck();
+app.UseRequestTimeouts();
+
+app.UseAuthentication();
+app.UseRateLimiter();
+app.UseAuthorization();
+
+app.MapControllers();
+
+app.MapGet("/api/health", () => Results.Ok(new { status = "ok" })).AllowAnonymous();
+
+// Unknown API routes are a 404, not the SPA's index.html.
+app.MapFallback("/api/{**path}", () => Results.NotFound()).AllowAnonymous();
+app.MapFallbackToFile("index.html", StaticCacheSetup.FileOptions).AllowAnonymous();
+
+app.Run();
+
+public partial class Program;

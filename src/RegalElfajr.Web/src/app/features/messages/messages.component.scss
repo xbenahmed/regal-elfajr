@@ -1,0 +1,115 @@
+:host {
+  display: block;
+  position: relative;
+  overflow: hidden;
+  max-inline-size: 480px;
+  margin-inline: auto;
+}
+
+app-rosette {
+  position: absolute;
+  inset-block-start: -96px;
+  inset-inline-end: -96px;
+}
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-block: 48px 24px;
+  padding-inline: 16px;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--f-head);
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--tx);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Same card as «مجموعتي» (docs/design/screens/groups.html lines 83–86). */
+.card {
+  display: flex;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 20px;
+  background: var(--sf);
+  border: 1px solid var(--ln);
+}
+
+.icon {
+  display: block;
+  flex: none;
+  margin-block-start: 2px;
+  fill: none;
+  stroke: var(--gic);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  min-inline-size: 0;
+}
+
+.meta {
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--tx4);
+}
+
+.dot {
+  display: inline-block;
+  inline-size: 8px;
+  block-size: 8px;
+  margin-inline-end: 6px;
+  border-radius: 50%;
+  background: var(--hi);
+  vertical-align: middle;
+}
+
+.msg-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--tx);
+}
+
+.msg-body {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.7;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  color: var(--tx2);
+}
+
+.empty {
+  margin: 0;
+  padding: 20px 16px;
+  border-radius: 20px;
+  border: 1px solid var(--ln);
+  background: var(--sf);
+  text-align: center;
+  font-size: 15px;
+  color: var(--tx3);
+}

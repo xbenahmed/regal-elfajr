@@ -1,0 +1,149 @@
+using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
+using RegalElfajr.Api.Domain;
+
+namespace RegalElfajr.Api.Data;
+
+public class AppDbContext(DbContextOptions<AppDbContext> options)
+    : IdentityDbContext<AppUser, IdentityRole<Guid>, Guid>(options), IDataProtectionKeyContext
+{
+    public DbSet<PushSubscription> PushSubscriptions => Set<PushSubscription>();
+    public DbSet<DailyLog> DailyLogs => Set<DailyLog>();
+    public DbSet<UserHabit> UserHabits => Set<UserHabit>();
+    public DbSet<Group> Groups => Set<Group>();
+    public DbSet<GroupMember> GroupMembers => Set<GroupMember>();
+    public DbSet<GroupAdmin> GroupAdmins => Set<GroupAdmin>();
+    public DbSet<Message> Messages => Set<Message>();
+    public DbSet<MessageRead> MessageReads => Set<MessageRead>();
+    public DbSet<AppSetting> AppSettings => Set<AppSetting>();
+    public DbSet<RankingMonth> RankingMonths => Set<RankingMonth>();
+    public DbSet<MonthlyRanking> MonthlyRankings => Set<MonthlyRanking>();
+
+    /// <summary>Cookie-signing keys, kept in the database so a deploy or restart does not log everyone out.</summary>
+    public DbSet<DataProtectionKey> DataProtectionKeys => Set<DataProtectionKey>();
+
+    protected override void OnModelCreating(ModelBuilder builder)
+    {
+        base.OnModelCreating(builder);
+
+        builder.Entity<AppUser>(user =>
+        {
+            user.Property(u => u.DisplayName).HasMaxLength(AppUser.DisplayNameMaxLength).IsRequired();
+            user.Property(u => u.AvatarKey).HasMaxLength(32);
+            user.Property(u => u.AvatarUrl).HasMaxLength(512);
+            user.Property(u => u.Governorate).HasMaxLength(64);
+            user.Property(u => u.RecoveryCodeHash).HasMaxLength(256);
+        });
+
+        builder.Entity<PushSubscription>(sub =>
+        {
+            sub.HasKey(s => s.Id);
+            sub.Property(s => s.Endpoint).HasMaxLength(2048).IsUnicode(false).IsRequired();
+            sub.Property(s => s.EndpointHash).HasColumnType("binary(32)").IsRequired();
+            sub.HasIndex(s => s.EndpointHash).IsUnique();
+            sub.Property(s => s.P256dh).HasMaxLength(128).IsUnicode(false).IsRequired();
+            sub.Property(s => s.Auth).HasMaxLength(64).IsUnicode(false).IsRequired();
+            sub.Property(s => s.Governorate).HasMaxLength(64).IsUnicode(false).IsRequired();
+            sub.Property(s => s.TimeZone).HasMaxLength(64).IsUnicode(false).IsRequired();
+            sub.Property(s => s.Digits).HasMaxLength(4).IsUnicode(false).IsRequired();
+            // Deleting an account keeps the anonymous reminder working on the device.
+            sub.HasOne<AppUser>().WithMany().HasForeignKey(s => s.UserId).OnDelete(DeleteBehavior.SetNull);
+            sub.HasIndex(s => s.UserId);
+        });
+
+        builder.Entity<DailyLog>(log =>
+        {
+            log.HasKey(l => l.Id);
+            log.Property(l => l.HabitKey).HasMaxLength(16).IsUnicode(false).IsRequired();
+            log.HasIndex(l => new { l.UserId, l.Date, l.HabitKey }).IsUnique();
+            log.HasIndex(l => new { l.UserId, l.Version });
+            log.HasIndex(l => l.Date).IncludeProperties(l => new { l.UserId, l.HabitKey, l.Value });
+            log.HasOne<AppUser>().WithMany().HasForeignKey(l => l.UserId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        builder.Entity<UserHabit>(habit =>
+        {
+            habit.HasKey(h => new { h.UserId, h.HabitKey });
+            habit.Property(h => h.HabitKey).HasMaxLength(16).IsUnicode(false);
+            habit.HasOne<AppUser>().WithMany().HasForeignKey(h => h.UserId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        // SQL Server allows one cascade path per table pair, and SQLite tests do not catch violations:
+        // the second path to AppUser is NoAction and AccountService.DeleteAsync cleans up explicitly.
+        builder.Entity<Group>(group =>
+        {
+            group.HasKey(g => g.Id);
+            group.Property(g => g.Name).HasMaxLength(60).IsRequired();
+            group.Property(g => g.Kind).HasConversion<string>().HasMaxLength(16).IsUnicode(false);
+            group.Property(g => g.Place).HasMaxLength(80);
+            group.Property(g => g.InviteCode).HasMaxLength(16).IsUnicode(false).IsRequired();
+            group.HasIndex(g => g.InviteCode).IsUnique();
+            group.HasOne<AppUser>().WithMany().HasForeignKey(g => g.CreatedById).OnDelete(DeleteBehavior.NoAction);
+        });
+
+        builder.Entity<GroupMember>(member =>
+        {
+            member.HasKey(m => new { m.GroupId, m.UserId });
+            member.HasIndex(m => m.UserId);
+            member.HasOne<Group>().WithMany().HasForeignKey(m => m.GroupId).OnDelete(DeleteBehavior.Cascade);
+            member.HasOne<AppUser>().WithMany().HasForeignKey(m => m.UserId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        builder.Entity<GroupAdmin>(admin =>
+        {
+            admin.HasKey(a => new { a.GroupId, a.UserId });
+            admin.HasIndex(a => a.UserId);
+            admin.HasOne<Group>().WithMany().HasForeignKey(a => a.GroupId).OnDelete(DeleteBehavior.Cascade);
+            admin.HasOne<AppUser>().WithMany().HasForeignKey(a => a.UserId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        builder.Entity<Message>(message =>
+        {
+            message.HasKey(m => m.Id);
+            message.Property(m => m.Kind).HasConversion<string>().HasMaxLength(16).IsUnicode(false);
+            message.Property(m => m.Title).HasMaxLength(80);
+            message.Property(m => m.Body).HasMaxLength(500).IsRequired();
+            message.HasIndex(m => new { m.ToUserId, m.Id });
+            message.HasIndex(m => new { m.GroupId, m.Id });
+            message.HasOne<AppUser>().WithMany().HasForeignKey(m => m.ToUserId).OnDelete(DeleteBehavior.Cascade);
+            message.HasOne<Group>().WithMany().HasForeignKey(m => m.GroupId).OnDelete(DeleteBehavior.Cascade);
+            message.HasOne<AppUser>().WithMany().HasForeignKey(m => m.CreatedById).OnDelete(DeleteBehavior.NoAction);
+        });
+
+        builder.Entity<MessageRead>(read =>
+        {
+            read.HasKey(r => new { r.MessageId, r.UserId });
+            read.HasIndex(r => r.UserId);
+            read.HasOne<Message>().WithMany().HasForeignKey(r => r.MessageId).OnDelete(DeleteBehavior.Cascade);
+            read.HasOne<AppUser>().WithMany().HasForeignKey(r => r.UserId).OnDelete(DeleteBehavior.NoAction);
+        });
+
+        builder.Entity<AppSetting>(setting =>
+        {
+            setting.HasKey(s => s.Key);
+            setting.Property(s => s.Key).HasMaxLength(64).IsUnicode(false);
+            setting.Property(s => s.Value).HasMaxLength(256).IsRequired();
+        });
+
+        builder.Entity<RankingMonth>(month =>
+        {
+            month.HasKey(m => new { m.HijriYear, m.HijriMonth });
+        });
+
+        builder.Entity<MonthlyRanking>(ranking =>
+        {
+            ranking.HasKey(r => r.Id);
+            // Unfiltered unique index so SQL Server prevents duplicate global rows (GroupId IS NULL).
+            ranking.HasIndex(r => new { r.HijriYear, r.HijriMonth, r.GroupId, r.UserId }).IsUnique().HasFilter(null);
+            ranking.HasIndex(r => new { r.HijriYear, r.HijriMonth, r.GroupId, r.Rank });
+            ranking.HasIndex(r => r.UserId);
+            ranking.HasOne<AppUser>().WithMany().HasForeignKey(r => r.UserId).OnDelete(DeleteBehavior.Cascade);
+            ranking.HasOne<Group>().WithMany().HasForeignKey(r => r.GroupId).OnDelete(DeleteBehavior.Cascade);
+            ranking.HasOne<RankingMonth>().WithMany()
+                .HasForeignKey(r => new { r.HijriYear, r.HijriMonth })
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+    }
+}

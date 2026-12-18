@@ -1,0 +1,65 @@
+{
+  "_note": "Single source of truth for Quran, hadith, and dua text in the app. Do not modify text or tashkeel without specialist review; set reviewed=true once verified.",
+  "items": [
+    {
+      "id": "verse-nur-37",
+      "kind": "quran",
+      "text": "رِجَالٌ لَّا تُلْهِيهِمْ تِجَارَةٌ وَلَا بَيْعٌ عَن ذِكْرِ اللَّهِ وَإِقَامِ الصَّلَاةِ",
+      "reference": "سورة النور · الآية ٣٧",
+      "usedOn": ["landing"],
+      "reviewed": false
+    },
+    {
+      "id": "verse-isra-78",
+      "kind": "quran",
+      "text": "إِنَّ قُرْآنَ الْفَجْرِ كَانَ مَشْهُودًا",
+      "reference": "الإسراء ٧٨",
+      "usedOn": ["today"],
+      "reviewed": false
+    },
+    {
+      "id": "hadith-dhimmah",
+      "kind": "hadith",
+      "text": "مَنْ صَلَّى الصُّبْحَ فَهُوَ فِي ذِمَّةِ اللهِ",
+      "reference": "رواه مسلم",
+      "usedOn": ["accepted"],
+      "reviewed": false
+    },
+    {
+      "id": "hadith-mashaain",
+      "kind": "hadith",
+      "text": "بَشِّرِ الْمَشَّائِينَ فِي الظُّلَمِ إِلَى الْمَسَاجِدِ بِالنُّورِ التَّامِّ يَوْمَ الْقِيَامَةِ",
+      "reference": "رواه أبو داود والترمذي",
+      "usedOn": ["about"],
+      "reviewed": false
+    },
+    {
+      "id": "dua-congrats",
+      "kind": "dua",
+      "text": "تَقَبَّلَ اللهُ مِنْكَ، وَثَبَّتَكَ عَلَى الطَّاعَةِ، وَجَعَلَكَ مِنْ عُمَّارِ بُيُوتِهِ",
+      "reference": "",
+      "usedOn": ["honor", "certificate"],
+      "reviewed": false
+    },
+    {
+      "id": "accepted-title",
+      "kind": "dua",
+      "text": "تَقَبَّلَ اللهُ مِنْكَ",
+      "reference": "",
+      "usedOn": ["accepted"],
+      "reviewed": false
+    },
+    {
+      "id": "credit-dua",
+      "kind": "dua",
+      "text": "لَا تَنْسَوْنَا مِنْ صَالِحِ دُعَائِكُمْ",
+      "reference": "",
+      "usedOn": ["about"],
+      "reviewed": false
+    }
+  ],
+  "azkar": {
+    "_note": "EMPTY on purpose. Mohamed fills morning (am) and evening (pm) adhkar from a verified source. Shape: { id, period: 'am'|'pm', text, repeat, reference }. The app shows a friendly 'coming soon' state while this is empty.",
+    "items": []
+  }
+}

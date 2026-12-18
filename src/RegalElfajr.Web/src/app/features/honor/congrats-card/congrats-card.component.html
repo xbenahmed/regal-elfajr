@@ -1,0 +1,36 @@
+<section class="congrats-card">
+  <svg class="ornament" aria-hidden="true" width="140" height="140" viewBox="0 0 24 24">
+    <rect x="6" y="6" width="12" height="12" />
+    <rect x="6" y="6" width="12" height="12" transform="rotate(45 12 12)" />
+    <circle cx="12" cy="12" r="3" />
+  </svg>
+  <div class="meta">رسالة من رجال الفجر · {{ sentHijri() | arDigits }}</div>
+  <div class="headline gt">مبروك يا {{ name() }}</div>
+  <p class="body">
+    @if (honor().kind === 'global') {
+      إنت من أفضل {{ '100' | arDigits }} في شهر {{ monthName() }}
+    } @else {
+      إنت من أوائل «{{ honor().groupName }}» في شهر {{ monthName() }}
+    }
+    <br />
+    المركز <b class="hi">{{ honor().rank | arDigits }}</b> · {{ honor().fajrMosqueDays | arDigits }} فجر في المسجد
+  </p>
+  <p class="dua">{{ duaText }}</p>
+  <button
+    type="button"
+    class="btn"
+    [disabled]="busy()"
+    (click)="download.emit()"
+  >
+    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24">
+      <path d="M12 4v11M7 10l5 5 5-5M5 20h14" />
+    </svg>
+    @if (busy()) {
+      بنجهّز الشهادة…
+    } @else if (saved()) {
+      اتحفظت الشهادة
+    } @else {
+      نزّل شهادة التقدير
+    }
+  </button>
+</section>

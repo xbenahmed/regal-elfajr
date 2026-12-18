@@ -1,0 +1,25 @@
+<div class="grid">
+  <div class="card">
+    <div class="label">فجر في المسجد النهارده</div>
+    <div class="num gn">{{ overview().fajrMosqueToday | arDigits }}</div>
+    <div class="sub">{{ fajrShare() | arDigits }}٪ من النشطين · في البيت {{ overview().fajrHomeToday | arDigits }}</div>
+  </div>
+
+  <div class="card">
+    <div class="label">إجمالي المستخدمين</div>
+    <div class="num gn">{{ overview().totalUsers | arDigits }}</div>
+    <div class="sub">+{{ overview().newInRange | arDigits }} في {{ monthName() }}</div>
+  </div>
+
+  <div class="card">
+    <div class="label">نشطين آخر ٧ أيام</div>
+    <div class="num gn">{{ overview().activeUsers7d | arDigits }}</div>
+    <div class="sub">{{ activeShare() | arDigits }}٪ من المستخدمين</div>
+  </div>
+
+  <div class="card">
+    <div class="label">متوسط الالتزام بالمسجد</div>
+    <div class="num gn">{{ rateText() | arDigits }}</div>
+    <div class="sub">من أيام الشهر · {{ monthName() }}</div>
+  </div>
+</div>

@@ -1,0 +1,157 @@
+// Layout comes from styles/_auth-forms.scss (.auth-page, .auth-back, .field, .input, .cta, .form-error).
+// Copied from docs/design/screens/register.html. Tokens only, logical properties only.
+
+.reg {
+  > .rosette {
+    position: absolute;
+    inset-block-start: -96px;
+    inset-inline-start: -96px;
+    stroke: var(--gic);
+    stroke-width: .22;
+    opacity: .14;
+    pointer-events: none;
+  }
+}
+
+.notice {
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: var(--sf);
+  border: 1px solid var(--ln2);
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--tx2);
+}
+
+.ltr-inline {
+  display: inline-block;
+  font-weight: 600;
+  color: var(--tx);
+}
+
+.guest-card {
+  padding: 14px 16px;
+  border-radius: 20px;
+  background: rgba(var(--g-rgb), .07);
+  border: 1px solid rgba(var(--g-rgb), .35);
+}
+
+.guest-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--hi);
+}
+
+.chips {
+  margin-block-start: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.chip {
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--sf);
+  border: 1px solid var(--ln2);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+
+  .field > label,
+  .label {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--tx2);
+  }
+}
+
+.check {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  cursor: pointer;
+
+  input {
+    width: 22px;
+    height: 22px;
+    margin: 2px 0 0;
+    flex: none;
+    accent-color: var(--gtx);
+  }
+}
+
+.check-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.check-title {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.check-sub {
+  margin-block-start: 2px;
+  font-size: 12px;
+  color: var(--tx4);
+}
+
+.consent {
+  margin: -6px 0 0;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--tx4);
+}
+
+.hint {
+  padding: 14px 16px;
+  border-radius: 20px;
+  background: var(--sf);
+  border: 1px solid var(--ln);
+  display: flex;
+  gap: 12px;
+
+  > svg {
+    flex: none;
+    margin-block-start: 2px;
+    stroke: var(--gic);
+  }
+}
+
+.hint-body {
+  flex: 1;
+}
+
+.hint-title {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.hint-text {
+  margin-block-start: 2px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--tx3);
+}
+
+.login-line {
+  margin: 0;
+  text-align: center;
+  font-size: 14px;
+  color: var(--tx3);
+
+  a {
+    font-weight: 600;
+    color: var(--gtx);
+    text-decoration: none;
+
+    &:hover {
+      color: var(--gtxh);
+    }
+  }
+}

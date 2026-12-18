@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Notification badge (Android status bar): only the alpha channel is used, so the shapes are white on a transparent background.
+       Same star + crescent geometry as icon.svg, without the night background. Source for scripts/make-icons.mjs. -->
+  <defs>
+    <mask id="crescent">
+      <rect width="512" height="512" fill="#fff"/>
+      <circle cx="284" cy="232" r="56" fill="#000"/>
+    </mask>
+  </defs>
+  <g fill="none" stroke="#FFFFFF" stroke-width="16" stroke-linejoin="round">
+    <rect x="151" y="151" width="210" height="210"/>
+    <rect x="151" y="151" width="210" height="210" transform="rotate(45 256 256)"/>
+  </g>
+  <circle cx="256" cy="256" r="64" fill="#FFFFFF" mask="url(#crescent)"/>
+</svg>

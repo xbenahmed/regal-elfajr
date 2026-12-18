@@ -1,0 +1,71 @@
+:host {
+  display: block;
+}
+
+.save {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 20px;
+  background: linear-gradient(135deg, var(--ban1), var(--ban2));
+  border: 1px solid var(--ln3);
+  color: var(--tx);
+}
+
+.save__icon {
+  flex: none;
+  margin-block-start: 2px;
+  fill: none;
+  stroke: var(--hiic);
+}
+
+.save__body {
+  flex: 1;
+  min-inline-size: 0;
+}
+
+.save__title {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.save__text {
+  margin-block: 2px 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--tx3);
+}
+
+/* Inline link, but the whole line is the touch target (44px tall). */
+.save__link {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+/* Top inline-end corner (top-left in RTL). 44×44 hit area, pulled into the card's padding. */
+.save__close {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  inline-size: 44px;
+  block-size: 44px;
+  margin-block-start: -10px;
+  margin-inline-end: -10px;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--tx4);
+  cursor: pointer;
+}
+
+.save__close svg {
+  fill: none;
+  stroke: currentColor;
+}

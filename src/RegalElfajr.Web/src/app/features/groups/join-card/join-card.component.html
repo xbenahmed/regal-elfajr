@@ -1,0 +1,31 @@
+<form class="card" aria-labelledby="join-card-title" novalidate (submit)="submit($event)">
+  <h2 class="title" id="join-card-title">انضم لمجموعة بالكود</h2>
+
+  <div class="row">
+    <label class="visually-hidden" for="join-card-code">كود المجموعة</label>
+    <input
+      #codeInput
+      id="join-card-code"
+      class="field"
+      [class.input--invalid]="shownError() !== null"
+      type="text"
+      dir="ltr"
+      placeholder="NOOR-48"
+      autocomplete="off"
+      autocapitalize="characters"
+      spellcheck="false"
+      maxlength="20"
+      [attr.aria-invalid]="shownError() ? 'true' : null"
+      [attr.aria-describedby]="shownError() ? 'join-card-hint join-card-error' : 'join-card-hint'"
+      (input)="code.set(codeInput.value)"
+      (blur)="touched.set(true)"
+    />
+    <button class="join" type="submit" [disabled]="busy()">انضم</button>
+  </div>
+
+  <p class="hint" id="join-card-hint">الكود بتاخده من مشرف مسجدك أو شلتك. تقدر تبقى في أكتر من مجموعة.</p>
+
+  @if (shownError(); as message) {
+    <p id="join-card-error" class="form-error error" role="alert">{{ message }}</p>
+  }
+</form>

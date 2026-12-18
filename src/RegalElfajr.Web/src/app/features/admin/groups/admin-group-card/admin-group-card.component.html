@@ -1,0 +1,52 @@
+<section class="card" [attr.aria-labelledby]="'g-' + group().id">
+  <div class="top">
+    <div class="chips">
+      <span class="chip">{{ kindLabel() }}</span>
+      @if (!group().isActive) {
+        <span class="chip chip-off">متوقفة</span>
+      }
+    </div>
+    <span class="code" dir="ltr">{{ group().inviteCode }}</span>
+  </div>
+
+  <div>
+    <h2 class="name" [id]="'g-' + group().id">{{ group().name }}</h2>
+    <p class="meta">
+      @if (group().place; as place) {
+        <span>{{ place }} · </span>
+      }
+      {{ group().memberCount | arDigits }} عضو
+    </p>
+  </div>
+
+  <p class="admins">الأدمن: {{ adminNames() || '—' }}</p>
+
+  <div class="rate">
+    <div class="rate-head">
+      <span [id]="'rate-' + group().id">الفجر في المسجد — {{ month() }}</span>
+      <b class="rate-value">
+        @if (group().mosqueRate === null) {
+          —
+        } @else {
+          {{ group().mosqueRate | arDigits }}٪
+        }
+      </b>
+    </div>
+    <div
+      class="track"
+      role="progressbar"
+      aria-valuemin="0"
+      aria-valuemax="100"
+      [attr.aria-valuenow]="group().mosqueRate"
+      [attr.aria-labelledby]="'rate-' + group().id"
+    >
+      <div class="fill" [style.inline-size.%]="group().mosqueRate ?? 0"></div>
+    </div>
+  </div>
+
+  @if (canManage()) {
+    <button type="button" class="action" (click)="manage.emit(group())">إدارة المجموعة</button>
+  } @else {
+    <button type="button" class="action" (click)="regenerate.emit(group())">كود جديد</button>
+  }
+</section>

@@ -1,0 +1,76 @@
+.card {
+  margin: 0;
+  padding: 16px;
+  border: 1px solid var(--ln);
+  border-radius: 20px;
+  background: var(--sf);
+}
+
+.heading {
+  margin: 0;
+  font-family: var(--f-head);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--tx);
+
+  &:focus {
+    outline: none;
+  }
+}
+
+.meta,
+.admins {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: var(--tx3);
+}
+
+.note {
+  margin: 12px 0 0;
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--tx2);
+}
+
+.error {
+  margin-block-start: 12px;
+}
+
+.actions {
+  margin-block-start: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.primary,
+.secondary {
+  width: 100%;
+  border-radius: 16px;
+  cursor: pointer;
+}
+
+.primary {
+  height: 56px;
+  border: 0;
+  background: var(--gbg);
+  color: var(--ong);
+  font-family: var(--f-head);
+  font-size: 18px;
+  font-weight: 700;
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+}
+
+.secondary {
+  height: 48px;
+  border: 1px solid var(--ln2);
+  background: transparent;
+  color: var(--tx2);
+  font-size: 15px;
+  font-weight: 600;
+}

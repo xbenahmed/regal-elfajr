@@ -1,0 +1,29 @@
+<div class="auth-page">
+  <app-rosette />
+
+  <a class="auth-back" routerLink="/account" aria-label="رجوع">
+    <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6" /></svg>
+  </a>
+
+  <div class="head">
+    <h1>حذف الحساب</h1>
+    <p class="sub warning">هيتمسح حسابك وكل تسجيلاتك من السيرفر ومن الجهاز ده، ومش هينفع نرجّعهم. تذكير الصلاة هيفضل شغال على الجهاز من غير حساب.</p>
+  </div>
+
+  <form class="form" novalidate (submit)="submit($event)">
+    <app-password-field
+      label="اكتب كلمة السر للتأكيد"
+      autocomplete="current-password"
+      [error]="passwordError()"
+      [value]="password()"
+      (valueChange)="password.set($event)"
+      (blurred)="passwordTouched.set(true)"
+    />
+
+    @if (error(); as message) {
+      <p class="form-error" role="alert">{{ message }}</p>
+    }
+
+    <button class="cta cta-danger" type="submit" [disabled]="busy()">احذف حسابي نهائيًا</button>
+  </form>
+</div>

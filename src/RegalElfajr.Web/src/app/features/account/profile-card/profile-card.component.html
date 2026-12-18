@@ -1,0 +1,73 @@
+<section class="card" aria-label="الملف الشخصي">
+  <div class="head">
+    <span class="avatar" [style.background]="avatarBackground(avatarKey())" aria-hidden="true">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke-width="1.5" style="stroke: var(--hiic)">
+        <rect x="6" y="6" width="12" height="12" />
+        <rect x="6" y="6" width="12" height="12" transform="rotate(45 12 12)" />
+      </svg>
+    </span>
+    <div class="who">
+      @if (store.settings().name) {
+        <span class="name">{{ store.settings().name }}</span>
+      }
+      <span class="email" dir="ltr">{{ email() }}</span>
+    </div>
+    <button type="button" class="edit" [attr.aria-expanded]="editing()" (click)="toggleEdit()">تعديل</button>
+  </div>
+
+  @if (editing()) {
+    <form class="edit-form" novalidate (submit)="save($event)">
+      <app-avatar-picker [(selected)]="draftAvatar" />
+
+      <div class="field">
+        <label class="field-label" for="profile-name">الاسم اللي يظهر</label>
+        <input
+          id="profile-name"
+          class="input"
+          [class.input--invalid]="nameError() !== null"
+          type="text"
+          autocomplete="nickname"
+          required
+          [attr.maxlength]="40"
+          [value]="draftName()"
+          [attr.aria-invalid]="nameError() ? 'true' : null"
+          [attr.aria-describedby]="nameError() ? 'profile-name-error' : null"
+          (input)="onNameInput($event)"
+          (blur)="nameTouched.set(true)"
+        />
+        @if (nameError(); as err) {
+          <p id="profile-name-error" class="field-error" role="alert">{{ err }}</p>
+        }
+      </div>
+
+      <button type="submit" class="cta">حفظ</button>
+    </form>
+  }
+
+  <div class="setting">
+    <div class="row">
+      <div class="row-text">
+        <span class="row-title" id="board-label">اظهر اسمي في لوحة الشرف الشهرية</span>
+        <span class="row-sub">لو انضميت لمجموعة، أدمن المجموعة هيشوف تسجيلاتك عشان يتابعك ويشجّعك.</span>
+      </div>
+      <button
+        type="button"
+        role="switch"
+        class="switch"
+        aria-labelledby="board-label"
+        [attr.aria-checked]="store.settings().showOnLeaderboard"
+        (click)="toggleLeaderboard()"
+      ><span class="track"><span class="thumb"></span></span></button>
+    </div>
+  </div>
+
+  <p class="sync" role="status">
+    @if (sync.status() === 'syncing') {
+      بنحفظ…
+    } @else if (sync.pendingCount() > 0) {
+      هنحفظ {{ sync.pendingCount() | arDigits }} تسجيل أول ما النت يرجع
+    } @else {
+      كل حاجة محفوظة
+    }
+  </p>
+</section>

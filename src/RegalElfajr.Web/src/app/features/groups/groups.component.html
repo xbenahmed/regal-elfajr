@@ -1,0 +1,128 @@
+<app-rosette />
+<section class="page">
+  <header class="head">
+    <h1 class="title">مجموعتي</h1>
+    <div class="head-actions">
+      <app-theme-toggle />
+      @if (ready() && signedIn()) {
+        <button type="button" class="add" (click)="scrollToJoin()">
+          <span class="plus" aria-hidden="true">+</span>انضم لمجموعة
+        </button>
+      }
+    </div>
+  </header>
+
+  @if (ready()) {
+    @if (signedIn()) {
+
+      <div #confirmSlot class="slot">
+        @if (pending(); as join) {
+          <app-join-confirm
+            [preview]="join.preview"
+            [busy]="confirmBusy()"
+            [error]="confirmError()"
+            (confirmed)="confirmJoin()"
+            (cancelled)="cancelJoin()"
+          />
+        } @else if (joinedName(); as name) {
+          <p class="joined" role="status">أهلًا بيك في «{{ name }}»</p>
+        }
+      </div>
+
+      @if (loaded()) {
+        <a class="messages" routerLink="/messages">
+          <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24">
+            <path d="M4 5h16v11H9l-5 4z" />
+          </svg>
+          <span class="messages-label">الرسائل</span>
+          @if (unread() > 0) {
+            <span class="unread">{{ unread() | arDigits }} جديدة</span>
+          }
+        </a>
+
+        @if (selected(); as group) {
+          <div class="tabs" role="tablist">
+            @for (item of groups(); track item.id) {
+              <button
+                type="button"
+                role="tab"
+                class="tab"
+                [class.active]="item.id === group.id"
+                [attr.aria-selected]="item.id === group.id"
+                (click)="select(item.id)"
+              >{{ item.name }}</button>
+            }
+          </div>
+
+          <app-group-card [group]="group" />
+
+          <app-rank-tiles [groupRank]="myGroupRank()" [globalRank]="globalRank()" />
+
+          <app-group-top
+            [board]="selectedBoard()"
+            [monthName]="currentMonthName()"
+            [groupId]="group.id"
+            [myName]="myName()"
+          />
+
+          @if (latest(); as message) {
+            <section class="latest">
+              <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24">
+                <path d="M4 5h16v11H9l-5 4z" />
+              </svg>
+              <div class="latest-body">
+                <p class="latest-meta">رسالة من {{ message.fromName ?? 'المشرف' }} · {{ dayOf(message.createdAt) | arDigits }}</p>
+                @if (message.title) {
+                  <p class="latest-title">{{ message.title }}</p>
+                }
+                <p class="latest-text">{{ message.body }}</p>
+                <a class="all" routerLink="/messages">كل الرسائل</a>
+              </div>
+            </section>
+          }
+
+          <app-invite-card [group]="group" />
+
+          <button type="button" class="leave" (click)="openLeave(group)">اخرج من المجموعة</button>
+        } @else {
+          <div class="empty">
+            <h2 class="empty-title">لسه مش في أي مجموعة</h2>
+            <p class="empty-text">انضم لمجموعة مسجدك أو شلتك بالكود اللي هتاخده من المشرف.</p>
+          </div>
+        }
+      }
+
+      <div #joinSlot>
+        <app-join-card id="join" [busy]="joinBusy()" [error]="joinError()" (submitted)="onCode($event)" />
+      </div>
+
+      <dialog #leaveDialog class="dialog" aria-labelledby="leave-title" (close)="onLeaveClosed()">
+        @if (leaving(); as group) {
+          <h2 id="leave-title" class="dialog-title">تخرج من «{{ group.name }}»؟</h2>
+          <p class="dialog-text">تسجيلاتك هتفضل معاك، بس المشرف مش هيشوفها تاني.</p>
+          @if (leaveError(); as message) {
+            <p class="dialog-error" role="alert">{{ message }}</p>
+          }
+          <div class="dialog-actions">
+            <button type="button" class="btn-danger" [disabled]="leaveBusy()" (click)="leaveGroup()">اخرج</button>
+            <button type="button" class="btn-ghost" autofocus (click)="closeLeave()">استنى</button>
+          </div>
+        }
+      </dialog>
+    } @else {
+      <div class="card">
+        <span class="icon">
+          <svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24">
+            <circle cx="12" cy="8" r="3" />
+            <circle cx="5" cy="10" r="2.2" />
+            <circle cx="19" cy="10" r="2.2" />
+            <path d="M7 20a5 5 0 0 1 10 0M1.5 19a3.6 3.6 0 0 1 5-3.2M22.5 19a3.6 3.6 0 0 0-5-3.2" />
+          </svg>
+        </span>
+        <h2 class="card-title">المجموعات محتاجة حساب</h2>
+        <p class="card-text">احفظ تقدّمك عشان تنضم لمجموعة وتدخل لوحة الشرف</p>
+        <a class="btn" routerLink="/register">احفظ تقدّمي</a>
+      </div>
+    }
+  }
+</section>

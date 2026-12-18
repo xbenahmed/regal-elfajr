@@ -1,0 +1,12 @@
+<div class="head">
+  <h2>ده كود الاسترجاع بتاعك</h2>
+  <p>هيظهر مرة واحدة بس. صوّره أو احفظه في مكان أمين — تدخل بيه لو نسيت كلمة السر.</p>
+</div>
+
+<div class="code-box" dir="ltr">{{ code() }}</div>
+
+<button type="button" class="copy" (click)="copy()">
+  {{ copied() ? 'اتنسخ' : 'انسخ الكود' }}
+</button>
+
+<button type="button" class="cta" (click)="done.emit()">حفظته، كمّل</button>

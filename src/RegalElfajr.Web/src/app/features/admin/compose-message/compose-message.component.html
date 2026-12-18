@@ -1,0 +1,87 @@
+<dialog #dialog class="compose" aria-labelledby="compose-heading" (close)="onClose()">
+  <h2 id="compose-heading">رسالة جديدة</h2>
+
+  <form class="form" novalidate (submit)="send($event)">
+    @if (recipient(); as line) {
+      <p class="to">{{ line | arDigits }}</p>
+    }
+
+    @if (isPickGroup()) {
+      <div class="field">
+        <label for="compose-group">اختار المجموعة</label>
+        <select
+          id="compose-group"
+          class="input"
+          [class.input--invalid]="groupError() !== null"
+          required
+          [attr.aria-invalid]="groupError() ? 'true' : null"
+          [attr.aria-describedby]="groupError() ? 'compose-group-error' : null"
+          (change)="selectedGroup.set(fieldValue($event))"
+          (blur)="groupTouched.set(true)"
+        >
+          <option value="" disabled selected></option>
+          @for (group of groups(); track group.id) {
+            <option [value]="group.id" [selected]="group.id === selectedGroup()">{{ group.name }}</option>
+          }
+        </select>
+        @if (groupError(); as err) {
+          <p id="compose-group-error" class="field-error" role="alert">{{ err }}</p>
+        }
+      </div>
+    }
+
+    <div class="field">
+      <label for="compose-title">العنوان (اختياري)</label>
+      <input
+        id="compose-title"
+        class="input"
+        [class.input--invalid]="titleError() !== null"
+        type="text"
+        [maxLength]="titleMax"
+        [value]="title()"
+        [attr.aria-invalid]="titleError() ? 'true' : null"
+        [attr.aria-describedby]="titleError() ? 'compose-title-error' : null"
+        (input)="title.set(fieldValue($event))"
+        (blur)="titleTouched.set(true)"
+      />
+      @if (titleError(); as err) {
+        <p id="compose-title-error" class="field-error" role="alert">{{ err }}</p>
+      }
+    </div>
+
+    <div class="field">
+      <label for="compose-body">الرسالة</label>
+      <textarea
+        id="compose-body"
+        class="input area"
+        [class.input--invalid]="bodyError() !== null"
+        rows="5"
+        required
+        [maxLength]="bodyMax"
+        [value]="body()"
+        [attr.aria-invalid]="bodyError() ? 'true' : null"
+        [attr.aria-describedby]="bodyError() ? 'compose-body-error' : null"
+        (input)="body.set(fieldValue($event))"
+        (blur)="bodyTouched.set(true)"
+      ></textarea>
+      @if (bodyError(); as err) {
+        <p id="compose-body-error" class="field-error" role="alert">{{ err }}</p>
+      }
+      <p class="count">{{ bodyLength() | arDigits }}/{{ bodyMax | arDigits }}</p>
+    </div>
+
+    @if (error(); as message) {
+      <p class="form-error" role="alert">{{ message }}</p>
+    }
+    <p class="status" role="status">
+      @if (done()) {
+        اتبعتت الرسالة.
+      }
+    </p>
+
+    <div class="actions">
+      <button type="button" class="btn-secondary" (click)="cancel()">إلغاء</button>
+      <button type="submit" class="btn-primary" [disabled]="busy() || done()">ابعت</button>
+    </div>
+  </form>
+</dialog>

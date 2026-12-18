@@ -1,0 +1,33 @@
+<section class="offset-card">
+  <div class="head">
+    <h2 class="title">التاريخ الهجري</h2>
+    <p class="desc">لو الشهر الهجري عندنا مختلف يوم عن الرؤية، عدّله من هنا. التعديل بيمشي على التطبيق كله.</p>
+  </div>
+
+  <div class="choices" role="radiogroup" aria-label="تعديل التاريخ الهجري">
+    @for (opt of options; track opt.value) {
+      <button
+        type="button"
+        role="radio"
+        class="choice"
+        [attr.aria-checked]="choice() === opt.value"
+        [class.active]="choice() === opt.value"
+        (click)="pick(opt.value)"
+      >{{ opt.label }}</button>
+    }
+  </div>
+
+  <div class="footer">
+    <div class="preview">
+      <div>{{ preview() | arDigits }}</div>
+      <div class="note">التعديل مابيغيّرش ترتيب الشهور اللي اتقفلت.</div>
+    </div>
+    <button type="button" class="save-btn" [disabled]="busy()" (click)="save()">حفظ</button>
+  </div>
+
+  @if (error(); as msg) {
+    <p class="form-error" role="alert">{{ msg }}</p>
+  } @else if (savedMsg()) {
+    <p class="saved" role="status">اتحفظ.</p>
+  }
+</section>

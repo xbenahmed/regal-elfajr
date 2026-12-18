@@ -1,0 +1,11 @@
+:host {
+  display: block;
+  pointer-events: none;
+}
+
+svg {
+  display: block;
+  stroke: var(--gic);
+  stroke-width: 0.22;
+  opacity: 0.14;
+}

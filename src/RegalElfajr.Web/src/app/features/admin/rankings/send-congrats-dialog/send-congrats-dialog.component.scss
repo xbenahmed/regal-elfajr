@@ -1,0 +1,86 @@
+.dialog {
+  inline-size: min(440px, calc(100vw - 32px));
+  padding: 20px;
+  border-radius: 20px;
+  border: 1px solid var(--ln2);
+  background: var(--sf);
+  color: var(--tx);
+
+  &::backdrop {
+    background: rgba(var(--sh), 0.7);
+  }
+}
+
+.title {
+  margin: 0;
+  font-family: var(--f-head);
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.text {
+  margin: 8px 0 0;
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--tx2);
+}
+
+.preview {
+  margin-block-start: 12px;
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid var(--ln);
+  background: var(--sf2);
+}
+
+.preview-label {
+  font-size: 12px;
+  color: var(--tx4);
+}
+
+.preview-body {
+  margin: 4px 0 0;
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--tx);
+}
+
+.error {
+  margin: 10px 0 0;
+  font-size: 13px;
+  color: var(--misstx);
+}
+
+.actions {
+  margin-block-start: 16px;
+  display: flex;
+  gap: 10px;
+}
+
+.btn-primary,
+.btn-ghost {
+  flex: 1;
+  min-block-size: 44px;
+  border-radius: 12px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: default;
+  }
+}
+
+.btn-primary {
+  border: 0;
+  background: var(--gbg);
+  color: var(--ong);
+}
+
+.btn-ghost {
+  border: 1px solid var(--ln2);
+  background: var(--sf2);
+  color: var(--tx);
+}

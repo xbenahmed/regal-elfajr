@@ -1,0 +1,86 @@
+<section class="card">
+  <div class="head">
+    <h2 class="title">صلاة الفجر</h2>
+    <span class="hint">اتسجّل قبل الشروق</span>
+  </div>
+
+  <p class="verse">
+    <span class="verse-text">{{ verse.text }}</span>
+    <span class="verse-ref">{{ verse.reference | arDigits }}</span>
+  </p>
+
+  @if (beforeFajr()) {
+    <p class="question">لسه الفجر ماأذّنش — الفجر {{ fajrTime().text | arDigits }} {{ fajrTime().period }}</p>
+  } @else {
+    <p class="question">{{ question() }}</p>
+  }
+
+  <div class="choices">
+    <button
+      type="button"
+      class="pick pick-mosque"
+      [class.is-selected]="current() === PrayerValue.Mosque"
+      [attr.aria-pressed]="current() === PrayerValue.Mosque"
+      [disabled]="beforeFajr()"
+      (click)="choose(PrayerValue.Mosque)"
+    >
+      <svg class="icon icon-mosque" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M5 21V13h14v8" />
+        <path d="M6 13a6 6 0 0 1 12 0" />
+        <path d="M12 7V4" />
+        <path d="M10.5 21v-3a1.5 1.5 0 0 1 3 0v3" />
+        <path d="M21 21V10M20 10h2" />
+      </svg>
+      في المسجد
+    </button>
+
+    <button
+      type="button"
+      class="pick pick-home"
+      [class.is-selected]="current() === PrayerValue.Home"
+      [attr.aria-pressed]="current() === PrayerValue.Home"
+      [disabled]="beforeFajr()"
+      (click)="choose(PrayerValue.Home)"
+    >
+      <svg class="icon icon-home" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M3 11l9-7 9 7" />
+        <path d="M5 10v10h14V10" />
+        <path d="M10 20v-5h4v5" />
+      </svg>
+      في البيت
+    </button>
+
+    <button
+      type="button"
+      class="pick pick-miss"
+      [class.is-selected]="current() === PrayerValue.Missed"
+      [attr.aria-pressed]="current() === PrayerValue.Missed"
+      [disabled]="beforeFajr()"
+      (click)="choose(PrayerValue.Missed)"
+    >
+      <svg class="icon icon-miss" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M9 9l6 6M15 9l-6 6" />
+      </svg>
+      فاتتني
+    </button>
+  </div>
+
+  <p class="feedback" role="status">
+    @if (feedback()) {
+      {{ feedback() }}
+    }
+  </p>
+
+  <p class="note">سجّل بأمانة — النية بينك وبين ربنا</p>
+
+  <div class="foot">
+    @if (mode() === 'today') {
+      @if (yesterdayMissing()) {
+        <button type="button" class="link" (click)="setMode('yesterday')">نسيت تسجّل فجر امبارح؟</button>
+      }
+    } @else {
+      <button type="button" class="link" (click)="setMode('today')">رجوع للنهارده</button>
+    }
+  </div>
+</section>

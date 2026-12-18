@@ -1,0 +1,38 @@
+@if (hint()) {
+  <section class="congrats-box">
+    <p class="hint">اختار مجموعة من النطاق عشان تشوف تهانيها.</p>
+  </section>
+} @else if (ranking(); as r) {
+  @if (r.sentCount > 0) {
+    <section class="congrats-box highlight">
+      <h2 class="title">تهاني {{ prevMonthName() }} اتبعتت</h2>
+      <p class="body">
+        @if (r.scope === 'global') {
+          أفضل {{ '100' | arDigits }} اتحسبوا لوحدهم يوم {{ dateLabel() | arDigits }}، وراجعتهم قبل الإرسال.
+        } @else {
+          أوائل «{{ r.group?.name }}» اتحسبوا لوحدهم يوم {{ dateLabel() | arDigits }}، وراجعتهم قبل الإرسال.
+        }
+      </p>
+      <div class="stats">
+        <span><b>{{ r.sentCount | arDigits }}</b> تهنئة</span>
+        <span><b>{{ r.readCount | arDigits }}</b> اتقرت</span>
+      </div>
+      <a class="link" routerLink="/admin/rankings" queryParamsHandling="merge">
+        شوف قائمة {{ currentMonthName() }} لحد دلوقتي ←
+      </a>
+    </section>
+  } @else if (r.month.status === 'final') {
+    <section class="congrats-box highlight">
+      <h2 class="title">أوائل {{ prevMonthName() }} جاهزين</h2>
+      <p class="body">اتحسبوا لوحدهم يوم {{ dateLabel() | arDigits }}. راجعهم وابعت التهاني.</p>
+      <a class="link" routerLink="/admin/rankings" [queryParams]="{ m: 'prev' }" queryParamsHandling="merge">
+        راجع وابعت ←
+      </a>
+    </section>
+  } @else if (r.month.status === 'closing') {
+    <section class="congrats-box">
+      <h2 class="title">أوائل {{ prevMonthName() }} بيتحسبوا</h2>
+      <p class="body">النتيجة النهائية {{ dateLabel() | arDigits }}.</p>
+    </section>
+  }
+}

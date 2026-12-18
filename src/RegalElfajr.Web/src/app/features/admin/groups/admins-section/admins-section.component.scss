@@ -1,0 +1,284 @@
+// Copied from docs/design/screens/admin-groups.html (lines 107–129, the admins table) and the design's .ga rules.
+// Tokens only, logical properties only. Touch targets are 44px (design 32px for «تعديل»).
+
+:host {
+  display: block;
+  min-inline-size: 0;
+}
+
+.card {
+  padding: 18px 20px;
+  border-radius: 20px;
+  background: var(--sf);
+  border: 1px solid var(--ln);
+}
+
+.title {
+  margin: 0 0 12px;
+  font-family: var(--f-head);
+  font-size: 19px;
+  font-weight: 600;
+}
+
+.scroll {
+  overflow-x: auto;
+}
+
+.ga {
+  inline-size: 100%;
+  min-inline-size: 720px;
+  border-collapse: separate;
+  border-spacing: 0;
+  overflow: clip;
+  font-size: 14px;
+  text-align: start;
+
+  th,
+  td {
+    padding: 12px;
+    text-align: start;
+    border-bottom: 1px solid var(--ln);
+  }
+
+  thead th {
+    padding-block: 10px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--tx5);
+  }
+
+  thead th:nth-child(1) { inline-size: 24%; }
+  thead th:nth-child(2) { inline-size: 16%; }
+  thead th:nth-child(3) { inline-size: 30%; }
+  thead th:nth-child(4) { inline-size: 16%; }
+  thead th:nth-child(5) { inline-size: 14%; }
+
+  tbody th {
+    font-weight: 600;
+  }
+
+  tbody tr:last-child > * {
+    border-bottom: 0;
+  }
+
+  tbody tr:hover > * {
+    background: var(--hov2);
+  }
+}
+
+.email {
+  display: block;
+  margin-block-start: 2px;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--tx5);
+  text-align: end;
+}
+
+.muted {
+  color: var(--tx3);
+}
+
+.super {
+  color: var(--hi);
+}
+
+.edit-btn {
+  min-block-size: 44px;
+  padding: 0 12px;
+  border-radius: 9px;
+  border: 1px solid var(--ln2);
+  background: var(--sf2);
+  color: var(--tx);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.dlg {
+  inline-size: min(92vw, 420px);
+  max-block-size: 90dvh;
+  padding: 0;
+  border: 1px solid var(--ln);
+  border-radius: 24px;
+  background: var(--sf);
+  color: var(--tx);
+  overflow: auto;
+
+  &::backdrop {
+    background: color-mix(in srgb, var(--bg) 75%, transparent);
+  }
+}
+
+.dlg-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 22px;
+}
+
+.dlg-title {
+  margin: 0;
+  font-family: var(--f-head);
+  font-size: 19px;
+  font-weight: 600;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 0;
+}
+
+.hint {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--tx5);
+}
+
+.groups {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+
+  legend {
+    margin-block-end: 6px;
+    padding: 0;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--tx2);
+  }
+}
+
+.check {
+  min-block-size: 44px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 15px;
+  cursor: pointer;
+
+  input {
+    inline-size: 20px;
+    block-size: 20px;
+    margin: 0;
+    accent-color: var(--gbd);
+  }
+}
+
+.confirm {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--tx3);
+}
+
+.btn {
+  min-block-size: 48px;
+  padding: 0 16px;
+  border-radius: 16px;
+  border: 1px solid var(--ln2);
+  background: transparent;
+  color: var(--tx);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+
+  &.danger {
+    border-color: var(--miss);
+    color: var(--misstx);
+  }
+
+  &:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+  }
+}
+
+.demote {
+  min-block-size: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--misstx);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+  }
+}
+
+@media (max-width: 720px) {
+  .ga {
+    min-inline-size: 0;
+    overflow: visible;
+
+    thead {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+    }
+
+    tbody,
+    tr,
+    th,
+    td {
+      display: block;
+      inline-size: 100%;
+    }
+
+    tbody tr {
+      padding-block: 10px;
+      border-block-end: 1px solid var(--ln);
+
+      &:last-child {
+        border-block-end: 0;
+      }
+    }
+
+    tbody th,
+    tbody td {
+      padding: 5px 0;
+      border-bottom: 0;
+    }
+
+    tbody td[data-label] {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      text-align: end;
+
+      &::before {
+        content: attr(data-label);
+        flex: none;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--tx5);
+        text-align: start;
+      }
+    }
+  }
+
+  .email {
+    text-align: start;
+    overflow-wrap: anywhere;
+  }
+
+  .action:empty {
+    display: none;
+  }
+
+  .edit-btn {
+    inline-size: 100%;
+  }
+}

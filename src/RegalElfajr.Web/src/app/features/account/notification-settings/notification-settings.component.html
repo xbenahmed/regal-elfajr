@@ -1,0 +1,128 @@
+@if (store.ready()) {
+  <section class="notif" aria-labelledby="notif-title">
+    <h2 id="notif-title" class="section-title">الإشعارات</h2>
+
+    @if (push.state() === 'unsupported') {
+      <div class="settings">
+        <p class="text">المتصفح ده مابيدعمش الإشعارات.</p>
+      </div>
+    } @else {
+      <div class="settings">
+        @if (push.state() === 'ios-install-first') {
+          <div class="setting">
+            <h3 class="setting-title">عشان يوصلك تذكير الفجر على الآيفون</h3>
+            <p class="text">ثبّت التطبيق على الشاشة الرئيسية الأول، وبعدين افتحه من الأيقونة وفعّل الإشعارات:</p>
+            <ol class="steps">
+              <li>١. دوس على زرار المشاركة في <span dir="ltr">Safari</span></li>
+              <li>٢. اختار «إضافة إلى الشاشة الرئيسية»</li>
+              <li>٣. افتح «رجال الفجر» من الأيقونة الجديدة</li>
+            </ol>
+          </div>
+        }
+
+        @if (push.state() === 'denied') {
+          <p class="text">الإشعارات مقفولة من المتصفح. افتح إعدادات الموقع في المتصفح، اسمح بالإشعارات، وارجع هنا.</p>
+        }
+
+        @if (push.state() === 'off' || push.state() === 'on') {
+          <div class="row">
+            <div class="row-text">
+              <span class="row-title" id="master-label">تذكير قبل الصلاة</span>
+              <span class="row-sub">بيوصلك حتى والتطبيق مقفول</span>
+            </div>
+            <button
+              type="button"
+              role="switch"
+              class="switch"
+              aria-labelledby="master-label"
+              [attr.aria-checked]="push.state() === 'on'"
+              [disabled]="busy()"
+              (click)="toggleMaster()"
+            ><span class="track"><span class="thumb"></span></span></button>
+          </div>
+
+          @if (enableLine(); as line) {
+            <p class="result" role="status">{{ line }}</p>
+          }
+        }
+
+        @if (push.state() === 'on') {
+          <ul class="prayers">
+            @for (p of prayers; track p.key) {
+              <li class="prayer">
+                <div class="row">
+                  <span class="row-title" [id]="'pr-' + p.key">{{ p.label }}</span>
+                  <button
+                    type="button"
+                    role="switch"
+                    class="switch"
+                    [attr.aria-labelledby]="'pr-' + p.key"
+                    [attr.aria-checked]="push.reminders()[p.key] !== null"
+                    (click)="togglePrayer(p.key, push.reminders()[p.key] === null)"
+                  ><span class="track"><span class="thumb"></span></span></button>
+                </div>
+
+                @if (push.reminders()[p.key] !== null) {
+                  <span class="chips-label">قبلها بـ</span>
+                  <div class="segmented" role="radiogroup" [attr.aria-label]="'قبل ' + p.label">
+                    @for (m of minutes; track m) {
+                      <button
+                        type="button"
+                        role="radio"
+                        class="seg"
+                        [attr.aria-checked]="push.reminders()[p.key] === m"
+                        (click)="setMinutes(p.key, m)"
+                      >{{ reminderLabel(m) | arDigits }}</button>
+                    }
+                  </div>
+                }
+              </li>
+            }
+          </ul>
+
+          @if (noneOn()) {
+            <p class="hint">مفيش ولا صلاة متفعّلة. اختار صلاة واحدة على الأقل عشان يوصلك تذكير.</p>
+          }
+
+          <div class="row">
+            <div class="row-text">
+              <span class="row-title" id="fajr-log-label">فكّرني أسجّل الفجر</span>
+              <span class="row-sub">بعد الفجر بـ٢٠ دقيقة، ولو مسجّلتش بس</span>
+            </div>
+            <button
+              type="button"
+              role="switch"
+              class="switch"
+              aria-labelledby="fajr-log-label"
+              [attr.aria-checked]="push.fajrLogReminder()"
+              (click)="toggleFajrLog()"
+            ><span class="track"><span class="thumb"></span></span></button>
+          </div>
+
+          <div class="test">
+            <button type="button" class="btn" [disabled]="testBusy()" (click)="sendTest()">جرّب الإشعار</button>
+            @if (testLine(); as line) {
+              <p class="result" role="status">{{ line }}</p>
+            }
+          </div>
+
+          @if (push.pendingSync()) {
+            <p class="hint">هنحفظ التعديل أول ما النت يرجع.</p>
+          }
+
+          @if (push.pushGovernorate().fromLocation) {
+            <p class="note">الإشعار بيستخدم مواقيت {{ push.pushGovernorate().name }} (أقرب محافظة ليك)، فممكن يفرق دقيقة أو اتنين عن المواقيت اللي في الشاشة.</p>
+          }
+        }
+      </div>
+
+      <p class="note">
+        عشان الإشعار يوصلك، بنحفظ على السيرفر محافظتك ومواعيد التذكير بس، من غير اسمك ولا موقعك.
+        @if (push.fajrLogReminder()) {
+          ولو فعّلت تذكير تسجيل الفجر، بنعرف بس إنك سجّلت النهارده ولا لأ.
+        }
+      </p>
+      <p class="note">الإشعار ممكن يتأخر أو مايوصلش لو الموبايل في وضع توفير البطارية. ماتعتمدش عليه بدل المنبّه.</p>
+    }
+  </section>
+}

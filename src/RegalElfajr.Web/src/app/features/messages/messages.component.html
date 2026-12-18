@@ -1,0 +1,42 @@
+<app-rosette />
+<section class="page">
+  <header class="head">
+    <a class="auth-back" routerLink="/groups" aria-label="رجوع">
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M9 6l6 6-6 6" />
+      </svg>
+    </a>
+    <h1 class="title">الرسائل</h1>
+  </header>
+
+  @if (messages().length > 0) {
+    <ul class="list">
+      @for (message of messages(); track message.id) {
+        <li class="card">
+          <svg class="icon" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24">
+            <path d="M4 5h16v11H9l-5 4z" />
+          </svg>
+          <div class="content">
+            <div class="meta">
+              @if (fresh().has(message.id)) {
+                <span class="dot" aria-hidden="true"></span>
+                <span class="visually-hidden">جديدة</span>
+              }
+              <span>رسالة من {{ message.fromName || 'المشرف' }}</span>
+              <span> · {{ relativeDay(message.createdAt) | arDigits }}</span>
+              @if (message.group; as group) {
+                <span> · {{ group.name }}</span>
+              }
+            </div>
+            @if (message.title) {
+              <div class="msg-title">{{ message.title }}</div>
+            }
+            <p class="msg-body">{{ message.body }}</p>
+          </div>
+        </li>
+      }
+    </ul>
+  } @else {
+    <p class="empty">مفيش رسايل لسه.</p>
+  }
+</section>

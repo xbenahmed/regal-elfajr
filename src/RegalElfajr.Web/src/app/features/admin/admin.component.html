@@ -1,0 +1,120 @@
+<aside class="side">
+  <p class="brand">رِجَالُ الفَجْر <span class="brand-tag">· الأدمن</span></p>
+
+  <nav class="nav" aria-label="لوحة الأدمن">
+    <a
+      class="link"
+      routerLink="/admin"
+      queryParamsHandling="merge"
+      routerLinkActive="active"
+      [routerLinkActiveOptions]="{ exact: true }"
+      ariaCurrentWhenActive="page"
+    >
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+        <rect x="4" y="4" width="7" height="7" rx="1.5" />
+        <rect x="13" y="4" width="7" height="7" rx="1.5" />
+        <rect x="4" y="13" width="7" height="7" rx="1.5" />
+        <rect x="13" y="13" width="7" height="7" rx="1.5" />
+      </svg>
+      <span>نظرة عامة</span>
+    </a>
+
+    <a
+      class="link"
+      routerLink="/admin/users"
+      queryParamsHandling="merge"
+      routerLinkActive="active"
+      ariaCurrentWhenActive="page"
+    >
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+        <circle cx="9" cy="8" r="3.5" />
+        <path d="M3 20a6 6 0 0 1 12 0M16 4a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3 6" />
+      </svg>
+      <span>المستخدمين</span>
+    </a>
+
+    <a
+      class="link"
+      routerLink="/admin/groups"
+      queryParamsHandling="merge"
+      routerLinkActive="active"
+      ariaCurrentWhenActive="page"
+    >
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+        <circle cx="12" cy="8" r="3" />
+        <circle cx="5" cy="10" r="2.2" />
+        <circle cx="19" cy="10" r="2.2" />
+        <path d="M7 20a5 5 0 0 1 10 0M1.5 19a3.6 3.6 0 0 1 5-3.2M22.5 19a3.6 3.6 0 0 0-5-3.2" />
+      </svg>
+      @if (store.isSuperAdmin()) {
+        <span>المجموعات والأدمنز</span>
+      } @else {
+        <span>مجموعاتي</span>
+      }
+    </a>
+
+    <a
+      class="link"
+      routerLink="/admin/messages"
+      queryParamsHandling="merge"
+      routerLinkActive="active"
+      ariaCurrentWhenActive="page"
+    >
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">
+        <path d="M4 5h16v11H9l-5 4z" />
+      </svg>
+      <span>الرسائل</span>
+    </a>
+
+    <a
+      class="link"
+      routerLink="/admin/rankings"
+      queryParamsHandling="merge"
+      routerLinkActive="active"
+      ariaCurrentWhenActive="page"
+    >
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M8 4h8v5a4 4 0 0 1-8 0V4z" />
+        <path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M9 20h6" />
+      </svg>
+      <span>لوحة الشرف الشهرية</span>
+    </a>
+
+    @if (store.isSuperAdmin()) {
+      <span class="link soon" aria-disabled="true">
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+          <path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" />
+        </svg>
+        <span>المواسم: رمضان والأيام البيض</span>
+        <span class="chip">قريبًا</span>
+      </span>
+    }
+  </nav>
+
+  <app-credit variant="sidebar" />
+</aside>
+
+<main class="main">
+  @if (store.me()) {
+    <router-outlet />
+  } @else if (store.meError(); as code) {
+    @if (code === 'out_of_scope') {
+      <div class="state" role="alert">
+        <p class="state-text">مالكش صلاحية تدخل اللوحة.</p>
+        <a class="btn" routerLink="/today">اليوم</a>
+      </div>
+    } @else if (code === 'offline') {
+      <div class="state" role="alert">
+        <p class="state-text">محتاج نت للخطوة دي.</p>
+        <button class="btn" type="button" (click)="retry()">جرّب تاني</button>
+      </div>
+    } @else {
+      <div class="state" role="alert">
+        <p class="state-text">{{ authErrorText(code) }}</p>
+        <button class="btn" type="button" (click)="retry()">جرّب تاني</button>
+      </div>
+    }
+  } @else {
+    <p class="loading" aria-busy="true">لحظة…</p>
+  }
+</main>

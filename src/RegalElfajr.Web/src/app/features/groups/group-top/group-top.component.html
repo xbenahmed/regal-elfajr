@@ -1,0 +1,36 @@
+<section class="top-card">
+  <div class="head">
+    <h3 class="title">
+      <svg class="diamond" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24">
+        <rect x="6" y="6" width="12" height="12" />
+        <rect x="6" y="6" width="12" height="12" transform="rotate(45 12 12)" />
+      </svg>
+      أوائل المجموعة — {{ monthName() }}
+    </h3>
+    <span class="sub">أيام الفجر في المسجد</span>
+  </div>
+
+  @if (board(); as b) {
+    @if (b.items.length === 0) {
+      <p class="empty">لسه محدش في المجموعة دخل الترتيب الشهر ده.</p>
+    } @else {
+      @for (item of topThree(); track item.rank + '-' + $index) {
+        <div class="row" [class.mine]="item.isMe">
+          <span class="rank">{{ item.rank | arDigits }}</span>
+          <span class="name">{{ nameOf(item) }}</span>
+          <span class="days">{{ daysText(item.fajrMosqueDays) | arDigits }}</span>
+        </div>
+      }
+      @if (showExtraMe() && b.me; as myRow) {
+        <div class="row mine">
+          <span class="rank">{{ myRow.rank | arDigits }}</span>
+          <span class="name">{{ myName() || 'أخ من رجال الفجر' }} (إنت)</span>
+          <span class="days">{{ daysText(myRow.fajrMosqueDays) | arDigits }}</span>
+        </div>
+      }
+    }
+    <a class="more" routerLink="/honor" [queryParams]="{ tab: groupId() }">كل الترتيب ←</a>
+  } @else {
+    <p class="empty">لحظة…</p>
+  }
+</section>

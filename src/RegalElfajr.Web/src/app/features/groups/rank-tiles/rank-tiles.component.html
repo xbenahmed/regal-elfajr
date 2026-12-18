@@ -1,0 +1,28 @@
+<div class="tiles">
+  <div class="tile">
+    <div class="label">ترتيبك في المجموعة</div>
+    <div class="val gn">
+      @if (groupRank(); as g) {
+        @if (g.rank !== null) {
+          {{ g.rank | arDigits }} من {{ g.memberCount | arDigits }}
+        } @else {
+          — <span class="sub">لسه</span>
+        }
+      } @else {
+        — <span class="sub">لسه</span>
+      }
+    </div>
+  </div>
+
+  <a class="tile link" routerLink="/honor">
+    <div class="label">ترتيبك العام</div>
+    <div class="val gn">
+      @if (globalRank(); as r) {
+        {{ r | arDigits }}
+      } @else {
+        —
+      }
+      <span class="go">← لوحة الشرف</span>
+    </div>
+  </a>
+</div>

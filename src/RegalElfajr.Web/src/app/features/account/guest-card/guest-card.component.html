@@ -1,0 +1,13 @@
+<section class="card">
+  @if (auth.sessionExpired()) {
+    <p class="card-text">انتهت جلستك. ادخل تاني عشان نكمّل حفظ تقدّمك.</p>
+    <a class="cta" routerLink="/login">دخول</a>
+  } @else {
+    <h2 class="card-title">إنت دلوقتي ضيف</h2>
+    <p class="card-text">تقدّمك محفوظ على الجهاز ده بس.</p>
+    <div class="actions">
+      <a class="cta" routerLink="/register">احفظ تقدّمي</a>
+      <a class="btn-ghost" routerLink="/login">عندي حساب — دخول</a>
+    </div>
+  }
+</section>

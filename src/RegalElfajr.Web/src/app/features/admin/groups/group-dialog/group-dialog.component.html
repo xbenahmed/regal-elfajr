@@ -1,0 +1,106 @@
+<dialog #dialog class="dialog" aria-labelledby="group-dialog-title">
+  <form class="body" novalidate (submit)="submit($event)">
+    <h2 id="group-dialog-title" class="title">{{ isEdit() ? 'تعديل المجموعة' : 'مجموعة جديدة' }}</h2>
+
+    <div class="field">
+      <label for="group-name">الاسم</label>
+      <input
+        id="group-name"
+        class="input"
+        [class.input--invalid]="nameError() !== null"
+        type="text"
+        required
+        maxlength="60"
+        autocomplete="off"
+        [value]="name()"
+        [attr.aria-invalid]="nameError() ? 'true' : null"
+        [attr.aria-describedby]="nameError() ? 'group-name-error' : null"
+        (input)="setName($event)"
+        (blur)="nameTouched.set(true)"
+      />
+      @if (nameError(); as err) {
+        <p id="group-name-error" class="field-error" role="alert">{{ err }}</p>
+      }
+    </div>
+
+    <div class="field">
+      <label for="group-kind">النوع</label>
+      <select id="group-kind" class="input" (change)="setKind($event)">
+        @for (k of kinds; track k) {
+          <option [value]="k" [selected]="k === kind()">{{ kindLabels[k] }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="group-place">المكان</label>
+      <input
+        id="group-place"
+        class="input"
+        [class.input--invalid]="placeError() !== null"
+        type="text"
+        maxlength="80"
+        autocomplete="off"
+        [value]="place()"
+        [attr.aria-invalid]="placeError() ? 'true' : null"
+        [attr.aria-describedby]="placeError() ? 'group-place-error' : null"
+        (input)="setPlace($event)"
+        (blur)="placeTouched.set(true)"
+      />
+      @if (placeError(); as err) {
+        <p id="group-place-error" class="field-error" role="alert">{{ err }}</p>
+      }
+    </div>
+
+    @if (!isEdit()) {
+      <div class="field">
+        <label for="group-code">أول الكود (حروف إنجليزي، اختياري)</label>
+        <input
+          id="group-code"
+          class="input"
+          [class.input--invalid]="codeError() !== null"
+          dir="ltr"
+          type="text"
+          pattern="[A-Za-z]{2,6}"
+          maxlength="6"
+          autocomplete="off"
+          spellcheck="false"
+          [value]="codePrefix()"
+          [attr.aria-invalid]="codeError() ? 'true' : null"
+          [attr.aria-describedby]="codeError() ? 'group-code-error' : null"
+          (input)="setCodePrefix($event)"
+          (blur)="codeTouched.set(true)"
+        />
+        @if (codeError(); as err) {
+          <p id="group-code-error" class="field-error" role="alert">{{ err }}</p>
+        }
+      </div>
+    }
+
+    @if (isEdit()) {
+      <div class="row">
+        <span class="row-title" id="group-active-label">المجموعة شغالة</span>
+        <button
+          type="button"
+          role="switch"
+          class="switch"
+          aria-labelledby="group-active-label"
+          [attr.aria-checked]="isActive()"
+          (click)="toggleActive()"
+        ><span class="track"><span class="thumb"></span></span></button>
+      </div>
+
+      <button type="button" class="btn btn-outline" (click)="regenerate()">كود جديد</button>
+    }
+
+    @if (error(); as message) {
+      <p class="form-error" role="alert">{{ message }}</p>
+    }
+
+    <div class="actions">
+      <button type="button" class="btn btn-outline" (click)="close()">إلغاء</button>
+      <button type="submit" class="btn btn-primary" [disabled]="busy()">حفظ</button>
+    </div>
+  </form>
+</dialog>
+<app-invite-code-dialog (regenerated)="changed.emit()" />

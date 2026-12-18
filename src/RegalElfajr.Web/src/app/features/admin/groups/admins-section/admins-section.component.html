@@ -1,0 +1,119 @@
+<section class="card" aria-labelledby="admins-title">
+  <h2 id="admins-title" class="title">الأدمنز</h2>
+  @if (loadError(); as error) {
+    <p class="form-error" role="alert">{{ error }}</p>
+  }
+  <div class="scroll">
+    <table class="ga">
+      <thead>
+        <tr>
+          <th scope="col">الأدمن</th>
+          <th scope="col">الدور</th>
+          <th scope="col">مسؤول عن</th>
+          <th scope="col">آخر دخول</th>
+          <th scope="col"><span class="visually-hidden">إجراء</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of admins(); track row.id) {
+          <tr>
+            <th scope="row" class="name">
+              {{ row.displayName }}
+              @if (row.id === currentUserId()) {
+                <span>(إنت)</span>
+              }
+              <span class="email" dir="ltr">{{ row.email }}</span>
+            </th>
+            <td data-label="الدور" [class.super]="row.role === 'SuperAdmin'">{{ row.role === 'SuperAdmin' ? 'سوبر أدمن' : 'أدمن' }}</td>
+            <td data-label="مسؤول عن" class="muted">{{ groupsText(row) }}</td>
+            <td data-label="آخر دخول" class="muted">{{ lastSeen(row) | arDigits }}</td>
+            <td class="action">
+              @if (row.role === 'Admin') {
+                <button type="button" class="edit-btn" (click)="openEdit(row)">تعديل</button>
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<dialog #editDialog class="dlg" aria-labelledby="edit-title" (close)="onEditClosed()" (cancel)="onCancel($event)">
+  @if (editTarget(); as target) {
+    <div class="dlg-body">
+      <h3 id="edit-title" class="dlg-title">{{ target.displayName }}</h3>
+      <fieldset class="groups">
+        <legend>مسؤول عن</legend>
+        @for (g of groups(); track g.id) {
+          <label class="check">
+            <input type="checkbox" [checked]="editGroupIds().includes(g.id)" (change)="toggleEditGroup(g.id)" />
+            <span>{{ g.name }}</span>
+          </label>
+        }
+      </fieldset>
+      @if (editError(); as error) {
+        <p class="form-error" role="alert">{{ error }}</p>
+      }
+      @if (!confirmDemote()) {
+        <button type="button" class="cta" [disabled]="busy()" (click)="saveGroups()">حفظ</button>
+        <button type="button" class="demote" [disabled]="busy()" (click)="confirmDemote.set(true)">شيل صلاحية الأدمن</button>
+        <button type="button" class="btn" [disabled]="busy()" (click)="editDialog.close()">إلغاء</button>
+      } @else {
+        <p class="confirm">{{ target.displayName }} هيرجع مستخدم عادي ومش هيشوف أي مجموعة.</p>
+        <button type="button" class="btn danger" [disabled]="busy()" (click)="demote()">شيل الصلاحية</button>
+        <button type="button" class="btn" [disabled]="busy()" (click)="confirmDemote.set(false)">إلغاء</button>
+      }
+    </div>
+  }
+</dialog>
+
+<dialog #addDialog class="dlg" aria-labelledby="add-title" (close)="onAddClosed()" (cancel)="onCancel($event)">
+  <div class="dlg-body">
+    <h3 id="add-title" class="dlg-title">أدمن جديد</h3>
+    @if (tempPassword(); as password) {
+      <app-temp-password [password]="password" />
+      <button type="button" class="cta" (click)="closeAdd()">إغلاق</button>
+    } @else {
+      <form class="form" novalidate (submit)="saveAdd($event)">
+        <div class="field">
+          <label for="admin-email">الإيميل</label>
+          <input id="admin-email" class="input" [class.input--invalid]="addEmailError() !== null" type="email" dir="ltr" required autocomplete="off"
+            [value]="addEmail()" [attr.aria-invalid]="addEmailError() ? 'true' : null"
+            [attr.aria-describedby]="addEmailError() ? 'admin-email-error' : null"
+            (input)="emailInput($event)" (blur)="addEmailTouched.set(true)" />
+          @if (addEmailError(); as err) {
+            <p id="admin-email-error" class="field-error" role="alert">{{ err }}</p>
+          }
+          <p class="hint">لو عنده حساب هنرقّيه. لو ماعندوش، اكتب اسمه ونعمله حساب بكلمة سر مؤقتة.</p>
+        </div>
+        @if (needsName()) {
+          <div class="field">
+            <label for="admin-name">الاسم</label>
+            <input id="admin-name" class="input" [class.input--invalid]="addNameError() !== null" type="text" required minlength="2" maxlength="40" autocomplete="off"
+              [value]="addName()" [attr.aria-invalid]="addNameError() ? 'true' : null"
+              [attr.aria-describedby]="addNameError() ? 'admin-name-error' : null"
+              (input)="nameInput($event)" (blur)="addNameTouched.set(true)" />
+            @if (addNameError(); as err) {
+              <p id="admin-name-error" class="field-error" role="alert">{{ err }}</p>
+            }
+          </div>
+        }
+        <fieldset class="groups">
+          <legend>مسؤول عن</legend>
+          @for (g of groups(); track g.id) {
+            <label class="check">
+              <input type="checkbox" [checked]="addGroupIds().includes(g.id)" (change)="toggleAddGroup(g.id)" />
+              <span>{{ g.name }}</span>
+            </label>
+          }
+        </fieldset>
+        @if (addError(); as error) {
+          <p class="form-error" role="alert">{{ error }}</p>
+        }
+        <button type="submit" class="cta" [disabled]="busy()">حفظ</button>
+        <button type="button" class="btn" [disabled]="busy()" (click)="closeAdd()">إلغاء</button>
+      </form>
+    }
+  </div>
+</dialog>

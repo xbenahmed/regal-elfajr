@@ -1,0 +1,106 @@
+:host {
+  display: block;
+}
+
+.card {
+  padding: 14px;
+  border-radius: 22px;
+  background: var(--sf);
+  border: 1px solid var(--ln);
+}
+
+.card-title {
+  margin: 0 0 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--tx2);
+}
+
+.weekdays,
+.grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.weekdays {
+  margin-block-end: 6px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--tx5);
+}
+
+.cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  block-size: 40px;
+  box-sizing: border-box;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.cell:not(:empty):hover {
+  outline: 2px solid var(--tx);
+  outline-offset: 1px;
+}
+
+/* Same colors for the calendar cells and the legend swatches. */
+.mosque {
+  background: var(--heatm);
+  color: var(--heatmfg);
+  border-color: var(--heatm);
+}
+
+.home {
+  background: var(--homebg);
+  color: var(--homefg);
+  border-color: var(--homebg);
+}
+
+.missed {
+  background: var(--missbg);
+  color: var(--missfg);
+  border-color: var(--missbg);
+}
+
+.none,
+.future {
+  background: transparent;
+  color: var(--tx4);
+  border: 1px solid var(--ln2);
+}
+
+.future {
+  opacity: 0.45;
+}
+
+.today {
+  outline: 2px solid var(--gbd);
+  outline-offset: 1px;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-block-start: 12px;
+  font-size: 12px;
+  color: var(--tx2);
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.swatch {
+  flex: none;
+  box-sizing: border-box;
+  inline-size: 12px;
+  block-size: 12px;
+  border-radius: 4px;
+}

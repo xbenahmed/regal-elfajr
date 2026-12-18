@@ -1,0 +1,73 @@
+@if (store.me()) {
+  <header class="head">
+    <div>
+      @if (store.isSuperAdmin()) {
+        <h1>المجموعات والأدمنز</h1>
+        <p class="desc">كل أدمن بيشوف ويتابع المجموعات اللي مسؤول عنها بس — وإنت كسوبر أدمن شايف الكل.</p>
+      } @else {
+        <h1>مجموعاتي</h1>
+      }
+    </div>
+    @if (store.isSuperAdmin()) {
+      <div class="actions">
+        <button type="button" class="btn btn-outline" (click)="openAddAdmin()">+ أدمن جديد</button>
+        <button type="button" class="btn btn-primary" (click)="openAddGroup()">+ مجموعة جديدة</button>
+      </div>
+    }
+  </header>
+
+  @if (error(); as err) {
+    <div class="notice">
+      <p class="form-error" role="alert">{{ errorText(err) }}</p>
+      <button type="button" class="btn btn-outline" (click)="retry()">جرّب تاني</button>
+    </div>
+  }
+
+  @if (!loaded() && loading()) {
+    <p class="status" role="status">جاري التحميل…</p>
+  }
+
+  @if (loaded() && groups().length === 0) {
+    <p class="status">لسه مفيش مجموعات.</p>
+  }
+
+  <div class="grid">
+    @for (group of groups(); track group.id) {
+      <app-admin-group-card
+        [group]="group"
+        [month]="monthName()"
+        [canManage]="store.isSuperAdmin()"
+        (manage)="openEditGroup($event)"
+        (regenerate)="openRegenerate($event)"
+      />
+    }
+  </div>
+
+  @if (store.isSuperAdmin() && ungroupedCount() !== null) {
+    <p class="ungrouped">{{ ungroupedCount() | arDigits }} مستخدم مش في أي مجموعة — بيظهروا في الترتيب العام بس، وإنت اللي بتتابعهم.</p>
+  }
+
+  @if (store.isSuperAdmin()) {
+    <div class="roles">
+      @for (role of roleCards; track role.title) {
+        <section class="role" [class.role-hi]="role.highlighted">
+          <h2>{{ role.title }}</h2>
+          <ul>
+            @for (item of role.items; track item) {
+              <li>{{ item }}</li>
+            }
+          </ul>
+        </section>
+      }
+    </div>
+
+    <app-admins-section [groups]="groupRefs()" (changed)="reload()" />
+  }
+} @else if (store.meError(); as meErr) {
+  <p class="form-error" role="alert">{{ errorText(meErr) }}</p>
+} @else {
+  <p class="status" role="status">جاري التحميل…</p>
+}
+
+<app-group-dialog (changed)="reload()" />
+<app-invite-code-dialog (regenerated)="reload()" />

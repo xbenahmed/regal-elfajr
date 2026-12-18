@@ -1,0 +1,88 @@
+<app-rosette />
+
+<section class="page">
+  <header class="head">
+    <h1 class="title">تقدّمي</h1>
+
+    <div class="head-actions">
+      <div class="tabs-wrap">
+        <div class="tabs" role="tablist">
+          <button type="button" role="tab" class="tab" aria-selected="false" aria-disabled="true" (click)="comingSoon.set(true)">أسبوع</button>
+          <button type="button" role="tab" class="tab" aria-selected="true">شهر</button>
+          <button type="button" role="tab" class="tab" aria-selected="false" aria-disabled="true" (click)="comingSoon.set(true)">سنة</button>
+        </div>
+        <p class="soon" role="status">{{ comingSoon() ? 'قريبًا' : '' }}</p>
+      </div>
+      <app-theme-toggle />
+    </div>
+  </header>
+
+  <div class="switcher">
+    <button type="button" class="nav-btn" aria-label="الشهر اللي قبله" (click)="shift(-1)">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
+    </button>
+    <div class="month">
+      <div class="month-title">{{ title() | arDigits }}</div>
+      <div class="month-range">{{ rangeLabel() | arDigits }}</div>
+    </div>
+    <button type="button" class="nav-btn" aria-label="الشهر اللي بعده" [disabled]="atLatestMonth()" (click)="shift(1)">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>
+    </button>
+  </div>
+
+  <app-month-calendar [stats]="monthStats()" [monthName]="monthName()" [today]="today()" />
+
+  <div class="tiles">
+    <div class="tile">
+      <span class="gn tile-num">{{ monthStats().fajr.mosque | arDigits }}</span>
+      <span class="tile-label">فجر في المسجد</span>
+    </div>
+    <div class="tile">
+      <span class="gn tile-num">{{ percentLabel() | arDigits }}</span>
+      <span class="tile-label">من أيام الشهر في المسجد</span>
+    </div>
+    <div class="tile">
+      <span class="gn tile-num">{{ monthStats().fajr.home | arDigits }}</span>
+      <span class="tile-label">فجر في البيت</span>
+    </div>
+    <div class="tile">
+      <span class="gn tile-num">{{ monthStats().fajr.missed | arDigits }}</span>
+      <span class="tile-label">أيام فاتت — ربنا يعوّضك</span>
+    </div>
+  </div>
+
+  <section class="streak">
+    <svg class="flame" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M12 3c1 3.2 5 5 5 10a5 5 0 0 1-10 0c0-2.3 1.2-3.8 2.4-4.8 0 2 .9 3.3 2.1 3.3 0-3-.9-5.5.5-8.5z" />
+    </svg>
+    <div class="streak-text">
+      <div class="streak-title">{{ streakTitle() | arDigits }}</div>
+      <div class="streak-sub">{{ streakSub() | arDigits }}</div>
+    </div>
+  </section>
+
+  @if (wirdRows().length > 0) {
+    <h2 class="section-title"><app-star-icon [size]="14" />باقي الورد</h2>
+
+    <section class="wird">
+      @for (row of wirdRows(); track row.key) {
+        <div class="row">
+          <div class="row-head">
+            <span class="row-name">{{ row.label | arDigits }}</span>
+            <span class="row-count">{{ row.count | arDigits }}</span>
+          </div>
+          <div
+            class="bar"
+            role="progressbar"
+            aria-valuemin="0"
+            [attr.aria-valuenow]="row.done"
+            [attr.aria-valuemax]="row.total"
+            [attr.aria-label]="row.label | arDigits"
+          >
+            <div class="bar-fill" [style.inline-size.%]="row.percent"></div>
+          </div>
+        </div>
+      }
+    </section>
+  }
+</section>

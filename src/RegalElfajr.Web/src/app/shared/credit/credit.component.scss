@@ -1,0 +1,180 @@
+@import '@fontsource/amiri/arabic-400.css';
+
+:host {
+  display: block;
+}
+
+app-star-icon {
+  color: var(--fic);
+}
+
+/* footer: landing strip */
+.footer {
+  block-size: 68px;
+  background: var(--ground);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  text-decoration: none;
+  color: var(--ftx);
+  font-size: 13px;
+}
+
+.footer-name {
+  font-family: 'Aref Ruqaa', serif;
+  font-weight: 700;
+  font-size: 22px;
+  color: var(--fname);
+}
+
+/* card: About screen */
+@keyframes spin8 {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.card {
+  position: relative;
+  overflow: hidden;
+  padding: 22px 20px 20px;
+  border-radius: 28px;
+  background: linear-gradient(160deg, var(--cardhi) 0%, var(--sf) 60%);
+  border: 1px solid rgba(var(--g-rgb), 0.55);
+  text-align: center;
+  box-shadow: 0 24px 60px rgba(var(--sh), 0.45);
+}
+
+.watermark {
+  position: absolute;
+  inset-block-start: -60px;
+  inset-inline-end: -60px;
+  stroke: var(--gic);
+  opacity: 0.3;
+  pointer-events: none;
+}
+
+.label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-size: 13px;
+  color: var(--tx3);
+}
+
+.rule {
+  inline-size: 36px;
+  block-size: 1px;
+  background: var(--ln3);
+}
+
+.monogram-wrap {
+  position: relative;
+  inline-size: 124px;
+  block-size: 124px;
+  margin-block-start: 14px;
+  margin-inline: auto;
+}
+
+.ring {
+  position: absolute;
+  inset: 0;
+  stroke: var(--gic);
+  transform-origin: 50% 50%;
+  animation: spin8 40s linear infinite;
+}
+
+.initial {
+  position: absolute;
+  inset: 22px;
+  border-radius: 50%;
+  background: var(--gdeep);
+  border: 2px solid var(--gbd);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Aref Ruqaa', serif;
+  font-weight: 700;
+  font-size: 40px;
+  color: var(--fic);
+}
+
+.name {
+  margin-block-start: 8px;
+  font-family: 'Aref Ruqaa', serif;
+  font-weight: 700;
+  font-size: 36px;
+  line-height: 1.35;
+}
+
+.role {
+  font-size: 14px;
+  color: var(--tx3);
+}
+
+.linkedin {
+  margin-block-start: 16px;
+  block-size: 52px;
+  border-radius: 16px;
+  background: var(--gbg);
+  color: var(--ong);
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-size: 16px;
+  font-weight: 700;
+
+  svg {
+    stroke: currentColor;
+  }
+
+  &:hover {
+    background: var(--gbgh);
+  }
+}
+
+.handle {
+  margin-block-start: 8px;
+  font-size: 13px;
+  color: var(--tx4);
+}
+
+.dua {
+  margin-block: 14px 0;
+  font-family: 'Amiri', serif;
+  font-size: 20px;
+  color: var(--sacred);
+}
+
+/* sidebar: bottom of the admin sidebar */
+.sidebar {
+  padding-block: 18px 0;
+  padding-inline: 12px;
+  border-block-start: 1px solid var(--ln);
+  font-size: 12px;
+  color: var(--tx5);
+}
+
+.sidebar-name {
+  display: block;
+  margin-block-start: 2px;
+  font-family: 'Aref Ruqaa', serif;
+  font-weight: 700;
+  font-size: 22px;
+  color: var(--gtx);
+  text-decoration: none;
+
+  &:hover {
+    color: var(--gtxh);
+  }
+}
+
+.sidebar-handle {
+  display: block;
+  text-align: end;
+  color: var(--tx6);
+}

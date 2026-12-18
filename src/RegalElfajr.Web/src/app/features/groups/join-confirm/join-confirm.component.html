@@ -1,0 +1,32 @@
+<section class="card" aria-labelledby="join-confirm-title">
+  <h2 class="heading" id="join-confirm-title" tabindex="-1" #heading>تنضم لـ«{{ preview().name }}»؟</h2>
+
+  <p class="meta">
+    {{ kindLabel() }}
+    @if (preview().place) {
+      · {{ preview().place }}
+    }
+    · {{ preview().memberCount | arDigits }} عضو
+  </p>
+
+  @if (adminsLine(); as line) {
+    <p class="admins">{{ line }}</p>
+  }
+
+  @if (preview().alreadyMember) {
+    <p class="note">إنت عضو في المجموعة دي بالفعل.</p>
+  } @else {
+    <p class="note">لما تنضم، المشرف هيشوف تسجيلاتك من النهارده عشان يتابعك ويشجّعك. تقدر تخرج في أي وقت.</p>
+  }
+
+  @if (error(); as message) {
+    <p class="form-error error" role="alert">{{ message }}</p>
+  }
+
+  <div class="actions">
+    @if (!preview().alreadyMember) {
+      <button class="primary" type="button" [disabled]="busy()" (click)="confirmed.emit()">انضم</button>
+    }
+    <button class="secondary" type="button" (click)="cancelled.emit()">مش دلوقتي</button>
+  </div>
+</section>

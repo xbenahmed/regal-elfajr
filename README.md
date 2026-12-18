@@ -1,0 +1,223 @@
+# Regal El-Fajr (رجال الفجر)
+
+An offline-first Progressive Web App and full-stack platform for tracking daily Islamic worship—centered on Fajr prayer in the mosque, daily prayers, Quran pages, adhkar, and voluntary fasting—with anonymous prayer reminders, community groups, server-scoped admin tooling, and monthly Hijri leaderboards.
+
+---
+
+## Overview
+
+**The problem:** Consistency with Fajr in the mosque and daily devotions often breaks down when tracking apps require accounts upfront, stall on weak connectivity, expose sensitive location data, or lack lightweight community accountability.
+
+**Who it is for:**
+- **Individual worshippers (guests & members):** Instant, private tracking on mobile or desktop—fully usable offline without signing up, with optional account sync and anonymous pre-prayer Web Push notifications.
+- **Mosque & community coordinators (`Admin` / `SuperAdmin`):** Scoped group dashboards, invite-code onboarding, encouragement broadcasts, and monthly Hijri honor boards without sharing private member emails or cross-group data.
+
+---
+
+## Key Features
+
+- **Offline-First Worship Tracking:** One-tap logging for Fajr (mosque / home), remaining daily prayers, daily Quran page progress, morning/evening adhkar, and voluntary fasting (`fast_white`, `fast_mon_thu`), persisted immediately in IndexedDB.
+- **Guest Mode & Seamless Promotion:** Zero server requests in guest mode (aside from opt-in anonymous prayer reminders); registering later merges local logs and profile history into the user's account in a single sync pass.
+- **Anonymous Pre-Prayer Web Push:** Configurable per-prayer reminder lead times (including an opt-in post-Fajr log check) using Egyptian governorate presets—no GPS coordinates, IP addresses, or worship logs stored on push subscriptions.
+- **Community Groups & Role-Based Administration:** Invite-code groups (`/join/{code}`), group admin views clipped strictly to each member's join date (`JoinedOn`), "needs encouragement" inactivity insights, targeted broadcasts, and global SuperAdmin oversight.
+- **Hijri Monthly Rankings & Certificates:** Server-finalized global top 100 and per-group leaderboards, tie-breaking rules, symmetric client/server scoring rules, admin-configurable Hijri calendar offset (`-1` / `0` / `+1`), and client-side HTML5 Canvas appreciation certificates.
+- **Arabic RTL Design System:** Dark and light themes with Arabic-Indic or Latin numeral switching (`arDigits`), responsive from `360px` mobile viewports to desktop.
+
+---
+
+## Architecture
+
+Single-origin deployment: ASP.NET Core serves both `/api/*` endpoints and the compiled Angular PWA (`wwwroot`), eliminating cross-origin cookie/CORS complexity and enabling Trusted Web Activity (TWA) packaging.
+
+```mermaid
+flowchart LR
+  subgraph Client["Client (Angular 22 PWA)"]
+    UI["Standalone Components & Signals"]
+    SW["Service Worker (ngsw)"]
+    IDB["IndexedDB (Dexie.js)"]
+    Canvas["Certificate Renderer (Canvas)"]
+    UI <--> IDB
+    UI --> Canvas
+    UI <--> SW
+  end
+
+  subgraph Server["ASP.NET Core (.NET 10 API)"]
+    API["Controllers + Rate Limiting + CSRF Header"]
+    Scope["IGroupScope & DB Policy Auth"]
+    Sync["LogSyncService (LWW Merge)"]
+    Rank["RankingService & HijriCalendar"]
+    PushBg["PushReminderService (BackgroundService)"]
+    FinalBg["RankingFinalizerService (BackgroundService)"]
+    API --> Scope
+    API --> Sync
+    API --> Rank
+    PushBg --> WebPush["Web Push Providers (FCM / Mozilla / Apple)"]
+    FinalBg --> Rank
+  end
+
+  subgraph Shared["Shared Static Assets"]
+    Tables["governorates.json, push-reminders.json, umalqura.json"]
+  end
+
+  DB[("SQL Server (EF Core + Identity)")]
+
+  Client -- "HTTPS + HttpOnly Cookie (__Host-rf_auth)" --> API
+  WebPush -- "Encrypted Push Payload" --> SW
+  Sync --> DB
+  Rank --> DB
+  Scope --> DB
+  PushBg --> DB
+  Tables --> Client
+  Tables --> Server
+```
+
+---
+
+## Tech Stack
+
+| Layer | Technology | Rationale |
+|---|---|---|
+| **Backend API** | ASP.NET Core (.NET 10 LTS), EF Core 10 | Long-term support, strong typing, built-in rate limiting, Data Protection, and `BackgroundService` hosting |
+| **Database** | SQL Server | Relational integrity for user logs, composite constraints, group memberships, and finalized monthly ledgers |
+| **Authentication** | ASP.NET Core Identity + `__Host-rf_auth` Cookie | `HttpOnly`, `SameSite=Lax`, `Secure` cookies avoid token storage in `localStorage` on a same-origin host |
+| **Frontend** | Angular 22 (standalone + signals), `@angular/pwa` | Fine-grained reactivity for offline state, lazy-loaded admin bundles, and built-in Service Worker caching |
+| **Local Storage** | IndexedDB via Dexie.js | Structured client-side persistence so reads and writes succeed immediately offline |
+| **Prayer & Hijri Math** | `adhan` (JS) + C# port; shared `umalqura.json` | Zero runtime network calls; shared fixture and calendar table enforce client/server parity |
+| **Push Notifications** | Web Push (VAPID P-256) + `WebPush` NuGet | Standards-based browser notifications with custom `Urgency` and `Topic` headers via `HttpClient` |
+| **Testing** | xUnit, `WebApplicationFactory`, Vitest, Playwright | Fast in-memory SQLite integration tests plus full-stack E2E tests against SQL Server LocalDB |
+
+---
+
+## Engineering Highlights
+
+- **Offline-First Sync with Last-Write-Wins:** All edits commit locally to IndexedDB first. `LogSyncService` (`POST /api/sync`) merges batches of daily logs using per-`(Date, HabitKey)` `UpdatedAt` timestamps, rejects out-of-window mutations, synchronizes profile edits independently, and preserves a cursor for incremental pulls.
+- **Role-Based Access with Server-Side Group Scoping:** Admin rights (`AdminArea`, `SuperAdminOnly`) are evaluated against database records per request rather than trusting cookie claims alone. Every admin read path starts from `IGroupScope` / `ScopeQueries`, hiding user emails from group admins and clipping visible logs at `JoinedOn`.
+- **Security Defense-in-Depth:** Every unsafe `/api` endpoint requires an `X-Requested-With: XMLHttpRequest` header with no CORS allowed (`SameSite=Lax`, `__Host-rf_auth` cookie). Endpoints are deny-by-default (`FallbackPolicy`), protected by per-policy rate limiters, account lockouts, in-memory recovery-code throttling, strict CSP (`object-src 'none'`, `frame-ancestors 'none'`, zero inline scripts), HSTS, and `CF-Connecting-IP` validation restricted to trusted Cloudflare ranges.
+- **Hijri Month Rankings with Shared Umm al-Qura Table:** Because `.NET UmAlQuraCalendar` and ICU `Intl` diverge on later Hijri years, both client (`HijriService`) and server (`HijriCalendar` embedded resource) consume one shared lookup table (`src/shared/umalqura.json`, 1440–1500 AH) with `-1`/`0`/`+1` admin offset applied symmetrically, shared scoring rules (including `fast_white` enforced exclusively on Hijri days 13–15), and automated ledger finalization (`RankingFinalizerService`).
+- **Web Push Scheduler:** `PushReminderService` calculates per-governorate prayer windows (Egyptian General Authority of Survey method, Shafi'i Asr) using in-memory day caches, skips stale reminders past TTL, honors post-Fajr logging state (`FajrLoggedOn`), and cleans up dead push endpoints (`404`/`410`) or repeated delivery failures.
+
+---
+
+## Testing
+
+All automated suites run locally without touching developer secrets:
+
+| Suite | Runner | Scope | Latest Result |
+|---|---|---|---|
+| **Backend Integration & Unit** | `dotnet test` (xUnit + `WebApplicationFactory` on SQLite in-memory) | Domain rules, prayer/Hijri parity vectors, auth & lockout, rate limits, `IGroupScope` isolation, sync merge, rankings, push scheduler | **413 passed**, 0 failed, 0 skipped |
+| **Frontend Unit** | `npm test -- --watch=false` (Angular + Vitest) | Habit rules, offline queue & sync merge, stats/streak calculations, Hijri table & point vectors, guards, interceptors, services | **37 files / 254 passed**, 0 failed |
+| **End-to-End** | `npm run e2e` (Playwright against live API + SQL Server LocalDB `_E2E`) | `360x740` mobile and `1280x800` desktop viewports: console/page errors, horizontal overflow, form validation, theme toggle, guest/auth/admin routes, Service Worker offline navigation | **64 passed**, 12 skipped (screenshot capture specs off by default) |
+
+---
+
+## Screenshots
+
+Placeholder paths for dark and light captures across mobile (`360px`) and desktop (`1280px`) viewports:
+
+- `docs/screenshots/today-dark.png` / `docs/screenshots/today-light.png`
+- `docs/screenshots/progress-dark.png` / `docs/screenshots/progress-light.png`
+- `docs/screenshots/honor-dark.png` / `docs/screenshots/honor-light.png`
+- `docs/screenshots/groups-dark.png` / `docs/screenshots/groups-light.png`
+- `docs/screenshots/admin-rankings-dark.png` / `docs/screenshots/admin-rankings-light.png`
+
+---
+
+## Getting Started
+
+### Prerequisites
+
+- [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0)
+- [Node.js](https://nodejs.org/) (LTS) and npm
+- SQL Server / SQL Server LocalDB (`(localdb)\MSSQLLocalDB` on Windows)
+- EF Core CLI (`dotnet tool install --global dotnet-ef`) for applying migrations
+
+### Configure User Secrets
+
+Never store credentials in `appsettings*.json`. Set required secrets in `dotnet user-secrets`:
+
+```powershell
+# 1. Database connection string (required)
+dotnet user-secrets set "ConnectionStrings:Default" "Server=(localdb)\MSSQLLocalDB;Database=RegalElfajr;Trusted_Connection=True;TrustServerCertificate=True" --project src/RegalElfajr.Api
+
+# 2. Initial SuperAdmin account seeded idempotently on startup (required for admin access)
+dotnet user-secrets set "SuperAdmin:Email" "admin@example.com" --project src/RegalElfajr.Api
+dotnet user-secrets set "SuperAdmin:Password" "Replace-With-Strong-Password!" --project src/RegalElfajr.Api
+dotnet user-secrets set "SuperAdmin:DisplayName" "Admin" --project src/RegalElfajr.Api
+
+# 3. VAPID P-256 keys for Web Push reminders (optional; leave unset to run without push)
+dotnet user-secrets set "Push:PublicKey" "<base64url-vapid-public-key>" --project src/RegalElfajr.Api
+dotnet user-secrets set "Push:PrivateKey" "<base64url-vapid-private-key>" --project src/RegalElfajr.Api
+dotnet user-secrets set "Push:Subject" "mailto:contact@example.com" --project src/RegalElfajr.Api
+```
+
+### Migrate Database & Run
+
+```powershell
+# Apply EF Core migrations
+dotnet ef database update --project src/RegalElfajr.Api
+
+# Terminal 1: Run ASP.NET Core API
+dotnet run --project src/RegalElfajr.Api
+
+# Terminal 2: Install dependencies and run Angular dev server (with API proxy)
+cd src/RegalElfajr.Web
+npm install
+npm start
+```
+
+### Run Verification Suites
+
+```powershell
+# Backend build & tests
+dotnet build
+dotnet test --no-build
+
+# Frontend build, unit tests, and Playwright E2E
+cd src/RegalElfajr.Web
+npm run build
+npm test -- --watch=false
+npm run e2e
+```
+
+---
+
+## Project Structure
+
+```text
+regal-elfajr/
+├── docs/
+│   ├── content/              # Sacred texts catalog (Quran, hadith, dua)
+│   ├── design/               # Design tokens & static screen references (dark/light)
+│   ├── DECISIONS.md          # Architecture & engineering decision log
+│   ├── DEPLOY-SECURITY.md    # Deployment hardening & Cloudflare checklist
+│   └── PRD.md                # Product requirements specification
+├── src/
+│   ├── shared/               # Embedded/imported JSON tables (governorates, reminders, umalqura)
+│   ├── RegalElfajr.Api/      # .NET 10 Web API (vertical-slice Features/, Domain/, Data/, Migrations/)
+│   └── RegalElfajr.Web/      # Angular 22 PWA (core/, features/, shared/, e2e/)
+└── tests/
+    └── RegalElfajr.Tests/    # xUnit integration & domain test suites + parity vector fixtures
+```
+
+---
+
+## Roadmap
+
+- **Completed (M0–M4):** Guest offline PWA, prayer-time engine & Web Push reminders, Identity accounts + offline LWW sync + recovery codes, server-scoped groups & admin dashboard, Hijri monthly rankings, congratulations, and canvas appreciation certificates.
+- **Planned (M5):** Seasonal Ramadan mode, dedicated white-days (`13–15 AH`) fasting reminders, and Android Trusted Web Activity (TWA) packaging.
+
+---
+
+## License
+
+Released under the [MIT License](LICENSE).
+
+## Author
+
+**Mohamed Ben Ahmed** — [LinkedIn](https://www.linkedin.com/in/xbenahmed)
+
+---
+
+## نبذة بالعربية
+
+**رجال الفجر** تطبيق ويب تقدمي (PWA) ومنصة متكاملة لمتابعة صلاة الفجر في المسجد والورد اليومي من الصلوات والقرآن والأذكار والصيام، يعمل دون اتصال بالإنترنت مع مزامنة آمنة وتذكيرات إشعارات قبل الصلاة دون تتبّع للموقع. يتضمن التطبيق نظام مجموعات بصلاحيات إشراف معزولة على الخادم ولوحات شرف شهرية وفق التقويم الهجري وشهادات تقدير رقمية.

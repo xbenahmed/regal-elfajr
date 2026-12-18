@@ -1,0 +1,54 @@
+<section class="card">
+  <div class="links">
+    <a class="link" routerLink="/account/password">
+      <span>غيّر كلمة السر</span>
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24">
+        <path d="M15 6l-6 6 6 6" />
+      </svg>
+    </a>
+
+    <button type="button" class="link" [attr.aria-expanded]="codeOpen()" (click)="toggleCode()">
+      <span>كود استرجاع جديد</span>
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24">
+        <path d="M15 6l-6 6 6 6" />
+      </svg>
+    </button>
+
+    @if (codeOpen()) {
+      <div class="code-form">
+        <app-password-field label="كلمة السر الحالية" [(value)]="password" />
+        @if (codeError(); as err) {
+          <p class="form-error" role="alert">{{ err }}</p>
+        }
+        <button type="button" class="cta" [disabled]="codeBusy()" (click)="createCode()">كود استرجاع جديد</button>
+      </div>
+    }
+
+    <button type="button" class="link" (click)="logout()">
+      <span>تسجيل الخروج</span>
+    </button>
+
+    <a class="link danger" routerLink="/account/delete">
+      <span>حذف الحساب</span>
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24">
+        <path d="M15 6l-6 6 6 6" />
+      </svg>
+    </a>
+  </div>
+
+  @if (confirmOpen()) {
+    <div class="confirm" role="alertdialog" aria-labelledby="confirm-text">
+      <p class="confirm-text" id="confirm-text">
+        فيه {{ sync.pendingCount() | arDigits }} تسجيل لسه ماتحفظش. لو خرجت دلوقتي هيضيعوا.
+      </p>
+      <div class="confirm-actions">
+        <button type="button" class="btn-ghost" (click)="confirmOpen.set(false)">استنى</button>
+        <button type="button" class="btn-ghost danger-fill" (click)="forceLogout()">اخرج برضه</button>
+      </div>
+    </div>
+  }
+
+  @if (newCode(); as code) {
+    <app-recovery-code [code]="code" (done)="newCode.set(null)" />
+  }
+</section>

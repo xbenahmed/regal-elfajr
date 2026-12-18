@@ -1,0 +1,75 @@
+<svg class="stars" aria-hidden="true" focusable="false" viewBox="0 0 390 300" preserveAspectRatio="xMidYMin slice">
+  <g class="dots">
+    <circle cx="40" cy="40" r="1.2" />
+    <circle cx="120" cy="90" r="1" />
+    <circle cx="200" cy="30" r="1.4" />
+    <circle cx="300" cy="70" r="1" />
+    <circle cx="360" cy="140" r="1.2" />
+    <circle cx="70" cy="170" r="1" />
+  </g>
+</svg>
+<app-rosette [size]="300" />
+
+<div class="content">
+  <div class="top">
+    <span class="avatar" aria-hidden="true">
+      @if (initial()) {
+        {{ initial() }}
+      } @else {
+        <app-star-icon [size]="20" />
+      }
+    </span>
+    <div class="text">
+      <h1 class="greet">{{ greeting() | arDigits }}</h1>
+      <p class="date">{{ dateLine() | arDigits }}</p>
+    </div>
+    <div class="top-actions">
+      <app-theme-toggle variant="glass" />
+      <a
+        class="bell"
+        routerLink="/account"
+        fragment="notifications"
+        aria-label="التنبيهات"
+      >
+        <svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z" />
+          <path d="M10 20a2 2 0 0 0 4 0" />
+        </svg>
+      </a>
+    </div>
+  </div>
+
+  <div
+    class="countdown"
+    role="timer"
+    [attr.aria-label]="countdown().aria | arDigits"
+  >
+    <div class="cd-title">باقي على {{ countdown().label }}</div>
+    <div class="cd-big">
+      @if (countdown().hours > 0) {
+        <span class="gn num">{{ countdown().hours | arDigits }}</span>
+        <span class="unit">ساعة</span>
+      }
+      <span class="gn num" [class.sep]="countdown().hours > 0">{{ countdown().minutes | arDigits }}</span>
+      <span class="unit">دقايق</span>
+    </div>
+    <p class="cd-at">{{ countdown().at | arDigits }}</p>
+    <div class="track" aria-hidden="true">
+      <div class="fill" [style.inline-size.%]="countdown().progress"></div>
+    </div>
+  </div>
+
+  <ul class="times">
+    @for (c of cells(); track c.key) {
+      <li
+        class="cell"
+        [class.cell--current]="c.isCurrent"
+        [class.cell--next]="c.isNext"
+        [attr.aria-current]="c.isNext ? 'time' : null"
+      >
+        <span class="label">{{ c.label }}</span>
+        <span class="clock">{{ c.time | arDigits }}</span>
+      </li>
+    }
+  </ul>
+</div>

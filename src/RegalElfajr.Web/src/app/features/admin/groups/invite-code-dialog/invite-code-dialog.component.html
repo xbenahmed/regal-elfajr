@@ -1,0 +1,20 @@
+<dialog #dialog class="dialog" aria-labelledby="invite-title">
+  <div class="body">
+    <h2 id="invite-title" class="title">كود جديد</h2>
+    <p class="group">{{ groupName() }}</p>
+
+    @if (code(); as value) {
+      <p class="code" dir="ltr" role="status">{{ value }}</p>
+      <button type="button" class="btn btn-primary" (click)="close()">إغلاق</button>
+    } @else {
+      <p class="text">الكود القديم هيبطل يشتغل، واللي معاه اللينك القديم مش هيقدر ينضم.</p>
+      @if (error(); as message) {
+        <p class="form-error" role="alert">{{ message }}</p>
+      }
+      <div class="actions">
+        <button type="button" class="btn btn-outline" (click)="close()">إلغاء</button>
+        <button type="button" class="btn btn-primary" [disabled]="busy()" (click)="regenerate()">اعمل كود جديد</button>
+      </div>
+    }
+  </div>
+</dialog>

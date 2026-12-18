@@ -1,0 +1,106 @@
+:host {
+  display: block;
+  min-inline-size: 0;
+}
+
+.offset-card {
+  padding: 18px 20px;
+  border-radius: 20px;
+  background: var(--sf);
+  border: 1px solid var(--ln);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--f-head);
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--tx);
+}
+
+.desc {
+  margin: 4px 0 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--tx3);
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.choice {
+  flex: 1 1 110px;
+  min-block-size: 44px;
+  padding-inline: 12px;
+  border-radius: 12px;
+  border: 1px solid var(--ln2);
+  background: var(--sf2);
+  color: var(--tx2);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+
+  &.active {
+    background: rgba(var(--g-rgb), .16);
+    border-color: var(--gbd);
+    color: var(--hi);
+  }
+}
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.preview {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--hi);
+}
+
+.note {
+  margin-block-start: 2px;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--tx4);
+}
+
+.save-btn {
+  min-block-size: 44px;
+  padding-inline: 22px;
+  border-radius: 12px;
+  border: 0;
+  background: var(--gbg);
+  color: var(--ong);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: default;
+  }
+}
+
+.form-error {
+  margin: 0;
+  font-size: 13px;
+  color: var(--misstx);
+}
+
+.saved {
+  margin: 0;
+  font-size: 13px;
+  color: var(--hi);
+}

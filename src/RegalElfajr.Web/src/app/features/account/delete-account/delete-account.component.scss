@@ -1,0 +1,19 @@
+.warning {
+  line-height: 1.6;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.cta-danger {
+  background: var(--miss);
+  color: var(--missfg);
+
+  &:hover:not(:disabled) {
+    background: var(--miss);
+    filter: brightness(1.08);
+  }
+}

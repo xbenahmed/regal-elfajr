@@ -1,0 +1,141 @@
+<app-scope-bar title="لوحة الشرف الشهرية" />
+
+<p class="desc">{{ description() | arDigits }}</p>
+
+@if (store.isSuperAdmin()) {
+  <app-hijri-offset-card (saved)="reload()" />
+}
+
+<div class="controls">
+  <div class="chips" role="group" aria-label="اختر الشهر">
+    <button
+      type="button"
+      class="chip"
+      [class.active]="monthChoice() === 'current'"
+      (click)="selectMonth('current')"
+    >{{ monthLabel('current') | arDigits }}</button>
+    <button
+      type="button"
+      class="chip"
+      [class.active]="monthChoice() === 'previous'"
+      (click)="selectMonth('previous')"
+    >{{ monthLabel('previous') | arDigits }}</button>
+  </div>
+
+  @if (needsGroupSelect()) {
+    <label class="group-picker">
+      <span class="picker-label">اختار المجموعة</span>
+      <select
+        class="select"
+        [value]="effectiveScope() ?? ''"
+        (change)="onPickGroup($any($event.target).value)"
+      >
+        @for (g of store.me()?.groups ?? []; track g.id) {
+          <option [value]="g.id">{{ g.name }}</option>
+        }
+      </select>
+    </label>
+  }
+</div>
+
+@if (store.scope() === 'none' && store.isSuperAdmin()) {
+  <div class="state">اختار مجموعة أو «كل المجموعات» عشان تشوف لوحة الشرف.</div>
+} @else if (error(); as code) {
+  <div class="state" role="alert">
+    <p class="state-text">{{ errorText(code) }}</p>
+    <button class="retry-btn" type="button" (click)="reload()">جرّب تاني</button>
+  </div>
+} @else if (loading() && !board()) {
+  <p class="loading" aria-busy="true">لحظة…</p>
+} @else if (board(); as b) {
+  <section class="panel">
+    <div class="panel-bar">
+      <div class="status-info">
+        @if (statusChip(); as chip) {
+          <span class="status-chip" [attr.data-status]="b.month.status">{{ chip | arDigits }}</span>
+        }
+        @if (!b.canSend) {
+          <span class="not-final-hint">التهاني بتتبعت بعد ما الشهر يخلص والنتيجة تبقى نهائية.</span>
+        }
+      </div>
+
+      <div class="send-wrap">
+        <button
+          type="button"
+          class="send-btn"
+          [disabled]="!b.canSend || pendingCount() === 0"
+          (click)="openSendDialog()"
+        >ابعت التهاني لـ{{ pendingCount() | arDigits }}</button>
+      </div>
+    </div>
+
+    @if (sendNotice(); as msg) {
+      <p class="send-notice" role="status">{{ msg | arDigits }}</p>
+    } @else if (b.canSend && pendingCount() === 0 && b.sentCount > 0) {
+      <p class="send-notice">التهاني دي اتبعتت قبل كده.</p>
+    }
+
+    @if (b.items.length === 0) {
+      <p class="empty">لسه محدش دخل الترتيب الشهر ده.</p>
+    } @else {
+      <div class="scroll">
+        <table class="rankings-table">
+          <thead>
+            <tr>
+              <th scope="col">#</th>
+              <th scope="col">المستخدم</th>
+              <th scope="col">فجر المسجد</th>
+              <th scope="col">النقاط</th>
+              <th scope="col">أطول سلسلة</th>
+              <th scope="col">التهنئة</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of b.items; track row.userId) {
+              <tr>
+                <td data-label="#">{{ row.rank | arDigits }}</td>
+                <th scope="row">
+                  <div class="who">
+                    <span class="avatar" [style.background]="bgOf(row.avatarKey)">
+                      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24">
+                        <rect x="6" y="6" width="12" height="12" />
+                        <rect x="6" y="6" width="12" height="12" transform="rotate(45 12 12)" />
+                      </svg>
+                    </span>
+                    <span class="name">{{ row.displayName }}</span>
+                    @if (row.hidden) {
+                      <span class="hidden-chip">مخفي من اللوحة</span>
+                    }
+                  </div>
+                </th>
+                <td data-label="فجر المسجد">{{ daysText(row.fajrMosqueDays) | arDigits }}</td>
+                <td data-label="النقاط">{{ row.points | arDigits }}</td>
+                <td data-label="أطول سلسلة">{{ daysText(row.longestStreak) | arDigits }}</td>
+                <td data-label="التهنئة">
+                  @if (row.read) {
+                    <span class="badge read">اتقرت</span>
+                  } @else if (row.congratsSentAt) {
+                    <span class="badge sent">اتبعتت</span>
+                  } @else {
+                    <span class="faint">—</span>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+}
+
+@if (dialogOpen()) {
+  <app-send-congrats-dialog
+    [count]="pendingCount()"
+    [preview]="samplePreview()"
+    [busy]="sendBusy()"
+    [error]="sendError()"
+    (confirmed)="confirmSend()"
+    (closed)="dialogOpen.set(false)"
+  />
+}

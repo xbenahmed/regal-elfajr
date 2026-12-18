@@ -1,0 +1,38 @@
+<div class="bar">
+  <div class="head">
+    <h1 class="title">{{ title() }}</h1>
+    <div class="meta">
+      @if (store.me(); as me) {
+        <span class="chip">{{ roleLabel() }} · {{ me.displayName }}</span>
+      }
+      <span class="date">{{ hijriText() | arDigits }} · {{ gregorianText() | arDigits }}</span>
+    </div>
+  </div>
+
+  <div class="controls">
+    <label class="visually-hidden" for="admin-scope">النطاق</label>
+    <select id="admin-scope" class="select" (change)="onScopeChange($event)">
+      @for (option of options(); track option.value) {
+        <option [value]="option.value" [selected]="option.value === store.scope()">{{ option.label }}</option>
+      }
+    </select>
+
+    @if (searchable()) {
+      <label class="visually-hidden" for="admin-search">بحث</label>
+      <input
+        id="admin-search"
+        class="search"
+        type="search"
+        [placeholder]="searchPlaceholder()"
+        (input)="onSearchInput($event)"
+      />
+    }
+
+    <button class="primary" type="button" [disabled]="store.scope() === 'none'" (click)="messageAll.emit()">
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 3L10 14M21 3l-7 18-4-7-7-4z" />
+      </svg>
+      <span>رسالة للكل</span>
+    </button>
+  </div>
+</div>

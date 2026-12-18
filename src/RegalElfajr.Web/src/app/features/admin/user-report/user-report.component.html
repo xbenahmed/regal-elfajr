@@ -1,0 +1,99 @@
+<section class="page">
+  <a class="back" routerLink="/admin/users" queryParamsHandling="merge">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
+    المستخدمين
+  </a>
+
+  @if (loadErrorText(); as message) {
+    <p class="error" role="alert">{{ message }}</p>
+  }
+
+  @if (header(); as h) {
+    <header class="head">
+      <span class="avatar" [style.background]="avatarBg()" aria-hidden="true">
+        <svg viewBox="0 0 24 24">
+          <rect x="6" y="6" width="12" height="12" />
+          <rect x="6" y="6" width="12" height="12" transform="rotate(45 12 12)" />
+        </svg>
+      </span>
+      <div class="who">
+        <h1 class="title">تقرير {{ h.user.displayName }}</h1>
+        <p class="groups" [class.none]="h.user.groups.length === 0">{{ groupsLabel() }}</p>
+        @if (h.user.email; as email) {
+          <p class="email" dir="ltr">{{ email }}</p>
+        }
+        <p class="last">آخر تسجيل: {{ lastLabel() | arDigits }}</p>
+      </div>
+    </header>
+
+    @if (visibleFromLabel(); as label) {
+      <p class="note">بيظهرلك من يوم انضمامه ({{ label | arDigits }})</p>
+    }
+
+    <div class="switcher">
+      <button type="button" class="nav-btn" aria-label="الشهر اللي قبله" (click)="shift(-1)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
+      </button>
+      <div class="month">
+        <div class="month-title">{{ title() | arDigits }}</div>
+        <div class="month-range">{{ rangeLabel() | arDigits }}</div>
+      </div>
+      <button type="button" class="nav-btn" aria-label="الشهر اللي بعده" [disabled]="atLatestMonth()" (click)="shift(1)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>
+      </button>
+    </div>
+
+    @if (stats(); as s) {
+      <app-month-calendar [stats]="s" [monthName]="monthName()" [today]="today()" />
+    }
+
+    @if (summary(); as sum) {
+      <ul class="chips">
+        <li class="chip"><span class="chip-label">فجر في المسجد</span><strong class="chip-num">{{ sum.mosque | arDigits }}</strong></li>
+        <li class="chip"><span class="chip-label">فجر في البيت</span><strong class="chip-num">{{ sum.home | arDigits }}</strong></li>
+        <li class="chip"><span class="chip-label">أيام فاتت</span><strong class="chip-num">{{ sum.missed | arDigits }}</strong></li>
+        <li class="chip"><span class="chip-label">صفحات القرآن</span><strong class="chip-num">{{ sum.pages | arDigits }}</strong></li>
+        <li class="chip"><span class="chip-label">أيام الأذكار</span><strong class="chip-num">{{ sum.azkarDays | arDigits }}</strong></li>
+      </ul>
+    }
+
+    <div class="actions">
+      <button type="button" class="btn-primary" [disabled]="!composeTarget()" (click)="composeOpen.set(true)">رسالة</button>
+      <button type="button" class="btn-secondary" (click)="openReset()">كلمة سر مؤقتة</button>
+    </div>
+  }
+</section>
+
+@if (composeOpen()) {
+  @if (composeTarget(); as target) {
+    <app-compose-message [target]="target" (closed)="composeOpen.set(false)" (sent)="composeOpen.set(false)" />
+  }
+}
+
+<dialog
+  #resetDialog
+  class="dialog"
+  aria-labelledby="reset-title"
+  (close)="onResetClosed()"
+  (cancel)="onResetCancel($event)"
+>
+  <h2 class="dialog-title" id="reset-title">كلمة سر مؤقتة</h2>
+
+  @if (tempPassword(); as password) {
+    <app-temp-password [password]="password" />
+    <div class="dialog-actions">
+      <button type="button" class="btn-primary" (click)="closeReset()">إغلاق</button>
+    </div>
+  } @else {
+    <p class="dialog-text">هنعمل كلمة سر مؤقتة لـ{{ displayName() }}. هيتطلب منه يغيّرها أول ما يدخل، وهيخرج من أي جهاز داخل بيه دلوقتي.</p>
+
+    @if (resetErrorText(); as message) {
+      <p class="error" role="alert">{{ message }}</p>
+    }
+
+    <div class="dialog-actions">
+      <button type="button" class="btn-primary" [disabled]="resetBusy()" (click)="confirmReset()">اعمل كلمة سر مؤقتة</button>
+      <button type="button" class="btn-secondary" [disabled]="resetBusy()" (click)="closeReset()">إلغاء</button>
+    </div>
+  }
+</dialog>

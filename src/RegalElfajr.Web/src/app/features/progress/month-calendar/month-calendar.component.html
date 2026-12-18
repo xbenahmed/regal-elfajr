@@ -1,0 +1,35 @@
+<section class="card">
+  <h2 class="card-title">صلاة الفجر — يوم بيوم</h2>
+
+  <div class="weekdays" aria-hidden="true">
+    @for (w of weekdays; track w) {
+      <span>{{ w }}</span>
+    }
+  </div>
+
+  <div class="grid" role="list">
+    @for (c of cells(); track c.key) {
+      @if (c.state === 'blank') {
+        <span class="cell" aria-hidden="true"></span>
+      } @else {
+        <span
+          class="cell"
+          role="listitem"
+          [class]="c.state"
+          [class.today]="c.today"
+          [attr.aria-current]="c.today ? 'date' : null"
+          [attr.aria-label]="c.label | arDigits"
+          [attr.title]="c.label | arDigits"
+        >{{ c.text | arDigits }}</span>
+      }
+    }
+  </div>
+
+  <div class="legend">
+    @for (item of legend; track item.state) {
+      <span class="legend-item">
+        <i class="swatch" aria-hidden="true" [class]="item.state"></i>{{ item.label }}
+      </span>
+    }
+  </div>
+</section>

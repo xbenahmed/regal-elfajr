@@ -1,0 +1,21 @@
+{
+  "prayers": [
+    { "key": "fajr", "label": "الفجر" },
+    { "key": "dhuhr", "label": "الظهر" },
+    { "key": "asr", "label": "العصر" },
+    { "key": "maghrib", "label": "المغرب" },
+    { "key": "isha", "label": "العشاء" }
+  ],
+  "allowedMinutes": [0, 5, 10, 15, 30, 45, 60],
+  "defaults": { "fajr": 30, "dhuhr": null, "asr": null, "maghrib": null, "isha": null },
+  "minuteLabels": {
+    "0": "وقت الأذان",
+    "5": "5 دقايق",
+    "10": "10 دقايق",
+    "15": "ربع ساعة",
+    "30": "نص ساعة",
+    "45": "45 دقيقة",
+    "60": "ساعة"
+  },
+  "fajrLog": { "afterMinutes": 20, "default": false }
+}

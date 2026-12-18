@@ -1,0 +1,39 @@
+.toast {
+  position: fixed;
+  inset-block-end: 82px;
+  inset-inline: 16px;
+  margin-inline: auto;
+  inline-size: fit-content;
+  max-inline-size: min(440px, calc(100vw - 32px));
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border: 1px solid var(--miss);
+  border-radius: 14px;
+  background: var(--sf);
+  color: var(--tx);
+  box-shadow: 0 8px 24px rgba(var(--sh), 0.35);
+}
+
+.text {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--misstx);
+}
+
+.close {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  inline-size: 36px;
+  block-size: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--tx3);
+  cursor: pointer;
+}

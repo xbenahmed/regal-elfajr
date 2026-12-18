@@ -1,0 +1,24 @@
+<dialog #dlg class="dialog" aria-labelledby="congrats-title" (close)="closed.emit()">
+  <h2 id="congrats-title" class="title">تبعت التهاني؟</h2>
+  <p class="text">
+    هتوصل رسالة تهنئة لكل واحد من الـ{{ count() | arDigits }} على الخاص، ومعاها إشعار لو مفعّل الإشعارات. محدش غيره هيشوفها.
+  </p>
+
+  @if (preview(); as sample) {
+    <div class="preview">
+      <div class="preview-label">معاينة أول رسالة:</div>
+      <p class="preview-body">{{ sample }}</p>
+    </div>
+  }
+
+  @if (error(); as msg) {
+    <p class="error" role="alert">{{ msg }}</p>
+  }
+
+  <div class="actions">
+    <button type="button" class="btn-primary" [disabled]="busy()" (click)="confirmed.emit()">
+      {{ busy() ? 'بيتبعت…' : 'ابعت' }}
+    </button>
+    <button type="button" class="btn-ghost" autofocus [disabled]="busy()" (click)="close()">إلغاء</button>
+  </div>
+</dialog>

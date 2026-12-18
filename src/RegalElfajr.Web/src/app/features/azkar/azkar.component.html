@@ -1,0 +1,77 @@
+<svg class="rosette" aria-hidden="true" width="300" height="300" viewBox="0 0 24 24" fill="none">
+  <rect x="5" y="5" width="14" height="14" />
+  <rect x="5" y="5" width="14" height="14" transform="rotate(45 12 12)" />
+  <circle cx="12" cy="12" r="5" />
+  <rect x="8.6" y="8.6" width="6.8" height="6.8" transform="rotate(22.5 12 12)" />
+  <rect x="8.6" y="8.6" width="6.8" height="6.8" transform="rotate(67.5 12 12)" />
+</svg>
+
+<header class="head">
+  <a routerLink="/today" class="back" aria-label="رجوع">
+    <svg
+      aria-hidden="true"
+      width="20"
+      height="20"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.8"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    >
+      <path d="M9 6l6 6-6 6" />
+    </svg>
+  </a>
+  <h1>{{ title }}</h1>
+</header>
+
+@if (!hasItems) {
+  <section class="card empty">
+    <app-star-icon class="star" [size]="16" />
+    <p class="empty-text">الأذكار هتنزل قريب بإذن الله</p>
+  </section>
+} @else if (finished()) {
+  <section class="card finished">
+    <p class="gt accepted">{{ acceptedText }}</p>
+    <a routerLink="/today" class="btn">رجوع لليوم</a>
+  </section>
+} @else {
+  <p class="meta">{{ position() | arDigits }} من {{ items.length | arDigits }}</p>
+  <div class="bar" aria-hidden="true">
+    <span [style.inline-size.%]="progress()"></span>
+  </div>
+  <button type="button" class="card zikr" aria-label="عدّ" (click)="tap()">
+    @if (current(); as zikr) {
+      <span class="zikr-text">{{ zikr.text }}</span>
+      <span class="zikr-ref">{{ zikr.reference }}</span>
+    }
+    <span class="zikr-count">باقي {{ remaining() | arDigits }}</span>
+  </button>
+}
+
+<section class="card toggle">
+  <span class="toggle-text">{{ doneLabel }}</span>
+  <button
+    type="button"
+    class="check"
+    [attr.aria-label]="doneLabel"
+    [attr.aria-pressed]="done()"
+    (click)="toggle()"
+  >
+    @if (done()) {
+      <svg
+        aria-hidden="true"
+        width="20"
+        height="20"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.8"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M5 12l5 5L19 7" />
+      </svg>
+    }
+  </button>
+</section>

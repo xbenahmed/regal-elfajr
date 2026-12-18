@@ -1,0 +1,233 @@
+@import '@fontsource/amiri-quran/arabic-400.css';
+
+:host {
+  display: flex;
+  flex-direction: column;
+  min-block-size: 100dvh;
+}
+
+.hero {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Background art: stretches with the screen, the sky covers, the mosque sits on the bottom edge. */
+.sky {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.mosque {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  inline-size: 100%;
+  block-size: 200px;
+}
+
+/* SVG paint classes (colors come from tokens only). */
+.stop-sky1 { stop-color: var(--sky1); }
+.stop-sky2 { stop-color: var(--sky2); }
+.stop-sky3 { stop-color: var(--sky3); }
+.stop-sky4 { stop-color: var(--sky4); }
+.stop-gic { stop-color: var(--gic); }
+.stroke-gic { stroke: var(--gic); stroke-width: 1; }
+.fill-star { fill: var(--star); }
+.fill-sil { fill: var(--sil); }
+.fill-gic { fill: var(--gic); }
+.stroke-sil { stroke: var(--sil); }
+
+.content {
+  position: relative;
+  inline-size: 100%;
+  max-inline-size: 480px;
+  margin-inline: auto;
+  padding-block: 56px 0;
+  padding-inline: 28px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.top-row {
+  inline-size: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.date {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 6px 12px;
+  border: 1px solid var(--ln2);
+  border-radius: 999px;
+  background: var(--glass5);
+  font-size: 13px;
+  color: var(--tx2);
+}
+
+.logo-row {
+  margin-block-start: 72px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.mark {
+  flex: none;
+  inline-size: 18px;
+  block-size: 18px;
+  stroke: var(--gic);
+  stroke-width: 1.6;
+}
+
+.logo {
+  margin: 0;
+  font-family: 'Aref Ruqaa', serif;
+  font-weight: 700;
+  font-size: clamp(40px, 13vw, 50px);
+  line-height: 1.3;
+  white-space: nowrap;
+  color: var(--tx);
+  filter: drop-shadow(0 0 22px rgba(var(--g-rgb), .3));
+}
+
+.tagline {
+  margin: 6px 0 0;
+  font-size: 16px;
+  color: var(--tx2b);
+}
+
+.verse {
+  inline-size: 100%;
+  margin-block-start: 36px;
+  padding: 18px 16px 14px;
+  border: 1px solid var(--ln2);
+  border-radius: 20px;
+  background: var(--glass2);
+}
+
+.text {
+  margin: 0;
+  font-family: 'Amiri Quran', 'Amiri', serif;
+  font-size: 21px;
+  line-height: 2.1;
+  color: var(--hi);
+}
+
+.reference {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: var(--tx4);
+}
+
+.icon {
+  flex: none;
+  inline-size: 18px;
+  block-size: 18px;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.next {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 18px 0 0;
+  font-size: 14px;
+  color: var(--tx2);
+
+  .icon {
+    stroke: var(--gic);
+  }
+
+  b {
+    font-weight: 600;
+    color: var(--tx);
+  }
+}
+
+.actions {
+  inline-size: 100%;
+  margin-block-start: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.cta,
+.ghost {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  inline-size: 100%;
+  border-radius: 16px;
+  font-family: var(--f-head);
+  text-decoration: none;
+
+  &:focus-visible {
+    outline: 2px solid var(--gic);
+    outline-offset: 3px;
+  }
+}
+
+.cta {
+  block-size: 56px;
+  background: var(--gbg);
+  color: var(--ong);
+  font-size: 21px;
+  font-weight: 700;
+  box-shadow: 0 8px 28px rgba(var(--g-rgb), .28);
+
+  &:hover {
+    background: var(--gbgh);
+  }
+
+  .icon {
+    inline-size: 20px;
+    block-size: 20px;
+    stroke-width: 2.2;
+  }
+}
+
+.ghost {
+  block-size: 48px;
+  border: 1px solid var(--ln3);
+  border-radius: 14px;
+  background: var(--glass3);
+  color: var(--tx);
+  font-size: 15px;
+  font-weight: 500;
+
+  &:hover {
+    border-color: var(--gbd);
+  }
+}
+
+.note {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 14px 0 0;
+  font-size: 13px;
+  color: var(--tx3);
+
+  .icon {
+    inline-size: 15px;
+    block-size: 15px;
+    stroke-width: 2;
+  }
+}

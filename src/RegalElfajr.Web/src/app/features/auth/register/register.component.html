@@ -1,0 +1,141 @@
+<main class="auth-page reg">
+  <svg class="rosette" aria-hidden="true" width="300" height="300" viewBox="0 0 24 24" fill="none">
+    <rect x="5" y="5" width="14" height="14" />
+    <rect x="5" y="5" width="14" height="14" transform="rotate(45 12 12)" />
+    <circle cx="12" cy="12" r="5" />
+    <rect x="8.6" y="8.6" width="6.8" height="6.8" transform="rotate(22.5 12 12)" />
+    <rect x="8.6" y="8.6" width="6.8" height="6.8" transform="rotate(67.5 12 12)" />
+  </svg>
+
+  <a class="auth-back" routerLink="/today" aria-label="رجوع">
+    <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M9 6l6 6-6 6" />
+    </svg>
+  </a>
+
+  @if (recoveryCode(); as code) {
+    <app-recovery-code [code]="code" (done)="done()" />
+  } @else {
+    <div>
+      <h1>احفظ تقدّمك</h1>
+      <p class="sub">٣٠ ثانية بس — من غير كود تفعيل ولا رسائل.</p>
+    </div>
+
+    @if (auth.sessionExpired()) {
+      <div class="notice" role="alert">
+        فيه تسجيلات لسه ماتحفظتش لحساب
+        <span class="ltr-inline" dir="ltr">{{ auth.account()?.email }}</span>.
+        لو دخلت بحساب تاني هتتمسح من الجهاز.
+      </div>
+    }
+
+    @if (summary(); as s) {
+      @if (s.total > 0) {
+        <div class="guest-card">
+          <div class="guest-title">هننقل كل اللي على جهازك لحسابك تلقائيًا</div>
+          <div class="chips">
+            <span class="chip">{{ s.fajrMosqueDays | arDigits }} يوم فجر في المسجد</span>
+            <span class="chip">{{ s.quranPages | arDigits }} صفحة قرآن</span>
+            <span class="chip">{{ s.azkarCount | arDigits }} مرة أذكار</span>
+          </div>
+        </div>
+      }
+    }
+
+    @if (joinNote()) {
+      <div class="notice">بعد ما تعمل حسابك هنكمّل انضمامك للمجموعة.</div>
+    }
+
+    <form class="form" novalidate (submit)="submit($event)">
+      <div class="field">
+        <span class="label">اختار صورتك</span>
+        <app-avatar-picker [(selected)]="avatarKey" />
+      </div>
+
+      <div class="field">
+        <label for="reg-name">الاسم اللي يظهر</label>
+        <input
+          id="reg-name"
+          class="input"
+          [class.input--invalid]="nameError() !== null"
+          type="text"
+          autocomplete="nickname"
+          maxlength="40"
+          required
+          [value]="name()"
+          [attr.aria-invalid]="nameError() ? 'true' : null"
+          [attr.aria-describedby]="nameError() ? 'reg-name-error' : null"
+          (input)="onNameInput($event)"
+          (blur)="nameTouched.set(true)"
+        />
+        @if (nameError(); as err) {
+          <p id="reg-name-error" class="field-error" role="alert">{{ err }}</p>
+        }
+      </div>
+
+      <div class="field">
+        <label for="reg-email">الإيميل</label>
+        <input
+          id="reg-email"
+          class="input"
+          [class.input--invalid]="emailError() !== null"
+          type="email"
+          dir="ltr"
+          autocomplete="email"
+          required
+          placeholder="name@example.com"
+          [value]="email()"
+          [attr.aria-invalid]="emailError() ? 'true' : null"
+          [attr.aria-describedby]="emailError() ? 'reg-email-error' : null"
+          (input)="onEmailInput($event)"
+          (blur)="emailTouched.set(true)"
+        />
+        @if (emailError(); as err) {
+          <p id="reg-email-error" class="field-error" role="alert">{{ err }}</p>
+        }
+      </div>
+
+      <app-password-field
+        label="كلمة السر"
+        autocomplete="new-password"
+        [error]="passwordError()"
+        [(value)]="password"
+        (blurred)="passwordTouched.set(true)"
+      />
+
+      <label class="check">
+        <input
+          type="checkbox"
+          [checked]="showOnLeaderboard()"
+          (change)="onLeaderboardChange($event)"
+        />
+        <span class="check-text">
+          <span class="check-title">اظهر اسمي في لوحة الشرف الشهرية</span>
+          <span class="check-sub">بيظهر الاسم المختار بس، وتقدر تخفيه في أي وقت</span>
+        </span>
+      </label>
+      <p class="consent">لو انضميت لمجموعة، أدمن المجموعة هيشوف تسجيلاتك عشان يتابعك ويشجّعك.</p>
+
+      @if (error(); as message) {
+        <p class="form-error" role="alert">{{ message }}</p>
+      }
+
+      <button type="submit" class="cta" [disabled]="busy()">إنشاء الحساب</button>
+    </form>
+
+    <div class="hint">
+      <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="8" cy="15" r="4" />
+        <path d="M11 12l9-9M17 6l3 3M15 8l2 2" />
+      </svg>
+      <div class="hint-body">
+        <div class="hint-title">لو نسيت كلمة السر؟</div>
+        <div class="hint-text">بعد التسجيل هنديلك كود استرجاع زي ده. صوّره أو احفظه — تدخل بيه وتغيّر كلمة السر، أو كلّم الأدمن.</div>
+      </div>
+    </div>
+
+    <p class="login-line">
+      عندي حساب بالفعل — <a routerLink="/login">دخول</a>
+    </p>
+  }
+</main>

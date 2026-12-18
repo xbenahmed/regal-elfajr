@@ -1,0 +1,31 @@
+:host {
+  display: inline-flex;
+  flex: none;
+}
+
+.toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 44px;
+  block-size: 44px;
+  padding: 0;
+  border: 1px solid var(--ln);
+  border-radius: 14px;
+  background: var(--sf);
+  color: var(--tx);
+  cursor: pointer;
+
+  &:hover {
+    border-color: var(--gbd);
+  }
+}
+
+.toggle--glass {
+  border-color: var(--ln2);
+  background: var(--glass3);
+}
+
+svg {
+  display: block;
+}

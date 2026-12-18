@@ -1,0 +1,114 @@
+:host {
+  display: block;
+}
+
+.list-card {
+  border-radius: 20px;
+  background: var(--sf);
+  border: 1px solid var(--ln);
+  overflow: hidden;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-block: 10px;
+  padding-inline: 14px;
+  border-block-end: 1px solid var(--ln);
+
+  &:last-child {
+    border-block-end: 0;
+  }
+
+  &.mine {
+    background: rgba(var(--g-rgb), .12);
+  }
+
+  &.pinned {
+    padding-block: 12px;
+    border-block-start: 1px solid rgba(var(--g-rgb), .4);
+    border-block-end: 0;
+  }
+}
+
+.rank {
+  inline-size: 28px;
+  text-align: center;
+  font-family: var(--f-head);
+  font-size: 16px;
+  color: var(--tx3);
+  flex: none;
+}
+
+.mine .rank {
+  font-weight: 700;
+  color: var(--hi);
+}
+
+.avatar {
+  inline-size: 36px;
+  block-size: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+
+  svg {
+    fill: none;
+    stroke: var(--hiic);
+    stroke-width: 1.5;
+  }
+}
+
+.pinned-av {
+  background: var(--av1);
+  border: 2px solid var(--gbd);
+  font-family: var(--f-head);
+  font-weight: 700;
+  color: var(--hi);
+}
+
+.name {
+  flex: 1;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--tx);
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.mine .name {
+  font-weight: 700;
+}
+
+.me-tag {
+  font-weight: 400;
+  color: var(--tx3);
+}
+
+.days {
+  font-size: 13px;
+  color: var(--tx3);
+  flex: none;
+}
+
+.mine .days {
+  color: var(--hi);
+}
+
+.dots {
+  padding-block: 4px;
+  text-align: center;
+  color: var(--ln4);
+  letter-spacing: 4px;
+}
+
+.note {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--tx4);
+  text-align: center;
+}

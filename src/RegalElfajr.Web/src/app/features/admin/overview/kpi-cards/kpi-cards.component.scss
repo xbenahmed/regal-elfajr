@@ -1,0 +1,29 @@
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 14px;
+}
+
+.card {
+  padding: 18px;
+  border: 1px solid var(--ln);
+  border-radius: 18px;
+  background: var(--sf);
+}
+
+.label {
+  font-size: 13px;
+  color: var(--tx3);
+}
+
+.num {
+  margin-block-start: 6px;
+  font-family: var(--f-head);
+  font-size: 36px;
+  font-weight: 700;
+}
+
+.sub {
+  font-size: 13px;
+  color: var(--tx4);
+}

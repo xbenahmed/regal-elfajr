@@ -1,0 +1,72 @@
+<div class="scroll">
+  <table class="users">
+    <caption class="visually-hidden">المستخدمين</caption>
+    <thead>
+      <tr>
+        <th scope="col">المستخدم</th>
+        @if (showEmail()) {
+          <th scope="col">الإيميل</th>
+        }
+        <th scope="col">المجموعة</th>
+        <th scope="col">المحافظة</th>
+        <th scope="col">السلسلة الحالية</th>
+        <th scope="col">فجر المسجد في {{ store.month().name }}</th>
+        <th scope="col">آخر تسجيل</th>
+        <th scope="col">الحالة</th>
+        <th scope="col"><span class="visually-hidden">إجراء</span></th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (row of rows(); track row.id) {
+        <tr>
+          <th scope="row">
+            <span class="who">
+              <span class="avatar" aria-hidden="true" [style.background]="avatar(row.avatarKey)">
+                <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                  <rect x="6" y="6" width="12" height="12" />
+                  <rect x="6" y="6" width="12" height="12" transform="rotate(45 12 12)" />
+                </svg>
+              </span>
+              <a class="name" [routerLink]="['/admin/users', row.id]" queryParamsHandling="merge">{{ row.displayName }}</a>
+            </span>
+          </th>
+          @if (showEmail()) {
+            <td class="ltr" dir="ltr" data-label="الإيميل">{{ row.email ?? '—' }}</td>
+          }
+          <td class="groups" data-label="المجموعة">
+            @if (row.groups.length > 0) {
+              {{ row.groups.join('، ') }}
+            } @else {
+              <span class="faint">بدون مجموعة</span>
+            }
+          </td>
+          <td class="muted" data-label="المحافظة">{{ governorate(row.governorate) }}</td>
+          <td data-label="السلسلة الحالية">
+            @if (row.currentStreak > 0) {
+              {{ row.currentStreak | arDigits }} يوم
+            } @else {
+              —
+            }
+          </td>
+          <td [attr.data-label]="'فجر المسجد في ' + store.month().name">{{ row.fajrMosqueDays | arDigits }} من {{ row.daysInRange | arDigits }}</td>
+          <td class="muted" data-label="آخر تسجيل">{{ lastLog(row.lastLogDate) | arDigits }}</td>
+          <td data-label="الحالة">
+            @if (row.status === 'active') {
+              <span class="status active">● نشط</span>
+            } @else {
+              <span class="status stopped">○ وقف</span>
+            }
+          </td>
+          <td class="action-cell">
+            <button
+              type="button"
+              class="msg"
+              [attr.aria-label]="'رسالة لـ' + row.displayName"
+              (click)="message.emit(row)"
+            >رسالة</button>
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

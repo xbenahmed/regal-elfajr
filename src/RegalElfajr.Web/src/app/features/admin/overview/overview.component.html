@@ -1,0 +1,54 @@
+<app-scope-bar title="نظرة عامة" (messageAll)="messageAll()" />
+
+@if (error(); as code) {
+  <div class="state" role="alert">
+    <p class="state-text">{{ errorText(code) }}</p>
+    <button class="btn" type="button" (click)="reload()">جرّب تاني</button>
+  </div>
+} @else if (loading() && !overview()) {
+  <p class="loading" aria-busy="true">لحظة…</p>
+}
+
+@if (overview(); as o) {
+  <app-kpi-cards [overview]="o" [monthName]="store.month().name" />
+}
+
+<div class="charts">
+  @if (overview(); as o) {
+    <app-fajr-chart [series]="o.series" />
+  }
+  <div class="side-cards">
+    @if (congratsHint() || congratsRanking()) {
+      <app-overview-congrats-card
+        [ranking]="congratsRanking()"
+        [hint]="congratsHint()"
+        [currentMonthName]="store.month().name"
+      />
+    }
+    @if (inactive(); as people) {
+      <app-inactive-card
+        [inactive]="people"
+        (message)="messageUser($event)"
+        (encourageAll)="encourageAll()"
+      />
+    }
+  </div>
+</div>
+
+<section class="panel" aria-labelledby="users-title">
+  <div class="panel-head">
+    <h2 id="users-title" class="h2">المستخدمين</h2>
+    <a class="more" routerLink="/admin/users" queryParamsHandling="merge">كل المستخدمين ←</a>
+  </div>
+  <app-users-table [rows]="users()" [showEmail]="store.isSuperAdmin()" (message)="messageUser($event)" />
+</section>
+
+@if (composeTarget(); as target) {
+  <app-compose-message
+    [target]="target"
+    [kind]="composeKind()"
+    [prefill]="composePrefill()"
+    (closed)="composeTarget.set(null)"
+    (sent)="reload()"
+  />
+}

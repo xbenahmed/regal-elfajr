@@ -1,0 +1,14 @@
+:host {
+  display: block;
+  max-inline-size: 480px;
+  margin-inline: auto;
+}
+
+/* Matches the design: 16px side padding, 14px between cards. */
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-block: 16px 20px;
+  padding-inline: 16px;
+}

@@ -1,0 +1,55 @@
+<main class="page">
+  <app-rosette />
+
+  <header class="top">
+    <a class="back" routerLink="/" aria-label="رجوع">
+      <svg
+        aria-hidden="true"
+        width="20"
+        height="20"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M9 6l6 6-6 6" />
+      </svg>
+    </a>
+    <h1 class="title">عن التطبيق</h1>
+    <app-theme-toggle />
+  </header>
+
+  <div class="logo">
+    <svg
+      class="logo-star"
+      aria-hidden="true"
+      width="64"
+      height="64"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke-width="1"
+    >
+      <rect x="5" y="5" width="14" height="14" />
+      <rect x="5" y="5" width="14" height="14" transform="rotate(45 12 12)" />
+      <path
+        class="logo-star-fill"
+        d="M14.2 9.2a3.4 3.4 0 1 0 0 5.6 2.7 2.7 0 1 1 0-5.6z"
+      />
+    </svg>
+    <div class="logo-name">رِجَالُ <span class="gt">الفَجْر</span></div>
+    <div class="version">الإصدار {{ appVersion | arDigits }}</div>
+  </div>
+
+  <p class="desc">تحدّي بسيط يساعدك تحافظ على الفجر في المسجد وتكمّل وردك كل يوم — والتسجيل بينك وبين ربنا.</p>
+
+  <div class="hadith">
+    <p class="hadith-label">قال رسول الله ﷺ</p>
+    <p class="hadith-text">{{ hadith.text }}</p>
+    <p class="hadith-ref">{{ hadith.reference }}</p>
+  </div>
+
+  <app-credit variant="card" />
+
+  <p class="note">التطبيق مجاني — لو نفعك، شاركه مع صاحبك<br>يمكن يبقى سبب في فجره.</p>
+</main>

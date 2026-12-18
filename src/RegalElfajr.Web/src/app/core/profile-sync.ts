@@ -1,0 +1,40 @@
+import { pushGovernorate } from './push-request';
+import { ProfileDto, Settings, SyncProfileUpdate } from './models';
+
+/**
+ * The profile as the server stores it. Location mode sends the nearest governorate id, never coordinates.
+ * Device-only choices (digits, theme, Hijri offset, push settings) are not part of it.
+ */
+export function profileFromSettings(s: Settings): SyncProfileUpdate {
+  return {
+    displayName: s.name,
+    avatarKey: s.avatarKey ?? 'av1',
+    governorate: pushGovernorate(s).id,
+    enabledHabits: [...s.enabledHabits],
+    quranGoal: s.quranGoal,
+    showOnLeaderboard: s.showOnLeaderboard,
+    updatedAt: s.profileUpdatedAt ?? new Date().toISOString(),
+  };
+}
+
+/**
+ * The settings patch for a server profile, or null when the device copy is as new or newer (last write wins).
+ * `force` (sign-in) makes the account win. A device in location mode keeps `governorate: null`.
+ */
+export function applyServerProfile(s: Settings, p: ProfileDto, force = false): Partial<Settings> | null {
+  const newer = s.profileUpdatedAt === null || Date.parse(p.updatedAt) > Date.parse(s.profileUpdatedAt);
+  if (!newer && !force) {
+    return null;
+  }
+  const locationMode = s.lat !== null && s.lng !== null;
+  return {
+    name: p.displayName,
+    avatarKey: p.avatarKey,
+    governorate: locationMode ? null : p.governorate,
+    enabledHabits: [...p.enabledHabits],
+    quranGoal: p.quranGoal,
+    showOnLeaderboard: p.showOnLeaderboard,
+    profileUpdatedAt: p.updatedAt,
+    profileDirty: false,
+  };
+}

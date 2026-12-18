@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>admin — رجال الفجر</title>
+<!-- Design reference only. -->
+<style>
+body{margin:0;background:#07060D}
+
+a{color:var(--gtx)}a:hover{color:var(--gtxh)}
+input::placeholder{color:var(--tx6)}
+.side a:hover{background:var(--hov) !important;color:var(--tx) !important}
+.col:hover .bar{background:var(--glb) !important}
+.col:hover .tip{opacity:1 !important}
+.t th,.t td{border-bottom:1px solid var(--ln)}
+.t tbody tr:last-child td,.t tbody tr:last-child th{border-bottom:0}
+.t tbody tr:hover td,.t tbody tr:hover th{background:var(--hov2)}
+
+.rf{--bg:#0B0A16;--ground:#07060D;--sil:#07060D;--sf:#171428;--sf2:#120F22;--ln:#2E2645;--trk:#2E2645;--ln2:#3A2F52;--trk2:#3A2F52;--ln3:#4A3D63;--ln4:#6A5C86;--tx:#F4ECDD;--knob:#F4ECDD;--star:#F4ECDD;--tx2:#D9CFE6;--tx2b:#CFC4DE;--tx3:#C2B8D3;--tx4:#B3A8C6;--tx5:#9A90AE;--tx6:#8E83A3;--gtx:#E9B85C;--gbg:linear-gradient(81deg, #F2C673, #E0AA4C);--gbd:#E9B85C;--gic:#E9B85C;--gtxh:#F6D58E;--gl:#F6D58E;--glb:#F6D58E;--gbgh:#F2C673;--ong:#1A1306;--gdeep:#1A1306;--hi:#F1DDB0;--hiic:#F1DDB0;--sacred:#E8D7B4;--cardhi:#2B2038;--ban1:#2A1F3D;--ban2:#1B1630;--av1:#3B2A4A;--av2:#1E2A4A;--av3:#4A1F2A;--av4:#2E1F4A;--av5:#2A2A33;--home:#5E8BD6;--homebg:#5E8BD6;--homefg:#0B0A16;--heatm:#D9A441;--heatmfg:#1A1306;--missbg:#B04A5E;--missfg:#F4ECDD;--miss:#C25A6E;--misstx:#E58A9C;--side:#110E1F;--hov:#1C1832;--hov2:#1A1730;--sky1:#0B0A16;--sky2:#18132C;--sky2b:#1C1632;--sky3:#33203E;--sky3b:#3B2342;--sky4:#5A2C42;--halo2:#8A4A55;--gst2:#C9933A;--lane1:#B79AD6;--lane2:#7FA3D9;--lane3:#D9A0C8;--onchip:#0B0A16;--glass:rgba(23,20,40,.65);--glass2:rgba(23,20,40,.7);--glass3:rgba(23,20,40,.6);--glass4:rgba(23,20,40,.82);--glass5:rgba(34,28,53,.75);--nav:rgba(17,15,30,.96);--g-rgb:233,184,92;--tx-rgb:244,236,221;--sh:0,0,0;--ftx:#B3A8C6;--fname:#E9B85C;--fic:#E9B85C;--grad-title:linear-gradient(83deg, #F6D58E 30%, #C9933A);--grad-num:linear-gradient(160deg, #F6D58E 10%, #C9933A);--f-head:'IBM Plex Sans Arabic', sans-serif}
+.rf.light{--bg:#F8F3EA;--ground:linear-gradient(81deg, #C6A05A, #4C241D);--sil:#4C241D;--sf:#FFFFFF;--sf2:#F6F0E6;--ln:#E8DDCB;--trk:#EADFCE;--ln2:#D8C7AB;--trk2:#D9CCB8;--ln3:#CDB896;--ln4:#B8A07A;--tx:#2A1410;--knob:#FFFFFF;--star:#C6A05A;--tx2:#4A3A33;--tx2b:#4A3A33;--tx3:#5E4E46;--tx4:#6E5D53;--tx5:#7D6B60;--tx6:#8D7B6E;--gtx:#8A611B;--gbg:linear-gradient(81deg, #B8913F, #4C241D);--gbd:#AF7F28;--gic:#AF7F28;--gtxh:#6B4A14;--gl:#D7A54A;--glb:#C6A05A;--gbgh:linear-gradient(81deg, #C6A05A, #5A2C20);--ong:#FFFFFF;--gdeep:#4C241D;--hi:#7A5219;--hiic:#8A611B;--sacred:#6B3F1F;--cardhi:#FFF8EC;--ban1:#FFF4E2;--ban2:#F6E8D0;--av1:#EADCE6;--av2:#DCE5F2;--av3:#F2DCDC;--av4:#E3DCF0;--av5:#E6E3DD;--home:#3F6DB5;--homebg:#7FA3D9;--homefg:#10203A;--heatm:#D7A54A;--heatmfg:#2A1410;--missbg:#C25A6E;--missfg:#FFFFFF;--miss:#B04A5E;--misstx:#A33A50;--side:#FFFDF9;--hov:#F3EADB;--hov2:#FBF5EA;--sky1:#FBF8F2;--sky2:#F7EEDF;--sky2b:#F7EEDF;--sky3:#F1DFC3;--sky3b:#F1DFC3;--sky4:#E8C89A;--halo2:#E8C89A;--gst2:#AF7F28;--lane1:#7A5A9E;--lane2:#3F6DB5;--lane3:#9E4F84;--onchip:#FFFFFF;--glass:rgba(255,255,255,.75);--glass2:rgba(255,255,255,.78);--glass3:rgba(255,255,255,.75);--glass4:rgba(255,255,255,.86);--glass5:rgba(255,255,255,.8);--nav:rgba(255,253,249,.96);--g-rgb:175,127,40;--tx-rgb:42,20,16;--sh:110,70,30;--ftx:#F6EBD8;--fname:#FFFFFF;--fic:#F1DDB0;--grad-title:linear-gradient(83deg, #C6A05A 55%, #4C241D);--grad-num:linear-gradient(160deg, #C6A05A 10%, #4C241D);--f-head:'IBM Plex Sans Arabic', sans-serif}
+.gt{background:var(--grad-title);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.gn{background:var(--grad-num);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+
+</style>
+</head>
+<body>
+<div class="rf" dir="rtl" style="background: var(--bg); color: var(--tx); font-family: 'IBM Plex Sans Arabic', sans-serif; display: flex; flex-wrap: wrap; min-height: 1220px">
+
+<aside class="side" style="flex: 1 1 240px; box-sizing: border-box; padding: 28px 18px; background: var(--side); border-left: 1px solid var(--ln); display: flex; flex-direction: column; gap: 6px">
+<div style="padding: 0 10px 22px; font-family: 'Aref Ruqaa', serif; font-size: 30px; color: var(--gtx)">رِجَالُ الفَجْر <span style="font-family: 'IBM Plex Sans Arabic', sans-serif; font-size: 12px; color: var(--tx4)">· الأدمن</span></div>
+<a href="#" aria-current="page" style="display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 12px; border-radius: 12px; background: rgba(var(--g-rgb),.12); color: var(--hi); text-decoration: none; font-weight: 600"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="7" height="7" rx="1.5" /><rect x="13" y="4" width="7" height="7" rx="1.5" /><rect x="4" y="13" width="7" height="7" rx="1.5" /><rect x="13" y="13" width="7" height="7" rx="1.5" /></svg>نظرة عامة</a>
+<a href="#" style="display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 12px; border-radius: 12px; color: var(--tx3); text-decoration: none"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="8" r="3.5" /><path d="M3 20a6 6 0 0 1 12 0M16 4a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3 6" /></svg>المستخدمين</a>
+<a href="admin-groups.html" style="display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 12px; border-radius: 12px; color: var(--tx3); text-decoration: none"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="3" /><circle cx="5" cy="10" r="2.2" /><circle cx="19" cy="10" r="2.2" /><path d="M7 20a5 5 0 0 1 10 0M1.5 19a3.6 3.6 0 0 1 5-3.2M22.5 19a3.6 3.6 0 0 0-5-3.2" /></svg>المجموعات</a>
+<a href="admin-groups.html" style="display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 12px; border-radius: 12px; color: var(--tx3); text-decoration: none"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z" /><path d="M9 12l2 2 4-4" /></svg>الأدمنز<span style="margin-right: auto; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--ln4); font-size: 11px; color: var(--tx2)">سوبر أدمن</span></a>
+<a href="#" style="display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 12px; border-radius: 12px; color: var(--tx3); text-decoration: none"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z" /></svg>الرسائل</a>
+<a href="#" style="display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 12px; border-radius: 12px; color: var(--tx3); text-decoration: none"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0V4z" /><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M9 20h6" /></svg>لوحة الشرف الشهرية</a>
+<a href="#" style="display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 12px; border-radius: 12px; color: var(--tx3); text-decoration: none"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" /></svg>المواسم: رمضان والأيام البيض</a>
+<a href="#" style="display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 12px; border-radius: 12px; color: var(--tx3); text-decoration: none"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3" /><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1" /></svg>الإعدادات</a>
+<div style="margin-top: auto; padding: 18px 12px 0; border-top: 1px solid var(--ln); font-size: 12px; color: var(--tx5)">تصميم وتطوير
+<a href="https://www.linkedin.com/in/xbenahmed" target="_blank" rel="noopener" style="display: block; margin-top: 2px; font-family: 'Aref Ruqaa', serif; font-weight: 700; font-size: 22px; text-decoration: none">محمد بن أحمد</a>
+<span dir="ltr" style="display: block; text-align: right; color: var(--tx6)">linkedin.com/in/xbenahmed</span></div>
+</aside>
+
+<main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 28px 32px 40px; display: flex; flex-direction: column; gap: 22px">
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px">
+<div>
+<h1 style="margin: 0; font-family: var(--f-head); font-size: 30px; font-weight: 700">نظرة عامة</h1>
+<div style="margin-top: 2px; font-size: 14px; color: var(--tx4)"><span style="margin-left: 8px; padding: 2px 10px; border-radius: 999px; background: rgba(var(--g-rgb),.16); color: var(--hi); font-size: 12px; font-weight: 600">سوبر أدمن · محمد</span>الثلاثاء ٦ رجب ١٤٤٨ · ١٥ ديسمبر ٢٠٢٦ <span style="margin-right: 8px; padding: 2px 8px; border-radius: 999px; border: 1px dashed var(--ln4); font-size: 12px; color: var(--tx2)">بيانات تجريبية للعرض</span></div>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 10px">
+<label for="scope" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">النطاق</label>
+<select id="scope" style="height: 44px; border-radius: 12px; background: var(--sf); border: 1px solid var(--gbd); color: var(--hi); padding: 0 12px; font: inherit; font-size: 14px; font-weight: 600"><option>كل المجموعات (عام)</option><option>شباب مسجد النور</option><option>شلة الجامعة</option><option>رجال حي الزهور</option><option>مسجد الرحمن</option><option>بدون مجموعة</option></select>
+<label for="q" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">بحث</label>
+<input id="q" type="search" placeholder="ابحث باسم أو إيميل…" style="width: 260px; max-width: 100%; height: 44px; border-radius: 12px; background: var(--sf2); border: 1px solid var(--ln2); color: var(--tx); padding: 0 14px; font: inherit; font-size: 14px">
+<button type="button" style="height: 44px; padding: 0 16px; border-radius: 12px; border: 0; background: var(--gbg); color: var(--ong); font: inherit; font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 8px; cursor: pointer"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 3L10 14M21 3l-7 18-4-7-7-4z" /></svg>رسالة للكل</button>
+</div>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px">
+<div style="padding: 18px; border-radius: 18px; background: var(--sf); border: 1px solid var(--ln)"><div style="font-size: 13px; color: var(--tx3)">فجر في المسجد النهارده</div><div class="gn" style="margin-top: 6px; font-family: var(--f-head); font-size: 36px; font-weight: 700; color: var(--hi)">٤١٢</div><div style="font-size: 13px; color: var(--tx4)">٣٣٪ من النشطين · في البيت ١٥٨</div></div>
+<div style="padding: 18px; border-radius: 18px; background: var(--sf); border: 1px solid var(--ln)"><div style="font-size: 13px; color: var(--tx3)">إجمالي المستخدمين</div><div class="gn" style="margin-top: 6px; font-family: var(--f-head); font-size: 36px; font-weight: 700">١٬٢٤٨</div><div style="font-size: 13px; color: var(--tx4)">+٦٤ في رجب · ٢١٠ زائر من غير حساب</div></div>
+<div style="padding: 18px; border-radius: 18px; background: var(--sf); border: 1px solid var(--ln)"><div style="font-size: 13px; color: var(--tx3)">نشطين آخر ٧ أيام</div><div class="gn" style="margin-top: 6px; font-family: var(--f-head); font-size: 36px; font-weight: 700">٨٩٠</div><div style="font-size: 13px; color: var(--tx4)">٧١٪ من المستخدمين</div></div>
+<div style="padding: 18px; border-radius: 18px; background: var(--sf); border: 1px solid var(--ln)"><div style="font-size: 13px; color: var(--tx3)">متوسط الالتزام بالمسجد</div><div class="gn" style="margin-top: 6px; font-family: var(--f-head); font-size: 36px; font-weight: 700">٦٤٪</div><div style="font-size: 13px; color: var(--tx4)">من أيام الشهر · جمادى الآخرة</div></div>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 14px">
+<section style="flex: 2 1 520px; min-width: 0; padding: 18px 20px; border-radius: 20px; background: var(--sf); border: 1px solid var(--ln)">
+<div style="display: flex; justify-content: space-between; align-items: baseline"><h2 style="margin: 0; font-family: var(--f-head); font-size: 19px; font-weight: 600">الفجر في المسجد — آخر ٣٠ يوم</h2><span style="font-size: 12px; color: var(--tx4)">عدد المصلّين كل يوم</span></div>
+<div style="position: relative; margin-top: 16px; height: 230px; padding-right: 36px">
+<div style="position: absolute; right: 0; left: 0; top: 0; border-top: 1px solid var(--ln)"><span style="position: absolute; right: 0; top: -9px; font-size: 11px; color: var(--tx5)">٥٠٠</span></div>
+<div style="position: absolute; right: 0; left: 0; top: 50%; border-top: 1px solid var(--ln)"><span style="position: absolute; right: 0; top: -9px; font-size: 11px; color: var(--tx5)">٢٥٠</span></div>
+<div style="position: absolute; right: 0; left: 0; bottom: 0; border-top: 1px solid var(--ln2)"><span style="position: absolute; right: 0; top: -9px; font-size: 11px; color: var(--tx5)">٠</span></div>
+<div style="position: relative; height: 100%; display: flex; align-items: flex-end; gap: 2px">
+
+<div class="col" style="position: relative; flex: 1; height: 100%; display: flex; align-items: flex-end; cursor: default">
+<div class="bar" style="width: 100%; border-radius: 4px 4px 0 0; background: var(--gbg); height: 60.0%"></div>
+<span class="tip" style="position: absolute; top: -30px; right: 50%; transform: translateX(50%); white-space: nowrap; padding: 4px 8px; border-radius: 8px; background: var(--tx); color: var(--bg); font-size: 12px; font-weight: 600; opacity: 0; pointer-events: none">٣٠٠ · ١٦ نوفمبر</span>
+</div>
+
+<div class="col" style="position: relative; flex: 1; height: 100%; display: flex; align-items: flex-end; cursor: default">
+<div class="bar" style="width: 100%; border-radius: 4px 4px 0 0; background: var(--gbg); height: 64.2%"></div>
+<span class="tip" style="position: absolute; top: -30px; right: 50%; transform: translateX(50%); white-space: nowrap; padding: 4px 8px; border-radius: 8px; background: var(--tx); color: var(--bg); font-size: 12px; font-weight: 600; opacity: 0; pointer-events: none">٣٢١ · ١٧ نوفمبر</span>
+</div>
+
+<div class="col" style="position: relative; flex: 1; height: 100%; display: flex; align-items: flex-end; cursor: default">
+<div class="bar" style="width: 100%; border-radius: 4px 4px 0 0; background: var(--gbg); height: 60.2%"></div>
+<span class="tip" style="position: absolute; top: -30px; right: 50%; transform: translateX(50%); white-space: nowrap; padding: 4px 8px; border-radius: 8px; background: var(--tx); color: var(--bg); font-size: 12px; font-weight: 600; opacity: 0; pointer-events: none">٣٠١ · ١٨ نوفمبر</span>
+</div>
+
+<div class="col" style="position: relative; flex: 1; height: 100%; display: flex; align-items: flex-end; cursor: default">
+<div class="bar" style="width: 100%; border-radius: 4px 4px 0 0; background: var(--gbg); height: 58.4%"></div>
+<span class="tip" style="position: absolute; top: -30px; right: 50%; transform: translateX(50%); white-space: nowrap; padding: 4px 8px; border-radius: 8px; background: var(--tx); color: var(--bg); font-size: 12px; font-weight: 600; opacity: 0; pointer-events: none">٢٩٢ · ١٩ نوفمبر</span>
+</div>
+
+<div class="col" style="position: relative; flex: 1; height: 100%; display: flex; align-items: flex-end; cursor: default">
+<div class="bar" style="width: 100%; border-radius: 4px 4px 0 0; background: var(--gbg); height: 73.2%"></div>
+<span class="tip" style="position: absolute; top: -30px; right: 50%; transform: translateX(50%); white-space: nowrap; padding: 4px 8px; border-radius: 8px; background: var(--tx); color: var(--bg); font-size: 12px; font-weight: 600; opacity: 0; pointer-events: none">٣٦٦ · ٢٠ نوفمبر</span>
+</div>
+
+<div class="col" style="position: relative; flex: 1; height: 100%; display: flex; align-items: flex-end; cursor: default">
+<div class="bar" style="width: 100%; border-radius: 4px 4px 0 0; background: var(--gbg); height: 65.8%"></div>
+<span class="tip" style="position: absolute; top: -30px; right: 50%; transform: translateX(50%); white-space: nowrap; padding: 4px 8px; border-radius: 8px; background: var(--tx); color: var(--bg); font-size: 12px; font-weight: 600; opacity: 0; pointer-events: none">٣٢٩ · ٢١ نوفمبر</span>
+</div>
+
+<div class="col" style="position: relative; flex: 1; height: 100%; display: flex; align-items: flex-end; cursor: default">
+<div class="bar" style="width: 100%; border-radius: 4px 4px 0 0; background: var(--gbg); height: 61.0%"></div>
+<span class="tip" style="position: absolute; top: -30px; right: 50%; transform: translateX(50%); white-space: nowrap; padding: 4px 8px; border-radius: 8px; background: var(--tx); color: var(--bg); font-size: 12px; font-weight: 600; opacity: 0; pointer-events: none">٣٠٥ · ٢٢ نوفمبر</span>
+</div>
+
+<div class="col" style="position: relative; flex: 1; height: 100%; display: flex; align-items: flex-end; cursor: default">
+<div class="bar" style="width: 100%; border-radius: 4px 4px 0 0; background: var(--gbg); height: 62.0%"></div>
+<span class="tip" style="position: absolute; top: -30px; right: 50%; transform: translateX(50%); white-space: nowrap; padding: 4px 8px; border-radius: 8px; background: var(--tx); color: var(--bg); font-size: 12px; font-weight: 600; opacity: 0; pointer-events: none">٣١٠ · ٢٣ نوفمبر</span>
+</div>
+
+<div class="col" style="position: relative; flex: 1; height: 100%; display: flex; align-items: flex-end; cursor: default">
+<div class="bar" style="width: 100%; border-radius: 4px 4px 0 0; background: var(--gbg); height: 67.8%"></div>
+<span class="tip" style="position: absolute; top: -30px; right: 50%; transform: translateX(50%); white-space: nowrap; padding: 4px 8px; border-radius: 8px; background: var(--tx); color: var(--bg); font-size: 12px; font-weight: 600; opacity: 0; pointer-events: none">٣٣٩ · ٢٤ نوفمبر</span>
+</div>
+
+<div class="col" style="position: relative; flex: 1; height: 100%; display: flex; align-items: flex-end; cursor: default">
+<div class="bar" style="width: 100%; border-radius: 4px 4px 0 0; background: var(--gbg); height: 66.8%"></div>
+<span class="tip" style="position: absolute; top: -30px; right: 50%; transform: translateX(50%); white-space: nowrap; padding: 4px 8px; border-radius: 8px; background: var(--tx); color: var(--bg); font-size: 12px; font-weight: 600; opacity: 0; pointer-events: none">٣٣٤ · ٢٥ نوفمبر</span>
+</div>
+
+<div class="col" style="position: relative; flex: 1; height: 100%; display: flex; align-items: flex-end; cursor: default">
+<div class="bar" style="width: 100%; border-radius: 4px 4px 0 0; background: var(--gbg); height: 62.6%"></div>
+<span class="tip" style="position: absolute; top: -30px; right: 50%; transform: translateX(50%); white-space: nowrap; padding: 4px 8px; border-radius: 8px; background: var(--tx); color: var(--bg); font-size: 12px; font-weight: 600; opacity: 0; pointer-events: none">٣١٣ · ٢٦ نوفمبر</span>
+</div>
+
+<div class="col" style="position: relative; flex: 1; height: 100%; display: flex; align-items: flex-end; cursor: default">
+<div class="bar" style="width: 100%; border-radius: 4px 4px 0 0; background: var(--gbg); height: 75.0%"></div>
+<span class="tip" style="position: absolute; top: -30px; right: 50%; transform: translateX(50%); white-space: nowrap; padding: 4px 8px; border-radius: 8px; background: var(--tx); color: var(--bg); font-size: 12px; font-weight: 600; opacity: 0; pointer-events: none">٣٧٥ · ٢٧ نوفمبر</span>
+</div>
+
+<div class="col" style="position: relative; flex: 1; height: 100%; display: flex; align-items: flex-end; cursor: default">
+<div class="bar" style="width: 100%; border-radius: 4px 4px 0 0; background: var(--gbg); height: 70.8%"></div>
+<span class="tip" style="position: absolute; top: -30px; right: 50%; transform: translateX(50%); white-space: nowrap; padding: 4px 8px; border-radius: 8px; background: var(--tx); color: var(--bg); font-size: 12px; font-weight: 600; opacity: 0; pointer-events: none">٣٥٤ · ٢٨ نوفمبر</span>
+</div>
+
+<div class="col" style="position: relative; flex: 1; height: 100%; display: flex; align-items: flex-end; cursor: default">
+<div class="bar" style="width: 100%; border-radius: 4px 4px 0 0; background: var(--gbg); height: 67.4%"></div>
+<span class="tip" style="position: absolute; top: -30px; right: 50%; transform: translateX(50%); white-space: nowrap; padding: 4px 8px; border-radius: 8px; background: var(--tx); color: var(--bg); font-size: 12px; font-weight: 600; opacity: 0; pointer-events: none">٣٣٧ · ٢٩ نوفمبر</span>
+</div>
+
+<div class="col" style="position: relative; flex: 1; height: 100%; display: flex; align-items: flex-end; cursor: default">
+<div class="bar" style="width: 100%; border-radius: 4px 4px 0 0; background: var(--gbg); height: 65.0%"></div>
+<span class="tip" style="position: absolute; top: -30px; right: 50%; transform: translateX(50%); white-space: nowrap; padding: 4px 8px; border-radius: 8px; background: var(--tx); color: var(--bg); font-size: 12px; font-weight: 600; opacity: 0; pointer-events: none">٣٢٥ · ٣٠ نوفمبر</span>
+</div>
+
+<div class="col" style="position: relative; flex: 1; height: 100%; display: flex; align-items: flex-end; cursor: default">
+<div class="bar" style="width: 100%; border-radius: 4px 4px 0 0; background: var(--gbg); height: 70.2%"></div>
+<span class="tip" style="position: absolute; top: -30px; right: 50%; transform: translateX(50%); white-space: nowrap; padding: 4px 8px; border-radius: 8px; background: var(--tx); color: var(--bg); font-size: 12px; font-weight: 600; opacity: 0; pointer-events: none">٣٥١ · ١ ديسمبر</span>
+</div>
+
+<div class="col" style="position: relative; flex: 1; height: 100%; display: flex; align-items: flex-end; cursor: default">
+<div class="bar" style="width: 100%; border-radius: 4px 4px 0 0; background: var(--gbg); height: 72.8%"></div>
+<span class="tip" style="position: absolute; top: -30px; right: 50%; transform: translateX(50%); white-space: nowrap; padding: 4px 8px; border-radius: 8px; background: var(--tx); color: var(--bg); font-size: 12px; font-weight: 600; opacity: 0; pointer-events: none">٣٦٤ · ٢ ديسمبر</span>
+</div>
+
+<div class="col" style="position: relative; flex: 1; height: 100%; display: flex; align-items: flex-end; cursor: default">
+<div class="bar" style="width: 100%; border-radius: 4px 4px 0 0; background: var(--gbg); height: 68.0%"></div>
+<span class="tip" style="position: absolute; top: -30px; right: 50%; transform: translateX(50%); white-space: nowrap; padding: 4px 8px; border-radius: 8px; background: var(--tx); color: var(--bg); font-size: 12px; font-weight: 600; opacity: 0; pointer-events: none">٣٤٠ · ٣ ديسمبر</span>
+</div>
+
+<div class="col" style="position: relative; flex: 1; height: 100%; display: flex; align-items: flex-end; cursor: default">
+<div class="bar" style="width: 100%; border-radius: 4px 4px 0 0; background: var(--gbg); height: 77.2%"></div>
+<span class="tip" style="position: absolute; top: -30px; right: 50%; transform: translateX(50%); white-space: nowrap; padding: 4px 8px; border-radius: 8px; background: var(--tx); color: var(--bg); font-size: 12px; font-weight: 600; opacity: 0; pointer-events: none">٣٨٦ · ٤ ديسمبر</span>
+</div>
+
+<div class="col" style="position: relative; flex: 1; height: 100%; display: flex; align-items: flex-end; cursor: default">
+<div class="bar" style="width: 100%; border-radius: 4px 4px 0 0; background: var(--gbg); height: 74.2%"></div>
+<span class="tip" style="position: absolute; top: -30px; right: 50%; transform: translateX(50%); white-space: nowrap; padding: 4px 8px; border-radius: 8px; background: var(--tx); color: var(--bg); font-size: 12px; font-weight: 600; opacity: 0; pointer-events: none">٣٧١ · ٥ ديسمبر</span>
+</div>
+
+<div class="col" style="position: relative; flex: 1; height: 100%; display: flex; align-items: flex-end; cursor: default">
+<div class="bar" style="width: 100%; border-radius: 4px 4px 0 0; background: var(--gbg); height: 74.0%"></div>
+<span class="tip" style="position: absolute; top: -30px; right: 50%; transform: translateX(50%); white-space: nowrap; padding: 4px 8px; border-radius: 8px; background: var(--tx); color: var(--bg); font-size: 12px; font-weight: 600; opacity: 0; pointer-events: none">٣٧٠ · ٦ ديسمبر</span>
+</div>
+
+<div class="col" style="position: relative; flex: 1; height: 100%; display: flex; align-items: flex-end; cursor: default">
+<div class="bar" style="width: 100%; border-radius: 4px 4px 0 0; background: var(--gbg); height: 69.4%"></div>
+<span class="tip" style="position: absolute; top: -30px; right: 50%; transform: translateX(50%); white-space: nowrap; padding: 4px 8px; border-radius: 8px; background: var(--tx); color: var(--bg); font-size: 12px; font-weight: 600; opacity: 0; pointer-events: none">٣٤٧ · ٧ ديسمبر</span>
+</div>
+
+<div class="col" style="position: relative; flex: 1; height: 100%; display: flex; align-items: flex-end; cursor: default">
+<div class="bar" style="width: 100%; border-radius: 4px 4px 0 0; background: var(--gbg); height: 72.2%"></div>
+<span class="tip" style="position: absolute; top: -30px; right: 50%; transform: translateX(50%); white-space: nowrap; padding: 4px 8px; border-radius: 8px; background: var(--tx); color: var(--bg); font-size: 12px; font-weight: 600; opacity: 0; pointer-events: none">٣٦١ · ٨ ديسمبر</span>
+</div>
+
+<div class="col" style="position: relative; flex: 1; height: 100%; display: flex; align-items: flex-end; cursor: default">
+<div class="bar" style="width: 100%; border-radius: 4px 4px 0 0; background: var(--gbg); height: 77.4%"></div>
+<span class="tip" style="position: absolute; top: -30px; right: 50%; transform: translateX(50%); white-space: nowrap; padding: 4px 8px; border-radius: 8px; background: var(--tx); color: var(--bg); font-size: 12px; font-weight: 600; opacity: 0; pointer-events: none">٣٨٧ · ٩ ديسمبر</span>
+</div>
+
+<div class="col" style="position: relative; flex: 1; height: 100%; display: flex; align-items: flex-end; cursor: default">
+<div class="bar" style="width: 100%; border-radius: 4px 4px 0 0; background: var(--gbg); height: 74.6%"></div>
+<span class="tip" style="position: absolute; top: -30px; right: 50%; transform: translateX(50%); white-space: nowrap; padding: 4px 8px; border-radius: 8px; background: var(--tx); color: var(--bg); font-size: 12px; font-weight: 600; opacity: 0; pointer-events: none">٣٧٣ · ١٠ ديسمبر</span>
+</div>
+
+<div class="col" style="position: relative; flex: 1; height: 100%; display: flex; align-items: flex-end; cursor: default">
+<div class="bar" style="width: 100%; border-radius: 4px 4px 0 0; background: var(--gbg); height: 80.4%"></div>
+<span class="tip" style="position: absolute; top: -30px; right: 50%; transform: translateX(50%); white-space: nowrap; padding: 4px 8px; border-radius: 8px; background: var(--tx); color: var(--bg); font-size: 12px; font-weight: 600; opacity: 0; pointer-events: none">٤٠٢ · ١١ ديسمبر</span>
+</div>
+
+<div class="col" style="position: relative; flex: 1; height: 100%; display: flex; align-items: flex-end; cursor: default">
+<div class="bar" style="width: 100%; border-radius: 4px 4px 0 0; background: var(--gbg); height: 76.4%"></div>
+<span class="tip" style="position: absolute; top: -30px; right: 50%; transform: translateX(50%); white-space: nowrap; padding: 4px 8px; border-radius: 8px; background: var(--tx); color: var(--bg); font-size: 12px; font-weight: 600; opacity: 0; pointer-events: none">٣٨٢ · ١٢ ديسمبر</span>
+</div>
+
+<div class="col" style="position: relative; flex: 1; height: 100%; display: flex; align-items: flex-end; cursor: default">
+<div class="bar" style="width: 100%; border-radius: 4px 4px 0 0; background: var(--gbg); height: 79.6%"></div>
+<span class="tip" style="position: absolute; top: -30px; right: 50%; transform: translateX(50%); white-space: nowrap; padding: 4px 8px; border-radius: 8px; background: var(--tx); color: var(--bg); font-size: 12px; font-weight: 600; opacity: 0; pointer-events: none">٣٩٨ · ١٣ ديسمبر</span>
+</div>
+
+<div class="col" style="position: relative; flex: 1; height: 100%; display: flex; align-items: flex-end; cursor: default">
+<div class="bar" style="width: 100%; border-radius: 4px 4px 0 0; background: var(--gbg); height: 75.2%"></div>
+<span class="tip" style="position: absolute; top: -30px; right: 50%; transform: translateX(50%); white-space: nowrap; padding: 4px 8px; border-radius: 8px; background: var(--tx); color: var(--bg); font-size: 12px; font-weight: 600; opacity: 0; pointer-events: none">٣٧٦ · ١٤ ديسمبر</span>
+</div>
+
+<div class="col" style="position: relative; flex: 1; height: 100%; display: flex; align-items: flex-end; cursor: default">
+<div class="bar" style="width: 100%; border-radius: 4px 4px 0 0; background: var(--gbg); height: 82.4%"></div>
+<span class="tip" style="position: absolute; top: -30px; right: 50%; transform: translateX(50%); white-space: nowrap; padding: 4px 8px; border-radius: 8px; background: var(--tx); color: var(--bg); font-size: 12px; font-weight: 600; opacity: 0; pointer-events: none">٤١٢ · ١٥ ديسمبر</span>
+</div>
+
+</div>
+</div>
+<div style="margin-top: 8px; padding-right: 36px; display: flex; justify-content: space-between; font-size: 12px; color: var(--tx5)"><span>١٦ نوفمبر</span><span>١ ديسمبر</span><span>النهارده</span></div>
+</section>
+
+<div style="flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 14px">
+<section style="padding: 18px; border-radius: 20px; background: linear-gradient(160deg, var(--cardhi), var(--sf) 70%); border: 1px solid rgba(var(--g-rgb),.5)">
+<h2 style="margin: 0; font-family: var(--f-head); font-size: 18px; font-weight: 600; color: var(--hi)">تهاني جمادى الآخرة اتبعتت</h2>
+<p style="margin: 6px 0 0; font-size: 13px; line-height: 1.7; color: var(--tx3)">أفضل ١٠٠ اتحسبوا لوحدهم يوم ١ رجب، وراجعتهم قبل الإرسال.</p>
+<div style="margin-top: 10px; display: flex; gap: 16px; font-size: 13px"><span><b style="font-size: 18px">١٠٠</b> تهنئة</span><span><b style="font-size: 18px">٨٧</b> اتقرت</span><span><b style="font-size: 18px">٦٤</b> نزّلوا الشهادة</span></div>
+<a href="#" style="display: inline-block; margin-top: 10px; font-size: 14px; font-weight: 600; text-decoration: none">شوف قائمة رجب لحد دلوقتي ←</a>
+</section>
+<section style="flex: 1; padding: 18px; border-radius: 20px; background: var(--sf); border: 1px solid var(--ln)">
+<div style="display: flex; justify-content: space-between; align-items: baseline"><h2 style="margin: 0; font-family: var(--f-head); font-size: 18px; font-weight: 600">محتاجين تشجيع</h2><span style="font-size: 12px; color: var(--tx4)">ما سجّلوش من ٣ أيام+</span></div>
+<div style="margin-top: 10px; display: flex; flex-direction: column">
+<div style="display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--ln)"><span style="flex: 1; font-size: 14px">علي ر. <span style="color: var(--tx5); font-size: 12px">· من ٥ أيام</span></span><button type="button" style="height: 34px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--ln2); background: var(--sf2); color: var(--tx); font: inherit; font-size: 13px; cursor: pointer">ابعت رسالة</button></div>
+<div style="display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--ln)"><span style="flex: 1; font-size: 14px">كريم ع. <span style="color: var(--tx5); font-size: 12px">· من ٤ أيام</span></span><button type="button" style="height: 34px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--ln2); background: var(--sf2); color: var(--tx); font: inherit; font-size: 13px; cursor: pointer">ابعت رسالة</button></div>
+<div style="display: flex; align-items: center; gap: 10px; padding: 8px 0"><span style="flex: 1; font-size: 14px">سامح ف. <span style="color: var(--tx5); font-size: 12px">· من ٣ أيام</span></span><button type="button" style="height: 34px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--ln2); background: var(--sf2); color: var(--tx); font: inherit; font-size: 13px; cursor: pointer">ابعت رسالة</button></div>
+</div>
+<button type="button" style="margin-top: 10px; width: 100%; height: 40px; border-radius: 12px; border: 1px solid var(--gbd); background: rgba(var(--g-rgb),.08); color: var(--hi); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">ابعت تشجيع لكل الـ٣٨</button>
+</section>
+</div>
+</div>
+
+<section style="padding: 18px 20px; border-radius: 20px; background: var(--sf); border: 1px solid var(--ln)">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px">
+<h2 style="margin: 0; font-family: var(--f-head); font-size: 19px; font-weight: 600">المستخدمين</h2>
+<div style="display: flex; gap: 6px; font-size: 13px"><span style="padding: 6px 12px; border-radius: 999px; background: var(--gbg); color: var(--ong); font-weight: 600">الكل</span><span style="padding: 6px 12px; border-radius: 999px; border: 1px solid var(--ln2); color: var(--tx3)">نشطين</span><span style="padding: 6px 12px; border-radius: 999px; border: 1px solid var(--ln2); color: var(--tx3)">وقفوا</span></div>
+</div>
+<div style="overflow-x: auto">
+<table class="t" style="width: 100%; min-width: 880px; border-collapse: separate; border-spacing: 0; overflow: clip; font-size: 14px; text-align: right">
+<thead>
+<tr>
+<th scope="col" style="width: 17%; padding: 10px 12px; font-size: 12px; font-weight: 600; color: var(--tx5)">المستخدم</th>
+<th scope="col" style="width: 15%; padding: 10px 12px; font-size: 12px; font-weight: 600; color: var(--tx5)">المجموعة</th>
+<th scope="col" style="width: 11%; padding: 10px 12px; font-size: 12px; font-weight: 600; color: var(--tx5)">المحافظة</th>
+<th scope="col" style="width: 11%; padding: 10px 12px; font-size: 12px; font-weight: 600; color: var(--tx5)">السلسلة الحالية</th>
+<th scope="col" style="width: 12%; padding: 10px 12px; font-size: 12px; font-weight: 600; color: var(--tx5)">فجر المسجد في رجب</th>
+<th scope="col" style="width: 14%; padding: 10px 12px; font-size: 12px; font-weight: 600; color: var(--tx5)">آخر تسجيل</th>
+<th scope="col" style="width: 10%; padding: 10px 12px; font-size: 12px; font-weight: 600; color: var(--tx5)">الحالة</th>
+<th scope="col" style="width: 10%; padding: 10px 12px; font-size: 12px; font-weight: 600; color: var(--tx5)"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">إجراء</span></th>
+</tr>
+</thead>
+<tbody>
+<tr><th scope="row" style="padding: 12px; font-weight: 600">أبو يوسف</th><td style="padding: 12px; color: var(--tx2)">شباب مسجد النور</td><td style="padding: 12px; color: var(--tx3)">القاهرة</td><td style="padding: 12px">٣٥ يوم</td><td style="padding: 12px">٦ من ٦</td><td style="padding: 12px; color: var(--tx3)">النهارده ٥:٢٤ ص</td><td style="padding: 12px; color: var(--hi)">● نشط</td><td style="padding: 12px"><button type="button" style="height: 32px; padding: 0 10px; border-radius: 9px; border: 1px solid var(--ln2); background: var(--sf2); color: var(--tx); font: inherit; font-size: 13px; cursor: pointer">رسالة</button></td></tr>
+<tr><th scope="row" style="padding: 12px; font-weight: 600">محمود س.</th><td style="padding: 12px; color: var(--tx2)">شلة الجامعة</td><td style="padding: 12px; color: var(--tx3)">الجيزة</td><td style="padding: 12px">٣٢ يوم</td><td style="padding: 12px">٦ من ٦</td><td style="padding: 12px; color: var(--tx3)">النهارده ٥:٣١ ص</td><td style="padding: 12px; color: var(--hi)">● نشط</td><td style="padding: 12px"><button type="button" style="height: 32px; padding: 0 10px; border-radius: 9px; border: 1px solid var(--ln2); background: var(--sf2); color: var(--tx); font: inherit; font-size: 13px; cursor: pointer">رسالة</button></td></tr>
+<tr><th scope="row" style="padding: 12px; font-weight: 600">عمر الأسيوطي</th><td style="padding: 12px; color: var(--tx2)">شباب مسجد النور</td><td style="padding: 12px; color: var(--tx3)">أسيوط</td><td style="padding: 12px">٢٨ يوم</td><td style="padding: 12px">٦ من ٦</td><td style="padding: 12px; color: var(--tx3)">النهارده ٥:١٩ ص</td><td style="padding: 12px; color: var(--hi)">● نشط</td><td style="padding: 12px"><button type="button" style="height: 32px; padding: 0 10px; border-radius: 9px; border: 1px solid var(--ln2); background: var(--sf2); color: var(--tx); font: inherit; font-size: 13px; cursor: pointer">رسالة</button></td></tr>
+<tr><th scope="row" style="padding: 12px; font-weight: 600">أحمد</th><td style="padding: 12px; color: var(--tx2)">شباب مسجد النور</td><td style="padding: 12px; color: var(--tx3)">القاهرة</td><td style="padding: 12px">١٣ يوم</td><td style="padding: 12px">٦ من ٦</td><td style="padding: 12px; color: var(--tx3)">النهارده ٥:٣٨ ص</td><td style="padding: 12px; color: var(--hi)">● نشط</td><td style="padding: 12px"><button type="button" style="height: 32px; padding: 0 10px; border-radius: 9px; border: 1px solid var(--ln2); background: var(--sf2); color: var(--tx); font: inherit; font-size: 13px; cursor: pointer">رسالة</button></td></tr>
+<tr><th scope="row" style="padding: 12px; font-weight: 600">حسن م.</th><td style="padding: 12px; color: var(--tx2)">مسجد الرحمن</td><td style="padding: 12px; color: var(--tx3)">سوهاج</td><td style="padding: 12px">٣ أيام</td><td style="padding: 12px">٤ من ٦</td><td style="padding: 12px; color: var(--tx3)">امبارح</td><td style="padding: 12px; color: var(--hi)">● نشط</td><td style="padding: 12px"><button type="button" style="height: 32px; padding: 0 10px; border-radius: 9px; border: 1px solid var(--ln2); background: var(--sf2); color: var(--tx); font: inherit; font-size: 13px; cursor: pointer">رسالة</button></td></tr>
+<tr><th scope="row" style="padding: 12px; font-weight: 600">كريم ع.</th><td style="padding: 12px; color: var(--tx2)">شلة الجامعة</td><td style="padding: 12px; color: var(--tx3)">الإسكندرية</td><td style="padding: 12px">—</td><td style="padding: 12px">٢ من ٦</td><td style="padding: 12px; color: var(--tx3)">من ٤ أيام</td><td style="padding: 12px; color: var(--misstx)">○ وقف</td><td style="padding: 12px"><button type="button" style="height: 32px; padding: 0 10px; border-radius: 9px; border: 1px solid var(--ln2); background: var(--sf2); color: var(--tx); font: inherit; font-size: 13px; cursor: pointer">رسالة</button></td></tr>
+<tr><th scope="row" style="padding: 12px; font-weight: 600">علي ر.</th><td style="padding: 12px; color: var(--tx5)">بدون مجموعة</td><td style="padding: 12px; color: var(--tx3)">المنيا</td><td style="padding: 12px">—</td><td style="padding: 12px">١ من ٦</td><td style="padding: 12px; color: var(--tx3)">من ٥ أيام</td><td style="padding: 12px; color: var(--misstx)">○ وقف</td><td style="padding: 12px"><button type="button" style="height: 32px; padding: 0 10px; border-radius: 9px; border: 1px solid var(--ln2); background: var(--sf2); color: var(--tx); font: inherit; font-size: 13px; cursor: pointer">رسالة</button></td></tr>
+</tbody>
+</table>
+</div>
+</section>
+</main>
+</div>
+</body>
+</html>

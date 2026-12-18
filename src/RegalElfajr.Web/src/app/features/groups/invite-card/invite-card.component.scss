@@ -1,0 +1,60 @@
+:host {
+  display: block;
+}
+
+.invite {
+  padding: 14px 16px;
+  border-radius: 20px;
+  background: rgba(var(--g-rgb), .07);
+  border: 1px solid rgba(var(--g-rgb), .35);
+}
+
+.title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--tx);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-block-start: 10px;
+}
+
+.code {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  min-inline-size: 0;
+  block-size: 44px;
+  border-radius: 12px;
+  border: 1px dashed var(--ln4);
+  background: var(--sf2);
+  color: var(--hi);
+  font-family: monospace;
+  font-size: 17px;
+  letter-spacing: 2px;
+}
+
+.share {
+  flex: none;
+  block-size: 44px;
+  padding-inline: 16px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--gbg);
+  color: var(--ong);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.copied {
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: var(--hi);
+}

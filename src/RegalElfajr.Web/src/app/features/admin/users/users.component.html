@@ -1,0 +1,39 @@
+<app-scope-bar title="المستخدمين" [searchable]="true" (search)="onSearch($event)" (messageAll)="messageAll()" />
+
+<section class="card" [attr.aria-busy]="loading()">
+  <div class="chips">
+    @for (chip of chips; track chip.value) {
+      <button
+        type="button"
+        class="chip"
+        [class.on]="status() === chip.value"
+        [attr.aria-pressed]="status() === chip.value"
+        (click)="setStatus(chip.value)"
+      >{{ chip.label }}</button>
+    }
+  </div>
+
+  @if (error(); as message) {
+    <p class="note error" role="alert">{{ message }}</p>
+  } @else if (result(); as data) {
+    @if (data.items.length === 0) {
+      <p class="note">مفيش نتايج.</p>
+    } @else {
+      <app-users-table
+        [rows]="data.items"
+        [showEmail]="store.isSuperAdmin()"
+        (message)="composeTarget.set({ kind: 'user', id: $event.id, name: $event.displayName })"
+      />
+    }
+
+    <div class="pager">
+      <button type="button" class="pager-btn" [disabled]="page() <= 1" (click)="go(-1)">السابق</button>
+      <span class="pager-info">{{ page() | arDigits }} من {{ pages() | arDigits }}</span>
+      <button type="button" class="pager-btn" [disabled]="page() >= pages()" (click)="go(1)">التالي</button>
+    </div>
+  }
+</section>
+
+@if (composeTarget(); as target) {
+  <app-compose-message [target]="target" (closed)="composeTarget.set(null)" (sent)="composeTarget.set(null)" />
+}

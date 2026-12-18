@@ -1,0 +1,117 @@
+<app-rosette />
+<section class="page">
+  @if (!auth.signedIn()) {
+    <header class="head">
+      <h1 class="title">لوحة الشرف</h1>
+      <app-theme-toggle />
+    </header>
+
+    <div class="card">
+      <span class="icon">
+        <svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24">
+          <path d="M8 4h8v5a4 4 0 0 1-8 0V4z" />
+          <path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M9 20h6M10 17h4" />
+        </svg>
+      </span>
+      <h2 class="card-title">لوحة الشرف محتاجة حساب</h2>
+      <p class="card-text">احفظ تقدّمك عشان تنضم لمجموعة وتدخل لوحة الشرف</p>
+      <a class="btn" routerLink="/account">احفظ تقدّمي</a>
+    </div>
+  } @else {
+    <header class="head">
+      <div>
+        <h1 class="title">لوحة الشرف</h1>
+        <div class="subtitle">{{ subtitle() | arDigits }}</div>
+      </div>
+      <app-theme-toggle />
+    </header>
+
+    <div class="month-chips" role="group" aria-label="اختر الشهر">
+      <button
+        type="button"
+        class="chip"
+        [class.active]="monthChoice() === 'current'"
+        (click)="selectMonth('current')"
+      >{{ monthLabel('current') | arDigits }}</button>
+      <button
+        type="button"
+        class="chip"
+        [class.active]="monthChoice() === 'previous'"
+        (click)="selectMonth('previous')"
+      >{{ monthLabel('previous') | arDigits }}</button>
+    </div>
+
+    <div class="tablist" role="tablist" aria-label="نطاق الترتيب">
+      <button
+        type="button"
+        role="tab"
+        class="tab"
+        [attr.aria-selected]="selectedTab() === 'global'"
+        [class.active]="selectedTab() === 'global'"
+        (click)="selectTab('global')"
+      >الترتيب العام</button>
+      @for (g of groups.groups(); track g.id) {
+        <button
+          type="button"
+          role="tab"
+          class="tab"
+          [attr.aria-selected]="selectedTab() === g.id"
+          [class.active]="selectedTab() === g.id"
+          (click)="selectTab(g.id)"
+        >{{ g.name }}</button>
+      }
+    </div>
+
+    @if (auth.sessionExpired()) {
+      <p class="state-msg">جلستك انتهت — <a routerLink="/account">ادخل تاني من حسابي</a> عشان الترتيب يتحدّث.</p>
+    }
+
+    @if (statusLine(); as status) {
+      <div class="status-line">{{ status | arDigits }}</div>
+    }
+
+    @if (cacheStamp(); as stamp) {
+      <div class="cache-line">{{ stamp | arDigits }}</div>
+    }
+
+    @if (leaderboard.myRanks()?.honor; as honor) {
+      <app-congrats-card
+        [honor]="honor"
+        [name]="myName()"
+        [busy]="certBusy()"
+        [saved]="certSaved()"
+        (download)="downloadCertificate()"
+      />
+    }
+
+    @if (loadError() === 'month_unavailable') {
+      <div class="state-card">الترتيب ده مش متاح.</div>
+    } @else if (loadError() === 'group_not_found') {
+      <div class="state-card">المجموعة دي مش موجودة أو إنت مش فيها.</div>
+    } @else if (board(); as b) {
+      @if (b.items.length === 0) {
+        <div class="state-card">لسه محدش دخل الترتيب الشهر ده.</div>
+      } @else {
+        <app-podium [items]="topThree()" />
+        <app-rank-list
+          [items]="restItems()"
+          [me]="b.me"
+          [myName]="myName()"
+          [fromRank]="4"
+          [pinnedMe]="pinnedMe()"
+        />
+      }
+    } @else if (loadingBoard()) {
+      <div class="state-card">لحظة…</div>
+    } @else if (loadError() === 'offline') {
+      <div class="state-card">محتاج نت عشان تشوف الترتيب.</div>
+    } @else if (loadError()) {
+      <div class="state-card">حصلت مشكلة، جرّب تاني كمان شوية.</div>
+    }
+
+    <p class="footer-note">
+      الترتيب بعدد أيام الفجر في المسجد، وبعدها باقي الورد.<br />
+      اللي يخفي اسمه بيظهر «أخ من رجال الفجر».
+    </p>
+  }
+</section>

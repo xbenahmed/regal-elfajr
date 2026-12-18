@@ -1,0 +1,96 @@
+:host {
+  display: block;
+}
+
+.top-card {
+  border-radius: 20px;
+  background: var(--sf);
+  border: 1px solid var(--ln);
+  overflow: hidden;
+}
+
+.head {
+  padding-block: 12px 6px;
+  padding-inline: 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--f-head);
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--tx);
+}
+
+.diamond {
+  fill: none;
+  stroke: var(--gic);
+  stroke-width: 2;
+  margin-inline-end: 8px;
+  vertical-align: -1px;
+}
+
+.sub {
+  font-size: 12px;
+  color: var(--tx4);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-block: 10px;
+  padding-inline: 14px;
+  border-block-start: 1px solid var(--ln);
+
+  &.mine {
+    background: rgba(var(--g-rgb), .10);
+  }
+}
+
+.rank {
+  inline-size: 24px;
+  text-align: center;
+  font-family: var(--f-head);
+  font-size: 15px;
+  color: var(--tx3);
+  flex: none;
+}
+
+.name {
+  flex: 1;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--tx);
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.days {
+  font-size: 13px;
+  color: var(--hi);
+  flex: none;
+}
+
+.empty {
+  margin: 0;
+  padding: 12px 14px;
+  border-block-start: 1px solid var(--ln);
+  font-size: 13px;
+  color: var(--tx4);
+}
+
+.more {
+  display: block;
+  padding: 10px 14px;
+  border-block-start: 1px solid var(--ln);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--gtx);
+  text-decoration: none;
+  text-align: center;
+}

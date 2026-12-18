@@ -1,0 +1,51 @@
+<app-scope-bar title="الرسائل" (messageAll)="newMessage()" />
+
+<section class="panel">
+  <div class="head">
+    <h2>الرسائل اللي اتبعتت</h2>
+    <button type="button" class="new" [disabled]="store.scope() === 'none'" (click)="newMessage()">
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24">
+        <path d="M21 3L10 14M21 3l-7 18-4-7-7-4z" />
+      </svg>
+      رسالة جديدة
+    </button>
+  </div>
+
+  @if (error(); as message) {
+    <p class="form-error" role="alert">{{ message }}</p>
+  }
+
+  @if (data(); as result) {
+    @if (result.items.length === 0) {
+      <p class="empty">لسه مابعتّش رسايل.</p>
+    } @else {
+      <ul class="list" [attr.aria-busy]="loading()">
+        @for (item of result.items; track item.id) {
+          <li class="item">
+            <div class="row">
+              <span class="to">{{ targetLabel(item) }}</span>
+              <span class="when">{{ dayLabel(item) | arDigits }}</span>
+            </div>
+            <p class="from">{{ item.fromName }}</p>
+            @if (item.title) {
+              <p class="title">{{ item.title }}</p>
+            }
+            <p class="body">{{ item.body }}</p>
+            <p class="read">اتقرت {{ item.readCount | arDigits }}</p>
+          </li>
+        }
+      </ul>
+    }
+  }
+
+  @if (pages() > 1) {
+    <div class="pager">
+      <button type="button" class="pager-btn" [disabled]="page() <= 1 || loading()" (click)="go(-1)">السابق</button>
+      <button type="button" class="pager-btn" [disabled]="page() >= pages() || loading()" (click)="go(1)">التالي</button>
+    </div>
+  }
+</section>
+
+@if (composeTarget(); as target) {
+  <app-compose-message [target]="target" (closed)="composeTarget.set(null)" (sent)="onSent()" />
+}

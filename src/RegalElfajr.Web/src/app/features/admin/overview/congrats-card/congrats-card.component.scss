@@ -1,0 +1,58 @@
+:host {
+  display: block;
+  min-inline-size: 0;
+}
+
+.congrats-box {
+  padding: 18px;
+  border-radius: 20px;
+  background: var(--sf);
+  border: 1px solid var(--ln);
+
+  &.highlight {
+    background: linear-gradient(160deg, var(--cardhi), var(--sf) 70%);
+    border-color: rgba(var(--g-rgb), .5);
+  }
+}
+
+.title {
+  margin: 0;
+  font-family: var(--f-head);
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--hi);
+}
+
+.body,
+.hint {
+  margin: 6px 0 0;
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--tx3);
+}
+
+.hint {
+  margin: 0;
+}
+
+.stats {
+  margin-block-start: 10px;
+  display: flex;
+  gap: 16px;
+  font-size: 13px;
+  color: var(--tx2);
+
+  b {
+    font-size: 18px;
+    color: var(--tx);
+  }
+}
+
+.link {
+  display: inline-block;
+  margin-block-start: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--gtx);
+  text-decoration: none;
+}

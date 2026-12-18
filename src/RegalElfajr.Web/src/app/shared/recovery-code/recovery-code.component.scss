@@ -1,0 +1,61 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.head {
+  h2 {
+    margin: 0;
+    font-family: var(--f-head);
+    font-weight: 700;
+    font-size: 24px;
+    line-height: 1.3;
+  }
+
+  p {
+    margin: 6px 0 0;
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--tx3);
+  }
+}
+
+.code-box {
+  padding: 14px 16px;
+  border-radius: 20px;
+  background: var(--sf2);
+  border: 1px dashed var(--ln4);
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 18px;
+  letter-spacing: 1px;
+  text-align: center;
+  color: var(--hi);
+  user-select: all;
+}
+
+.copy {
+  height: 48px;
+  border-radius: 16px;
+  background: transparent;
+  border: 1px solid var(--ln2);
+  color: var(--tx);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.cta {
+  height: 56px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--gbg);
+  color: var(--ong);
+  font-family: var(--f-head);
+  font-size: 20px;
+  font-weight: 700;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--gbgh);
+  }
+}

@@ -1,0 +1,8 @@
+<section class="invite">
+  <h3 class="title">ادعُ صاحبك للمجموعة</h3>
+  <div class="row">
+    <span class="code" dir="ltr">{{ group().inviteCode }}</span>
+    <button type="button" class="share" (click)="share()">شارك اللينك</button>
+  </div>
+  <p class="copied" aria-live="polite">{{ copied() ? 'اتنسخ اللينك' : '' }}</p>
+</section>

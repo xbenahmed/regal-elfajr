@@ -1,0 +1,31 @@
+<section class="card" aria-labelledby="chart-title">
+  <div class="head">
+    <h2 id="chart-title" class="title">الفجر في المسجد — آخر ٣٠ يوم</h2>
+    <span class="sub">عدد المصلّين كل يوم</span>
+  </div>
+
+  <div
+    class="plot"
+    role="img"
+    [attr.aria-label]="'الفجر في المسجد آخر ٣٠ يوم، النهارده ' + (latest() | arDigits)"
+  >
+    <div class="grid-line grid-top"><span class="axis">{{ max() | arDigits }}</span></div>
+    <div class="grid-line grid-mid"><span class="axis">{{ half() | arDigits }}</span></div>
+    <div class="grid-line grid-base"><span class="axis">{{ 0 | arDigits }}</span></div>
+
+    <div class="bars">
+      @for (bar of bars(); track bar.date) {
+        <div class="col" tabindex="0">
+          <div class="bar" [style.height]="bar.height"></div>
+          <span class="tip">{{ bar.value | arDigits }} · {{ bar.label }}</span>
+        </div>
+      }
+    </div>
+  </div>
+
+  <div class="ticks">
+    <span>{{ firstLabel() }}</span>
+    <span>{{ middleLabel() }}</span>
+    <span>النهارده</span>
+  </div>
+</section>

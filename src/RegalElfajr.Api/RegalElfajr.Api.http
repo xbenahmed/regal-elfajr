@@ -1,0 +1,6 @@
+@RegalElfajr.Api_HostAddress = https://localhost:7207
+
+GET {{RegalElfajr.Api_HostAddress}}/api/health
+Accept: application/json
+
+###

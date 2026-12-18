@@ -1,0 +1,61 @@
+import { Component, computed, inject } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { DigitsSetting } from '../../core/models';
+import { AuthService } from '../../core/auth.service';
+import { LocalStore } from '../../core/local-store.service';
+import { ThemeService, ThemeSetting } from '../../core/theme.service';
+import { RosetteComponent } from '../../shared/rosette/rosette.component';
+import { ThemeToggleComponent } from '../../shared/theme-toggle/theme-toggle.component';
+import { GuestCardComponent } from './guest-card/guest-card.component';
+import { NotificationSettingsComponent } from './notification-settings/notification-settings.component';
+import { ProfileCardComponent } from './profile-card/profile-card.component';
+import { SecuritySectionComponent } from './security-section/security-section.component';
+
+interface Choice<T extends string> {
+  value: T;
+  label: string;
+  /** Latin labels keep their own direction inside the RTL screen. */
+  dir: 'rtl' | 'ltr';
+}
+
+/** «حسابي»: guest notice, the theme and digits settings, and links to change challenges and the about screen. */
+@Component({
+  imports: [
+    GuestCardComponent,
+    NotificationSettingsComponent,
+    ProfileCardComponent,
+    RosetteComponent,
+    RouterLink,
+    SecuritySectionComponent,
+    ThemeToggleComponent,
+  ],
+  selector: 'app-account',
+  styleUrl: './account.component.scss',
+  templateUrl: './account.component.html',
+})
+export class AccountComponent {
+  protected readonly auth = inject(AuthService);
+  protected readonly theme = inject(ThemeService);
+  protected readonly store = inject(LocalStore);
+
+  /** Shows the admin shell link. The server and the admin guard decide what the link opens. */
+  protected readonly isAdmin = computed(() => {
+    const roles = this.auth.account()?.roles ?? [];
+    return roles.includes('Admin') || roles.includes('SuperAdmin');
+  });
+
+  protected readonly themeChoices: readonly Choice<ThemeSetting>[] = [
+    { value: 'system', label: 'تلقائي', dir: 'rtl' },
+    { value: 'dark', label: 'ليلي', dir: 'rtl' },
+    { value: 'light', label: 'فاتح', dir: 'rtl' },
+  ];
+
+  protected readonly digitChoices: readonly Choice<DigitsSetting>[] = [
+    { value: 'ar', label: '١٢٣', dir: 'rtl' },
+    { value: 'latn', label: '123', dir: 'ltr' },
+  ];
+
+  protected setDigits(value: DigitsSetting): void {
+    void this.store.setSetting('digits', value);
+  }
+}

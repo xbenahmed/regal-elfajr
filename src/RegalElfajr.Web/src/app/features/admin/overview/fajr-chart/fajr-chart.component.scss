@@ -1,0 +1,129 @@
+:host {
+  display: block;
+  flex: 2 1 520px;
+  min-inline-size: 0;
+}
+
+.card {
+  padding: 18px 20px;
+  border: 1px solid var(--ln);
+  border-radius: 20px;
+  background: var(--sf);
+  overflow: hidden;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--f-head);
+  font-size: 19px;
+  font-weight: 600;
+}
+
+.sub {
+  font-size: 12px;
+  color: var(--tx4);
+}
+
+/* The plot's padding leaves room for the axis labels; in RTL the inline start is the right side. */
+.plot {
+  position: relative;
+  margin-block-start: 16px;
+  block-size: 230px;
+  padding-inline-start: 36px;
+}
+
+.grid-line {
+  position: absolute;
+  inset-inline: 0;
+  border-block-start: 1px solid var(--ln);
+}
+
+.grid-top {
+  inset-block-start: 0;
+}
+
+.grid-mid {
+  inset-block-start: 50%;
+}
+
+.grid-base {
+  inset-block-end: 0;
+  border-block-start-color: var(--ln2);
+}
+
+.axis {
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block-start: -9px;
+  font-size: 11px;
+  color: var(--tx5);
+}
+
+.bars {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  block-size: 100%;
+}
+
+.col {
+  position: relative;
+  display: flex;
+  flex: 1;
+  align-items: flex-end;
+  block-size: 100%;
+  cursor: default;
+
+  &:hover .bar,
+  &:focus .bar {
+    background: var(--glb);
+  }
+
+  &:hover .tip,
+  &:focus .tip {
+    opacity: 1;
+  }
+}
+
+.bar {
+  inline-size: 100%;
+  min-block-size: 2px;
+  border-start-start-radius: 4px;
+  border-start-end-radius: 4px;
+  background: var(--gbg);
+}
+
+/* Centred over the column: the inline start is the right edge in RTL, so the offset is +50%. */
+.tip {
+  position: absolute;
+  inset-block-start: -30px;
+  inset-inline-start: 50%;
+  transform: translateX(50%);
+  padding: 4px 8px;
+  border-radius: 8px;
+  background: var(--tx);
+  color: var(--bg);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.ticks {
+  display: flex;
+  justify-content: space-between;
+  margin-block-start: 8px;
+  padding-inline-start: 36px;
+  font-size: 12px;
+  color: var(--tx5);
+}
