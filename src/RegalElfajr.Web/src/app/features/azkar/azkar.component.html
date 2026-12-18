@@ -42,7 +42,15 @@
   </div>
   <button type="button" class="card zikr" aria-label="عدّ" (click)="tap()">
     @if (current(); as zikr) {
-      <span class="zikr-text">{{ zikr.text }}</span>
+      <span class="zikr-text">
+        @for (seg of currentSegments(); track $index) {
+          @if (seg.quran) {
+            <span class="zikr-quran">{{ seg.text }}</span>
+          } @else {
+            <span>{{ seg.text }}</span>
+          }
+        }
+      </span>
       <span class="zikr-ref">{{ zikr.reference }}</span>
     }
     <span class="zikr-count">باقي {{ remaining() | arDigits }}</span>

@@ -6,6 +6,7 @@ import { LocalStore } from '../../core/local-store.service';
 import { Zikr, azkar, sacred } from '../../core/sacred-texts';
 import { ArDigitsPipe } from '../../shared/ar-digits.pipe';
 import { StarIconComponent } from '../../shared/star-icon/star-icon.component';
+import { zikrSegments } from './azkar-display';
 
 /** Morning or evening azkar: one zikr at a time with a tap counter. Full screen, no bottom nav. */
 @Component({
@@ -44,6 +45,10 @@ export class AzkarComponent {
 
   readonly position = computed(() => this.index() + 1);
   readonly current = computed<Zikr | undefined>(() => this.items[this.index()]);
+  readonly currentSegments = computed(() => {
+    const item = this.current();
+    return item ? zikrSegments(item.text) : [];
+  });
   readonly remaining = computed(() => Math.max(0, (this.current()?.repeat ?? 0) - this.count()));
   readonly progress = computed(() => {
     if (this.finished()) {
