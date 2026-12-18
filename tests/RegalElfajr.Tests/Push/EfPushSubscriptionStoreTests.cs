@@ -41,7 +41,7 @@ public sealed class EfPushSubscriptionStoreTests : IDisposable
         Add(30); Add(null); Add(null, log: true);
         var active = await new EfPushSubscriptionStore(_db).LoadActiveAsync(default);
         Assert.Equal(2, active.Count);
-        Assert.Contains(active, a => a.Minutes[PrayerKind.Fajr] == 30);
+        Assert.Contains(active, a => a.Minutes.TryGetValue(PrayerKind.Fajr, out var m) && m == 30);
     }
 
     [Fact]

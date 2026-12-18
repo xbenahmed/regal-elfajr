@@ -1,5 +1,6 @@
 using System.Collections.Concurrent;
 using System.Diagnostics;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using RegalElfajr.Api.Domain.Prayer;
@@ -208,5 +209,51 @@ public sealed class PushScaleTests
         Assert.True(store.BatchCalls >= 40, $"Expected >= 40 batches of 500, got {store.BatchCalls}");
         Assert.True(managedMb < 256.0, $"Expected managed memory < 256 MB, got {managedMb:F1} MB");
         Assert.True(sw.Elapsed < TimeSpan.FromSeconds(30), $"20k dispatch took too long: {sw.Elapsed}");
+    }
+
+    [Fact]
+    public async Task PrunePushSendLogs_keeps_last_two_days_and_deletes_older_rows_in_batches()
+    {
+        using var f = new RegalElfajr.Tests.Support.ApiFactory();
+        f.EnsureDatabase();
+        using var scope = f.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<RegalElfajr.Api.Data.AppDbContext>();
+
+        var sub = new RegalElfajr.Api.Domain.PushSubscription
+        {
+            Id = Guid.NewGuid(),
+            Endpoint = "https://fcm.googleapis.com/prune",
+            EndpointHash = new byte[32],
+            P256dh = "p",
+            Auth = "a",
+            Governorate = "cairo",
+            TimeZone = "Africa/Cairo",
+            Digits = "ar",
+            CreatedAt = DateTimeOffset.UtcNow,
+            UpdatedAt = DateTimeOffset.UtcNow,
+            LastReminderAt = DateTimeOffset.UtcNow,
+        };
+        db.PushSubscriptions.Add(sub);
+
+        var today = new DateOnly(2026, 12, 19);
+        db.PushSendLogs.AddRange(
+            new RegalElfajr.Api.Domain.PushSendLog { SubscriptionId = sub.Id, PrayerKey = "fajr", CairoDate = today.AddDays(-5), SentAt = DateTimeOffset.UtcNow },
+            new RegalElfajr.Api.Domain.PushSendLog { SubscriptionId = sub.Id, PrayerKey = "dhuhr", CairoDate = today.AddDays(-4), SentAt = DateTimeOffset.UtcNow },
+            new RegalElfajr.Api.Domain.PushSendLog { SubscriptionId = sub.Id, PrayerKey = "asr", CairoDate = today.AddDays(-3), SentAt = DateTimeOffset.UtcNow },
+            new RegalElfajr.Api.Domain.PushSendLog { SubscriptionId = sub.Id, PrayerKey = "fajr", CairoDate = today.AddDays(-2), SentAt = DateTimeOffset.UtcNow },
+            new RegalElfajr.Api.Domain.PushSendLog { SubscriptionId = sub.Id, PrayerKey = "fajr", CairoDate = today.AddDays(-1), SentAt = DateTimeOffset.UtcNow },
+            new RegalElfajr.Api.Domain.PushSendLog { SubscriptionId = sub.Id, PrayerKey = "fajr", CairoDate = today, SentAt = DateTimeOffset.UtcNow }
+        );
+        await db.SaveChangesAsync();
+
+        var deleted = await RegalElfajr.Api.Features.Rankings.MonthlyUserStatRebuildService.PrunePushSendLogsAsync(
+            db, today, retentionDays: 2, batchSize: 2);
+
+        Assert.Equal(3, deleted);
+        var remaining = await Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.ToListAsync(
+            db.PushSendLogs.OrderBy(l => l.CairoDate));
+        Assert.Equal(3, remaining.Count);
+        Assert.Equal(today.AddDays(-2), remaining[0].CairoDate);
+        Assert.Equal(today, remaining[^1].CairoDate);
     }
 }
