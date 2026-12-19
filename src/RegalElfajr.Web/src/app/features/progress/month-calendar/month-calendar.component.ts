@@ -1,6 +1,6 @@
-import { Component, computed, input } from '@angular/core';
+import { Component, computed, input, output } from '@angular/core';
 import { DateKey, dayOfWeek } from '../../../core/dates';
-import { FajrState, MonthStats } from '../../../core/stats.service';
+import { DayStat, FajrState, MonthStats } from '../../../core/stats.service';
 import { ArDigitsPipe } from '../../../shared/ar-digits.pipe';
 
 type StatePainted = Exclude<FajrState, 'future'>;
@@ -31,6 +31,7 @@ interface Cell {
   /** «٥ جمادى الآخرة — في المسجد», used as title and aria-label. */
   label: string;
   today: boolean;
+  day?: DayStat;
 }
 
 /** «صلاة الفجر — يوم بيوم»: one Hijri month as a calendar, plus the legend. */
@@ -44,6 +45,7 @@ export class MonthCalendarComponent {
   readonly stats = input.required<MonthStats>();
   readonly monthName = input.required<string>();
   readonly today = input.required<DateKey>();
+  readonly daySelected = output<DayStat>();
 
   protected readonly weekdays = WEEKDAYS;
   protected readonly legend = LEGEND;
@@ -72,8 +74,15 @@ export class MonthCalendarComponent {
         text: String(day.hijriDay),
         label,
         today: day.date === today,
+        day,
       });
     }
-    return cells;
+  return cells;
   });
+
+  protected select(cell: Cell): void {
+    if (cell.day) {
+      this.daySelected.emit(cell.day);
+    }
+  }
 }

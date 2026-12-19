@@ -7,64 +7,77 @@
 </svg>
 
 <header class="head">
-  <a routerLink="/today" class="back" aria-label="رجوع">
-    <svg
-      aria-hidden="true"
-      width="20"
-      height="20"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      stroke-width="1.8"
-      stroke-linecap="round"
-      stroke-linejoin="round"
-    >
-      <path d="M9 6l6 6-6 6" />
-    </svg>
-  </a>
-  <h1>{{ title }}</h1>
+  <div class="seg-tabs" role="tablist" aria-label="فترة الأذكار">
+    <button
+      type="button"
+      role="tab"
+      class="seg-tab"
+      [class.active]="period() === 'am'"
+      [attr.aria-selected]="period() === 'am'"
+      (click)="switchPeriod('am')"
+    >الصباح</button>
+    <button
+      type="button"
+      role="tab"
+      class="seg-tab"
+      [class.active]="period() === 'pm'"
+      [attr.aria-selected]="period() === 'pm'"
+      (click)="switchPeriod('pm')"
+    >المساء</button>
+  </div>
+
+  <div class="tools">
+    <button
+      type="button"
+      class="tool-btn"
+      [class.active]="autoAdvance()"
+      [attr.aria-pressed]="autoAdvance()"
+      aria-label="الانتقال التلقائي للذكر التالي"
+      (click)="toggleAutoAdvance()"
+    >{{ autoAdvance() ? 'تلقائي' : 'يدوي' }}</button>
+    <button
+      type="button"
+      class="tool-btn font-btn"
+      aria-label="حجم خط الذكر"
+      (click)="fontSheetOpen.set(true)"
+    >Aa</button>
+  </div>
 </header>
 
-@if (!hasItems) {
+@if (!hasItems()) {
   <section class="card empty">
     <app-star-icon class="star" [size]="16" />
     <p class="empty-text">الأذكار هتنزل قريب بإذن الله</p>
   </section>
 } @else if (finished()) {
-  <section class="card finished">
+  <section class="card finished rf-card-in">
+    <app-star-icon class="done-star rf-star-pulse" [size]="40" />
     <p class="gt accepted">{{ acceptedText }}</p>
-    <a routerLink="/today" class="btn">رجوع لليوم</a>
+    <button type="button" class="btn rf-press" (click)="restart()">ابدأ من جديد</button>
   </section>
 } @else {
-  <p class="meta">{{ position() | arDigits }} من {{ items.length | arDigits }}</p>
+  <div class="progress-row">
+    <span class="meta">{{ position() | arDigits }} من {{ items().length | arDigits }}</span>
+    <span class="meta" [class.done-tag]="done()">{{ done() ? 'مُنجَز اليوم' : '' }}</span>
+  </div>
   <div class="bar" aria-hidden="true">
     <span [style.inline-size.%]="progress()"></span>
   </div>
-  <div class="card zikr-wrap">
+
+  <div
+    class="card zikr-wrap rf-card-in"
+    (touchstart)="onTouchStart($event)"
+    (touchend)="onTouchEnd($event)"
+  >
     @if (canCopy && current()) {
-      <button
-        type="button"
-        class="copy-btn"
-        aria-label="نسخ الذكر"
-        (click)="copy($event)"
-      >
-        <svg
-          aria-hidden="true"
-          width="20"
-          height="20"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.8"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        >
+      <button type="button" class="copy-btn rf-press" aria-label="نسخ الذكر" (click)="copy($event)">
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
           <rect x="9" y="9" width="11" height="11" rx="2" />
           <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
         </svg>
       </button>
     }
-    <button type="button" class="zikr" aria-label="عدّ" (click)="tap()">
+    <button type="button" class="zikr" aria-label="اضغط للعد" (click)="tap()">
       @if (current(); as zikr) {
         <span class="zikr-text">
           @for (seg of currentSegments(); track $index) {
@@ -77,34 +90,64 @@
         </span>
         <span class="zikr-ref">{{ zikr.reference }}</span>
       }
-      <span class="zikr-count">باقي {{ remaining() | arDigits }}</span>
+    </button>
+  </div>
+
+  <div class="controls" aria-label="التحكم في العد والسحب">
+    <button type="button" class="nav-arrow rf-press" [disabled]="!canPrev()" aria-label="الذكر السابق" (click)="prev()">
+      <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M9 6l6 6-6 6" />
+      </svg>
+    </button>
+
+    <button
+      type="button"
+      class="counter-btn rf-press"
+      [class.rf-counter-bump]="bump()"
+      [class.is-done]="isZikrDone()"
+      [attr.aria-label]="isZikrDone() ? 'تم الذكر' : ('باقي ' + remaining())"
+      (click)="tap()"
+    >
+      <span class="counter-num">{{ isZikrDone() ? 'تمّ' : (remaining() | arDigits) }}</span>
+      @if (!isZikrDone()) {
+        <span class="counter-sub">باقي</span>
+      }
+    </button>
+
+    <button type="button" class="nav-arrow rf-press" [disabled]="!canNext()" aria-label="الذكر التالي" (click)="next()">
+      <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M15 6l-6 6 6 6" />
+      </svg>
     </button>
   </div>
 }
 
-<section class="card toggle">
-  <span class="toggle-text">{{ doneLabel }}</span>
-  <button
-    type="button"
-    class="check"
-    [attr.aria-label]="doneLabel"
-    [attr.aria-pressed]="done()"
-    (click)="toggle()"
-  >
+<button type="button" class="card toggle rf-press" [attr.aria-pressed]="done()" (click)="toggle()">
+  <span class="toggle-text">{{ doneLabel() }}</span>
+  <span class="check" [class.checked]="done()" [class.rf-check-pop]="done()" aria-hidden="true">
     @if (done()) {
-      <svg
-        aria-hidden="true"
-        width="20"
-        height="20"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="1.8"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-      >
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
         <path d="M5 12l5 5L19 7" />
       </svg>
     }
-  </button>
-</section>
+  </span>
+</button>
+
+@if (fontSheetOpen()) {
+  <div class="rf-backdrop" (click)="fontSheetOpen.set(false)">
+    <div class="rf-sheet" role="dialog" aria-modal="true" aria-label="حجم خط الذكر" (click)="$event.stopPropagation()">
+      <div class="rf-sheet-handle" aria-hidden="true"></div>
+      <h2 class="rf-sheet-title">حجم خط الذِّكر</h2>
+      <div class="font-grid">
+        @for (choice of fontChoices; track choice.value) {
+          <button
+            type="button"
+            class="rf-sheet-btn"
+            [class.active]="zikrSize() === choice.value"
+            (click)="setZikrSize(choice.value)"
+          >{{ choice.label }} ({{ choice.value | arDigits }})</button>
+        }
+      </div>
+    </div>
+  </div>
+}

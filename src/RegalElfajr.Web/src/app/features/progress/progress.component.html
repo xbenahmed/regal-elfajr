@@ -30,24 +30,20 @@
     </button>
   </div>
 
-  <app-month-calendar [stats]="monthStats()" [monthName]="monthName()" [today]="today()" />
+  <app-month-calendar [stats]="monthStats()" [monthName]="monthName()" [today]="today()" (daySelected)="openDay($event)" />
 
   <div class="tiles">
     <div class="tile">
       <span class="gn tile-num">{{ monthStats().fajr.mosque | arDigits }}</span>
-      <span class="tile-label">فجر في المسجد</span>
+      <span class="tile-label">أيام المسجد</span>
     </div>
     <div class="tile">
-      <span class="gn tile-num">{{ percentLabel() | arDigits }}</span>
-      <span class="tile-label">من أيام الشهر في المسجد</span>
+      <span class="gn tile-num">{{ currentStreak() | arDigits }}</span>
+      <span class="tile-label">السلسلة</span>
     </div>
     <div class="tile">
-      <span class="gn tile-num">{{ monthStats().fajr.home | arDigits }}</span>
-      <span class="tile-label">فجر في البيت</span>
-    </div>
-    <div class="tile">
-      <span class="gn tile-num">{{ monthStats().fajr.missed | arDigits }}</span>
-      <span class="tile-label">أيام فاتت — ربنا يعوّضك</span>
+      <span class="gn tile-num">{{ bestStreak() | arDigits }}</span>
+      <span class="tile-label">أطول سلسلة</span>
     </div>
   </div>
 
@@ -86,3 +82,26 @@
     </section>
   }
 </section>
+
+@if (selectedDayDetails(); as detail) {
+  <div class="rf-backdrop" (click)="closeDay()">
+    <div class="rf-sheet" role="dialog" aria-modal="true" [attr.aria-label]="detail.title | arDigits" (click)="$event.stopPropagation()">
+      <div class="rf-sheet-handle" aria-hidden="true"></div>
+      <h2 class="rf-sheet-title">{{ detail.title | arDigits }}</h2>
+      <p class="day-sub">{{ detail.gregorian | arDigits }} · الفجر: {{ detail.fajrLabel }}</p>
+      @if (detail.rows.length > 0) {
+        <ul class="day-list">
+          @for (item of detail.rows; track item.label) {
+            <li>
+              <span>{{ item.label }}</span>
+              <span class="day-val">{{ item.value | arDigits }}</span>
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="day-empty">مفيش تسجيلات محفوظة لليوم ده.</p>
+      }
+      <button type="button" class="rf-sheet-btn" (click)="closeDay()">إغلاق</button>
+    </div>
+  </div>
+}

@@ -5,15 +5,15 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 12px;
   box-sizing: border-box;
-  min-block-size: 100dvh;
-  padding: 48px 20px 28px;
+  max-inline-size: 480px;
+  margin-inline: auto;
+  padding: 20px 16px 24px;
   overflow: hidden;
   overscroll-behavior-y: contain;
 }
 
-/* Faint rosette watermark in the top corner, as on the other screens. */
 .rosette {
   position: absolute;
   inset-block-start: -96px;
@@ -26,32 +26,65 @@
   pointer-events: none;
 }
 
-.head {
+.head, .tools, .progress-row, .controls {
   position: relative;
   display: flex;
   align-items: center;
-  gap: 12px;
+  justify-content: space-between;
+  gap: 8px;
 }
 
-.back {
+.seg-tabs {
   display: flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  inline-size: 44px;
-  block-size: 44px;
+  flex: 1;
+  padding: 3px;
   border-radius: 14px;
   border: 1px solid var(--ln);
   background: var(--sf);
-  color: var(--tx);
-  text-decoration: none;
 }
 
-h1 {
-  margin: 0;
-  font-family: var(--f-head);
-  font-size: var(--fs-h2);
+.seg-tab {
+  flex: 1;
+  min-block-size: 44px;
+  padding-inline: 10px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--tx3);
+  font-size: var(--fs-label);
   font-weight: 600;
+  cursor: pointer;
+
+  &.active {
+    background: var(--gbg);
+    color: var(--ong);
+  }
+}
+
+.tool-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: 48px;
+  block-size: 48px;
+  padding-inline: 10px;
+  border: 1px solid var(--ln);
+  border-radius: 14px;
+  background: var(--sf);
+  color: var(--tx3);
+  font-size: var(--fs-caption);
+  font-weight: 600;
+  cursor: pointer;
+
+  &.active {
+    border-color: var(--gbd);
+    color: var(--gtx);
+  }
+}
+
+.font-btn {
+  font-size: var(--fs-body);
+  font-weight: 700;
 }
 
 .card {
@@ -61,30 +94,14 @@ h1 {
   background: var(--sf);
 }
 
-.empty {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 14px 16px;
-}
-
-.star {
-  flex: none;
-  color: var(--gic);
-}
-
-.empty-text {
-  margin: 0;
-  font-size: var(--fs-label);
-  line-height: 1.8;
-  color: var(--tx3);
-}
-
 .meta {
-  margin: 0;
   font-size: var(--fs-caption);
   color: var(--tx4);
-  text-align: center;
+
+  &.done-tag {
+    color: var(--gtx);
+    font-weight: 600;
+  }
 }
 
 .bar {
@@ -103,7 +120,6 @@ h1 {
 }
 
 .zikr-wrap {
-  position: relative;
   overflow: hidden;
 }
 
@@ -117,16 +133,11 @@ h1 {
   justify-content: center;
   inline-size: var(--icon-btn);
   block-size: var(--icon-btn);
-  padding: 0;
   border: 1px solid var(--ln);
   border-radius: 14px;
   background: var(--sf2);
   color: var(--tx3);
   cursor: pointer;
-
-  &:active {
-    background: var(--hov);
-  }
 }
 
 .zikr {
@@ -134,22 +145,15 @@ h1 {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 14px;
+  gap: 12px;
   inline-size: 100%;
-  min-block-size: 300px;
-  padding: 56px 20px 24px;
-  box-sizing: border-box;
+  min-block-size: 230px;
+  padding: 56px 18px 22px;
   border: 0;
   background: transparent;
   color: var(--tx);
-  font: inherit;
   text-align: center;
   cursor: pointer;
-  touch-action: manipulation;
-
-  &:active {
-    background: var(--hov);
-  }
 }
 
 .zikr-text {
@@ -170,18 +174,83 @@ h1 {
   color: var(--tx4);
 }
 
-.zikr-count {
-  font-size: var(--fs-body);
+.controls {
+  justify-content: center;
+  gap: 20px;
+  padding-block: 4px;
+}
+
+.nav-arrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--icon-btn);
+  block-size: var(--icon-btn);
+  border: 1px solid var(--ln);
+  border-radius: 50%;
+  background: var(--sf);
+  color: var(--tx2);
+  cursor: pointer;
+
+  &:disabled {
+    opacity: 0.35;
+    cursor: default;
+  }
+}
+
+.counter-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  inline-size: 88px;
+  block-size: 88px;
+  border: 2px solid var(--gbd);
+  border-radius: 50%;
+  background: var(--gbg);
+  color: var(--ong);
+  cursor: pointer;
+
+  &.is-done {
+    background: var(--sf);
+    color: var(--gtx);
+  }
+}
+
+.counter-num {
+  font-size: var(--fs-h2);
   font-weight: 700;
-  color: var(--gtx);
+  line-height: 1.1;
+}
+
+.counter-sub {
+  font-size: var(--fs-caption);
+  opacity: 0.9;
+}
+
+.empty {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+}
+
+.star, .done-star {
+  color: var(--gic);
+}
+
+.empty-text {
+  margin: 0;
+  font-size: var(--fs-label);
+  color: var(--tx3);
 }
 
 .finished {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 20px;
-  padding: 32px 20px;
+  gap: 16px;
+  padding: 28px 20px;
   text-align: center;
 }
 
@@ -193,29 +262,30 @@ h1 {
 }
 
 .btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
   inline-size: 100%;
-  block-size: 56px;
-  box-sizing: border-box;
+  block-size: var(--btn-h-lg);
+  border: 0;
   border-radius: 16px;
   background: var(--gbg);
   color: var(--ong);
   font-size: var(--fs-body);
   font-weight: 700;
-  text-decoration: none;
+  cursor: pointer;
 }
 
 .toggle {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 12px;
-  padding: 14px 16px;
+  inline-size: 100%;
+  min-block-size: var(--row-h);
+  padding: 12px 16px;
+  text-align: start;
+  cursor: pointer;
 }
 
 .toggle-text {
-  flex: 1;
   font-size: var(--fs-label);
   font-weight: 600;
 }
@@ -225,18 +295,21 @@ h1 {
   flex: none;
   align-items: center;
   justify-content: center;
-  inline-size: 44px;
-  block-size: 44px;
-  padding: 0;
-  border-radius: 12px;
+  inline-size: var(--check-visual);
+  block-size: var(--check-visual);
+  border-radius: 10px;
   border: 1px solid var(--ln2);
   background: var(--sf2);
-  color: var(--tx);
-  cursor: pointer;
+  color: var(--ong);
 
-  &[aria-pressed='true'] {
+  &.checked {
     border-color: var(--gbd);
     background: var(--gbg);
-    color: var(--ong);
   }
+}
+
+.font-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
 }

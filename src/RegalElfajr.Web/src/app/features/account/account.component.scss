@@ -35,6 +35,13 @@ app-rosette {
   color: var(--tx);
 }
 
+.group-label {
+  margin: 4px 4px -6px;
+  font-size: var(--fs-caption);
+  font-weight: 600;
+  color: var(--tx4);
+}
+
 .card {
   display: flex;
   flex-direction: column;

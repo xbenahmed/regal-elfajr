@@ -5,8 +5,9 @@
 .nav {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  padding-block: 10px calc(18px + env(safe-area-inset-bottom));
-  padding-inline: 8px;
+  min-block-size: var(--nav-h);
+  padding-block: 6px calc(8px + env(safe-area-inset-bottom));
+  padding-inline: 6px;
   background: var(--nav);
   border-block-start: 1px solid var(--ln);
   text-align: center;
@@ -17,9 +18,9 @@ a {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
-  padding-block: 6px;
-  min-block-size: 44px;
+  justify-content: center;
+  gap: 2px;
+  min-block-size: 48px;
   color: var(--tx4);
   text-decoration: none;
 
@@ -27,15 +28,21 @@ a {
     stroke: currentColor;
   }
 
-  .nav-icon {
+  .pill {
     position: relative;
     display: flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 56px;
+    block-size: 32px;
+    border-radius: 999px;
+    transition: background-color 180ms ease;
   }
 
   .dot {
     position: absolute;
-    inset-block-start: -2px;
-    inset-inline-end: -4px;
+    inset-block-start: 3px;
+    inset-inline-end: 10px;
     inline-size: 8px;
     block-size: 8px;
     border-radius: 50%;
@@ -49,5 +56,9 @@ a {
   &.active {
     color: var(--gtx);
     font-weight: 600;
+
+    .pill {
+      background: rgba(var(--g-rgb), 0.14);
+    }
   }
 }

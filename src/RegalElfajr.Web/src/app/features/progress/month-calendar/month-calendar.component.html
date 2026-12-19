@@ -12,15 +12,17 @@
       @if (c.state === 'blank') {
         <span class="cell" aria-hidden="true"></span>
       } @else {
-        <span
-          class="cell"
+        <button
+          type="button"
+          class="cell rf-press"
           role="listitem"
           [class]="c.state"
           [class.today]="c.today"
           [attr.aria-current]="c.today ? 'date' : null"
           [attr.aria-label]="c.label | arDigits"
           [attr.title]="c.label | arDigits"
-        >{{ c.text | arDigits }}</span>
+          (click)="select(c)"
+        >{{ c.text | arDigits }}</button>
       }
     }
   </div>

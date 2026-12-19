@@ -30,6 +30,7 @@ import { ArDigitsPipe } from '../../shared/ar-digits.pipe';
 import { RosetteComponent } from '../../shared/rosette/rosette.component';
 import { ThemeToggleComponent } from '../../shared/theme-toggle/theme-toggle.component';
 import { GroupCardComponent } from './group-card/group-card.component';
+import { GroupTabsComponent } from './group-tabs/group-tabs.component';
 import { GroupTopComponent } from './group-top/group-top.component';
 import { InviteCardComponent } from './invite-card/invite-card.component';
 import { JoinCardComponent } from './join-card/join-card.component';
@@ -52,6 +53,7 @@ interface PendingJoin {
     ArDigitsPipe,
     CreateGroupDialogComponent,
     GroupCardComponent,
+    GroupTabsComponent,
     GroupTopComponent,
     InviteCardComponent,
     JoinCardComponent,

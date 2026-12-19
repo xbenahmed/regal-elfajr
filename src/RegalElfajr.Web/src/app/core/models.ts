@@ -32,6 +32,10 @@ export interface Settings {
   theme: ThemeSetting;
   /** Zikr reading font size in px (18/34, 21/40, 24/46, 28/52). */
   zikrSize: ZikrSizeSetting;
+  /** Automatically advance to the next zikr when count reaches 0 (device-local). */
+  azkarAutoAdvance?: boolean;
+  /** Android vibration feedback on key taps when supported (device-local). */
+  hapticsEnabled?: boolean;
   /** ISO time the app was first opened on this device. */
   firstOpenedAt: string | null;
   /** ISO time onboarding was finished; null until then. */

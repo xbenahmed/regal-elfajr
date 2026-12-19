@@ -15,6 +15,7 @@ import { relativeDay } from '../../core/relative-day';
 import { ArDigitsPipe } from '../../shared/ar-digits.pipe';
 import { RosetteComponent } from '../../shared/rosette/rosette.component';
 import { ThemeToggleComponent } from '../../shared/theme-toggle/theme-toggle.component';
+import { GroupTabsComponent } from '../groups/group-tabs/group-tabs.component';
 import { CongratsCardComponent } from './congrats-card/congrats-card.component';
 import { PodiumComponent } from './podium/podium.component';
 import { RankListComponent } from './rank-list/rank-list.component';
@@ -24,6 +25,7 @@ import { RankListComponent } from './rank-list/rank-list.component';
   imports: [
     ArDigitsPipe,
     CongratsCardComponent,
+    GroupTabsComponent,
     PodiumComponent,
     RankListComponent,
     RosetteComponent,

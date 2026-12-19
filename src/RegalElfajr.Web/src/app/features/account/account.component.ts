@@ -2,6 +2,7 @@ import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { DigitsSetting, ZikrSizeSetting } from '../../core/models';
 import { AuthService } from '../../core/auth.service';
+import { HapticsService } from '../../core/haptics.service';
 import { InstallPromptService } from '../../core/install-prompt.service';
 import { LocalStore } from '../../core/local-store.service';
 import { ThemeService, ThemeSetting } from '../../core/theme.service';
@@ -40,6 +41,7 @@ interface Choice<T extends string | number> {
 })
 export class AccountComponent {
   protected readonly auth = inject(AuthService);
+  protected readonly haptics = inject(HapticsService);
   protected readonly installer = inject(InstallPromptService);
   protected readonly theme = inject(ThemeService);
   protected readonly store = inject(LocalStore);
@@ -78,6 +80,13 @@ export class AccountComponent {
 
   protected setAllowEncouragement(value: boolean): void {
     void this.store.setSetting('allowEncouragement', value);
+  }
+
+  protected setHaptics(value: boolean): void {
+    void this.store.setSetting('hapticsEnabled', value);
+    if (value) {
+      this.haptics.tap();
+    }
   }
 
   protected installApp(): void {

@@ -1,0 +1,48 @@
+/* Shared subtle motion primitives. Global prefers-reduced-motion in styles.scss neutralizes all durations. */
+
+@keyframes rf-check-pop {
+  0% { transform: scale(0.8); opacity: 0.6; }
+  65% { transform: scale(1.08); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+@keyframes rf-counter-bump {
+  0% { transform: scale(1); }
+  45% { transform: scale(0.92); }
+  100% { transform: scale(1); }
+}
+
+@keyframes rf-card-in {
+  from { opacity: 0.4; transform: translateX(12px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes rf-star-pulse {
+  0% { transform: scale(0.75) rotate(-12deg); opacity: 0; }
+  50% { transform: scale(1.08) rotate(4deg); opacity: 1; }
+  100% { transform: scale(1) rotate(0); opacity: 1; }
+}
+
+.rf-press {
+  transition: transform 80ms ease;
+
+  &:active {
+    transform: scale(0.97);
+  }
+}
+
+.rf-check-pop {
+  animation: rf-check-pop 200ms cubic-bezier(0.2, 0.9, 0.3, 1.1);
+}
+
+.rf-counter-bump {
+  animation: rf-counter-bump 160ms ease-out;
+}
+
+.rf-card-in {
+  animation: rf-card-in 220ms ease-out;
+}
+
+.rf-star-pulse {
+  animation: rf-star-pulse 600ms cubic-bezier(0.2, 0.9, 0.3, 1.1);
+}

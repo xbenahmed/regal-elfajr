@@ -15,11 +15,20 @@
     <app-guest-card />
   }
 
-  <app-notification-settings id="notifications" />
+  <h2 class="group-label">الموقع والتحدّيات</h2>
+  <div class="links">
+    <a class="link" routerLink="/start">
+      <span>عدّل تحدّياتي ومحافظتي</span>
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24">
+        <path d="M15 6l-6 6 6 6" />
+      </svg>
+    </a>
+  </div>
 
+  <h2 class="group-label">المظهر والتفاعل</h2>
   <div class="settings">
     <div class="setting">
-      <h2 class="setting-title">المظهر</h2>
+      <h3 class="setting-title">المظهر</h3>
       <div class="segmented" role="radiogroup" aria-label="المظهر">
         @for (choice of themeChoices; track choice.value) {
           <button
@@ -35,7 +44,7 @@
     </div>
 
     <div class="setting">
-      <h2 class="setting-title">الأرقام</h2>
+      <h3 class="setting-title">الأرقام</h3>
       <div class="segmented" role="radiogroup" aria-label="الأرقام">
         @for (choice of digitChoices; track choice.value) {
           <button
@@ -51,7 +60,7 @@
     </div>
 
     <div class="setting">
-      <h2 class="setting-title">حجم خط الذِّكر</h2>
+      <h3 class="setting-title">حجم خط الذِّكر</h3>
       <div class="segmented" role="radiogroup" aria-label="حجم خط الذكر">
         @for (choice of zikrSizeChoices; track choice.value) {
           <button
@@ -66,9 +75,36 @@
       </div>
     </div>
 
-    @if (auth.signedIn()) {
+    @if (haptics.supported) {
       <div class="setting">
-        <h2 class="setting-title">رسائل التشجيع</h2>
+        <h3 class="setting-title">الاهتزاز الخفيف عند الضغط</h3>
+        <div class="segmented" role="radiogroup" aria-label="الاهتزاز الخفيف عند الضغط">
+          <button
+            type="button"
+            role="radio"
+            class="seg"
+            [attr.aria-checked]="store.settings().hapticsEnabled !== false"
+            (click)="setHaptics(true)"
+          >مفعّل</button>
+          <button
+            type="button"
+            role="radio"
+            class="seg"
+            [attr.aria-checked]="store.settings().hapticsEnabled === false"
+            (click)="setHaptics(false)"
+          >موقوف</button>
+        </div>
+      </div>
+    }
+  </div>
+
+  <h2 class="group-label">الإشعارات</h2>
+  <app-notification-settings id="notifications" />
+
+  @if (auth.signedIn()) {
+    <div class="settings">
+      <div class="setting">
+        <h3 class="setting-title">رسائل التشجيع</h3>
         <div class="segmented" role="radiogroup" aria-label="استقبال رسائل التشجيع">
           <button
             type="button"
@@ -86,9 +122,10 @@
           >موقوف</button>
         </div>
       </div>
-    }
-  </div>
+    </div>
+  }
 
+  <h2 class="group-label">التطبيق</h2>
   <div class="links">
     @if (installer.showInstallRow()) {
       <button type="button" class="link link-btn" (click)="installApp()">
@@ -99,6 +136,12 @@
         </svg>
       </button>
     }
+    <a class="link" routerLink="/groups/honor">
+      <span>لوحة الشرف</span>
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24">
+        <path d="M15 6l-6 6 6 6" />
+      </svg>
+    </a>
     @if (isAdmin()) {
       <a class="link" routerLink="/admin">
         <span>لوحة الأدمن</span>
@@ -107,12 +150,6 @@
         </svg>
       </a>
     }
-    <a class="link" routerLink="/start">
-      <span>عدّل تحدّياتي ومحافظتي</span>
-      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24">
-        <path d="M15 6l-6 6 6 6" />
-      </svg>
-    </a>
     <a class="link" routerLink="/about">
       <span>عن التطبيق</span>
       <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24">

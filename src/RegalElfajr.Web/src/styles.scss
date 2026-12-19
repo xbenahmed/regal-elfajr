@@ -1,6 +1,7 @@
 @use 'styles/tokens';
 @use 'styles/sizes';
 @use 'styles/sheets';
+@use 'styles/motion';
 @use 'styles/auth-forms';
 
 /* Fonts: Arabic and Latin subsets only. Amiri and Amiri Quran are imported lazily by the screens that need them. */

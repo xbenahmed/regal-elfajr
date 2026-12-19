@@ -30,12 +30,6 @@ export const routes: Routes = [
     loadComponent: () => import('./features/accepted/accepted.component').then(m => m.AcceptedComponent),
   },
   {
-    path: 'azkar/:period',
-    title: 'الأذكار · رجال الفجر',
-    canMatch: [(_route: unknown, segments: UrlSegment[]) => ['am', 'pm'].includes(segments[1]?.path ?? '')],
-    loadComponent: () => import('./features/azkar/azkar.component').then(m => m.AzkarComponent),
-  },
-  {
     path: 'login',
     title: 'دخول · رجال الفجر',
     canActivate: [guestOnly],
@@ -94,6 +88,17 @@ export const routes: Routes = [
         loadComponent: () => import('./features/today/today.component').then(m => m.TodayComponent),
       },
       {
+        path: 'azkar',
+        title: 'الأذكار · رجال الفجر',
+        loadComponent: () => import('./features/azkar/azkar.component').then(m => m.AzkarComponent),
+      },
+      {
+        path: 'azkar/:period',
+        title: 'الأذكار · رجال الفجر',
+        canMatch: [(_route: unknown, segments: UrlSegment[]) => ['am', 'pm'].includes(segments[1]?.path ?? '')],
+        loadComponent: () => import('./features/azkar/azkar.component').then(m => m.AzkarComponent),
+      },
+      {
         path: 'progress',
         title: 'تقدّمي · رجال الفجر',
         loadComponent: () => import('./features/progress/progress.component').then(m => m.ProgressComponent),
@@ -104,9 +109,14 @@ export const routes: Routes = [
         loadComponent: () => import('./features/groups/groups.component').then(m => m.GroupsComponent),
       },
       {
-        path: 'honor',
+        path: 'groups/honor',
         title: 'لوحة الشرف · رجال الفجر',
         loadComponent: () => import('./features/honor/honor.component').then(m => m.HonorComponent),
+      },
+      {
+        path: 'honor',
+        pathMatch: 'full',
+        redirectTo: 'groups/honor',
       },
       {
         path: 'account',
