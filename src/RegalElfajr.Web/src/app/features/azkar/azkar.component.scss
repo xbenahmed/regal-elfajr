@@ -10,6 +10,7 @@
   min-block-size: 100dvh;
   padding: 48px 20px 28px;
   overflow: hidden;
+  overscroll-behavior-y: contain;
 }
 
 /* Faint rosette watermark in the top corner, as on the other screens. */
@@ -49,7 +50,7 @@
 h1 {
   margin: 0;
   font-family: var(--f-head);
-  font-size: 22px;
+  font-size: var(--fs-h2);
   font-weight: 600;
 }
 
@@ -74,14 +75,14 @@ h1 {
 
 .empty-text {
   margin: 0;
-  font-size: 15px;
+  font-size: var(--fs-label);
   line-height: 1.8;
   color: var(--tx3);
 }
 
 .meta {
   margin: 0;
-  font-size: 13px;
+  font-size: var(--fs-caption);
   color: var(--tx4);
   text-align: center;
 }
@@ -101,6 +102,33 @@ h1 {
   }
 }
 
+.zikr-wrap {
+  position: relative;
+  overflow: hidden;
+}
+
+.copy-btn {
+  position: absolute;
+  inset-block-start: var(--sp-2);
+  inset-inline-end: var(--sp-2);
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--icon-btn);
+  block-size: var(--icon-btn);
+  padding: 0;
+  border: 1px solid var(--ln);
+  border-radius: 14px;
+  background: var(--sf2);
+  color: var(--tx3);
+  cursor: pointer;
+
+  &:active {
+    background: var(--hov);
+  }
+}
+
 .zikr {
   display: flex;
   flex-direction: column;
@@ -109,12 +137,15 @@ h1 {
   gap: 14px;
   inline-size: 100%;
   min-block-size: 300px;
-  padding: 24px 20px;
+  padding: 56px 20px 24px;
   box-sizing: border-box;
+  border: 0;
+  background: transparent;
   color: var(--tx);
   font: inherit;
   text-align: center;
   cursor: pointer;
+  touch-action: manipulation;
 
   &:active {
     background: var(--hov);
@@ -123,8 +154,8 @@ h1 {
 
 .zikr-text {
   font-family: 'Amiri', serif;
-  font-size: 26px;
-  line-height: 2;
+  font-size: var(--fs-zikr);
+  line-height: var(--lh-zikr);
   color: var(--sacred);
   text-wrap: balance;
 }
@@ -135,12 +166,12 @@ h1 {
 }
 
 .zikr-ref {
-  font-size: 12px;
+  font-size: var(--fs-caption);
   color: var(--tx4);
 }
 
 .zikr-count {
-  font-size: 16px;
+  font-size: var(--fs-body);
   font-weight: 700;
   color: var(--gtx);
 }
@@ -157,7 +188,7 @@ h1 {
 .accepted {
   margin: 0;
   font-family: 'Amiri', serif;
-  font-size: 30px;
+  font-size: var(--fs-h1);
   line-height: 1.8;
 }
 
@@ -171,7 +202,7 @@ h1 {
   border-radius: 16px;
   background: var(--gbg);
   color: var(--ong);
-  font-size: 16px;
+  font-size: var(--fs-body);
   font-weight: 700;
   text-decoration: none;
 }
@@ -185,7 +216,7 @@ h1 {
 
 .toggle-text {
   flex: 1;
-  font-size: 15px;
+  font-size: var(--fs-label);
   font-weight: 600;
 }
 

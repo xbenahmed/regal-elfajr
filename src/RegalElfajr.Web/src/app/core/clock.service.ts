@@ -1,5 +1,6 @@
 import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
-import { DateKey, toDateKey } from './dates';
+import { DateKey, dateKeyInZone } from './dates';
+import { userTimeZone } from './time-zone';
 
 const TICK_MS = 30_000;
 
@@ -8,8 +9,8 @@ const TICK_MS = 30_000;
 export class ClockService {
   private readonly nowState = signal(new Date());
   readonly now = this.nowState.asReadonly();
-  /** Today's local date key; changes at midnight. */
-  readonly today = computed<DateKey>(() => toDateKey(this.now()));
+  /** Today's calendar date key in `userTimeZone()`; changes at midnight in that zone. */
+  readonly today = computed<DateKey>(() => dateKeyInZone(this.now(), userTimeZone()));
 
   constructor() {
     const id = setInterval(() => this.tick(), TICK_MS);

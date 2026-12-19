@@ -20,13 +20,13 @@
   padding-block-end: 22px;
   padding-inline: 10px;
   font-family: 'Aref Ruqaa', serif;
-  font-size: 30px;
+  font-size: var(--fs-h1);
   color: var(--gtx);
 }
 
 .brand-tag {
   font-family: var(--f-head);
-  font-size: 12px;
+  font-size: var(--fs-caption);
   color: var(--tx4);
 }
 
@@ -79,7 +79,7 @@
   padding-inline: 8px;
   border: 1px solid var(--ln4);
   border-radius: 999px;
-  font-size: 11px;
+  font-size: var(--fs-caption);
   color: var(--tx2);
 }
 
@@ -123,7 +123,7 @@ app-credit {
   background: var(--gbg);
   color: var(--ong);
   font: inherit;
-  font-size: 14px;
+  font-size: var(--fs-label);
   font-weight: 700;
   text-decoration: none;
   cursor: pointer;

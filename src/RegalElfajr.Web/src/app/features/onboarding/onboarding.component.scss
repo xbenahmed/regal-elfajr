@@ -67,52 +67,16 @@ app-rosette {
 
 .logo {
   font-family: 'Aref Ruqaa', serif;
-  font-size: 22px;
+  font-size: var(--fs-h2);
   color: var(--gtx);
 }
 
-.title,
-.h2,
-.cta {
-  margin: 0;
-  font-family: var(--f-head);
-}
-
-.title {
-  font-size: 30px;
-  font-weight: 700;
-  line-height: 1.3;
-}
-
-.subtitle,
-.sub,
-.note,
-.status {
-  font-size: 13px;
-}
-
-.subtitle {
-  margin: 6px 0 0;
-  font-size: 15px;
-  line-height: 1.6;
-  color: var(--tx3);
-}
-
-.h2 {
-  font-size: 19px;
-  font-weight: 600;
-}
-
-.muted,
-.hint,
-.divider {
-  color: var(--tx5);
-}
-
-.hint,
-.divider {
-  font-size: 12px;
-}
+.title,.h2,.cta{margin:0;font-family:var(--f-head)}
+.title{font-size:var(--fs-h1);font-weight:700;line-height:1.3}
+.sub,.note,.status,.hint,.divider,.row-hint{font-size:var(--fs-caption)}
+.subtitle{margin:6px 0 0;font-size:var(--fs-label);line-height:1.6;color:var(--tx3)}
+.h2{font-size:var(--fs-title);font-weight:600}
+.muted,.hint,.divider{color:var(--tx5)}
 
 .icon {
   flex: none;
@@ -139,59 +103,13 @@ app-rosette {
   stroke-width: 2;
 }
 
-.visually-hidden {
-  position: absolute;
-  inline-size: 1px;
-  block-size: 1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
-}
-
-.control {
-  inline-size: 100%;
-  block-size: 48px;
-  padding-inline: 12px;
-  border: 1px solid var(--ln2);
-  border-radius: 14px;
-  background: var(--sf2);
-  color: var(--tx);
-  font-size: 15px;
-}
-
-.input {
-  block-size: 50px;
-  padding-inline: 14px;
-  font-size: 16px;
-
-  &::placeholder {
-    color: var(--tx6);
-  }
-}
-
-.field,
-.location,
-.challenges,
-.cta-wrap {
-  display: flex;
-  flex-direction: column;
-}
-
-.field,
-.challenges,
-.cta-wrap {
-  gap: 10px;
-}
-
-.field {
-  gap: 8px;
-}
-
-.label {
-  font-size: 14px;
-  font-weight: 500;
-  color: var(--tx2);
-}
+.control,.locate,.row-title,.goal-label,.goal-value,.label,.subtitle{font-size:var(--fs-label)}
+.control{inline-size:100%;block-size:48px;padding-inline:12px;border:1px solid var(--ln2);border-radius:14px;background:var(--sf2);color:var(--tx)}
+.input{block-size:50px;padding-inline:14px;font-size:var(--fs-body);&::placeholder{color:var(--tx5)}}
+.field,.location,.challenges,.cta-wrap{display:flex;flex-direction:column;gap:10px}
+.location{gap:12px;padding:16px}
+.field{gap:8px}
+.label{font-weight:500;color:var(--tx2)}
 
 .card {
   border: 1px solid var(--ln);
@@ -219,7 +137,6 @@ app-rosette {
   border-radius: 14px;
   background: rgba(var(--g-rgb), .08);
   color: var(--hi);
-  font-size: 15px;
   font-weight: 600;
   cursor: pointer;
 
@@ -252,7 +169,6 @@ app-rosette {
 }
 
 .section-head {
-  display: flex;
   align-items: baseline;
 }
 
@@ -279,48 +195,11 @@ app-rosette {
   min-inline-size: 0;
 }
 
-.row-title {
-  font-size: 15px;
-  font-weight: 600;
-}
-
-.row-hint {
-  font-size: 12px;
-  color: var(--tx4);
-}
-
-.badge {
-  inline-size: 38px;
-  block-size: 38px;
-  border-radius: 12px;
-  background: var(--gbg);
-  color: var(--ong);
-}
-
-.switch,
-.step {
-  position: relative;
-  padding: 0;
-  cursor: pointer;
-
-  &::after {
-    content: '';
-    position: absolute;
-  }
-}
-
-.switch {
-  inline-size: 50px;
-  block-size: 30px;
-  border: 0;
-  border-radius: 999px;
-  background: var(--trk2);
-
-  &::after {
-    inset-block: -7px;
-    inset-inline: 0;
-  }
-}
+.row-title{font-weight:600}
+.row-hint{color:var(--tx4)}
+.badge{inline-size:38px;block-size:38px;border-radius:12px;background:var(--gbg);color:var(--ong)}
+.switch,.step{position:relative;padding:0;cursor:pointer;&::after{content:'';position:absolute}}
+.switch{inline-size:50px;block-size:30px;border:0;border-radius:999px;background:var(--trk2);&::after{inset-block:-7px;inset-inline:0}}
 
 .switch--on {
   background: var(--gbg);
@@ -341,10 +220,7 @@ app-rosette {
   }
 }
 
-.goal-label {
-  font-size: 14px;
-  color: var(--tx2);
-}
+.goal-label { color: var(--tx2); }
 
 .step {
   inline-size: 36px;
@@ -353,7 +229,7 @@ app-rosette {
   border-radius: 10px;
   background: var(--sf2);
   color: var(--tx);
-  font-size: 20px;
+  font-size: var(--fs-title);
   line-height: 1;
 
   &::after {
@@ -369,7 +245,6 @@ app-rosette {
 .goal-value {
   min-inline-size: 74px;
   text-align: center;
-  font-size: 15px;
   font-weight: 600;
   white-space: nowrap;
 }
@@ -384,7 +259,7 @@ app-rosette {
   border-radius: 16px;
   background: var(--gbg);
   color: var(--ong);
-  font-size: 20px;
+  font-size: var(--fs-title);
   font-weight: 700;
   cursor: pointer;
 

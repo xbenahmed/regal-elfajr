@@ -23,7 +23,7 @@
   border: 0;
   background: transparent;
   font: inherit;
-  font-size: 15px;
+  font-size: var(--fs-label);
   font-weight: 600;
   color: var(--tx);
   text-align: start;
@@ -49,7 +49,7 @@
 
 .form-error {
   margin: 0;
-  font-size: 14px;
+  font-size: var(--fs-label);
   line-height: 1.6;
   color: var(--misstx);
 }
@@ -61,7 +61,7 @@
   background: var(--gbg);
   color: var(--ong);
   font-family: var(--f-head);
-  font-size: 18px;
+  font-size: var(--fs-title);
   font-weight: 700;
   cursor: pointer;
 
@@ -83,7 +83,7 @@
 
 .confirm-text {
   margin: 0;
-  font-size: 15px;
+  font-size: var(--fs-label);
   line-height: 1.8;
   color: var(--tx);
 }
@@ -100,7 +100,7 @@
   border: 1px solid var(--ln2);
   background: transparent;
   font: inherit;
-  font-size: 15px;
+  font-size: var(--fs-label);
   font-weight: 600;
   color: var(--tx);
   cursor: pointer;

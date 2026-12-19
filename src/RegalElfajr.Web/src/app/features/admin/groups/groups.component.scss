@@ -15,7 +15,7 @@
   h1 {
     margin: 0;
     font-family: var(--f-head);
-    font-size: 30px;
+    font-size: var(--fs-h1);
     font-weight: 700;
     color: var(--tx);
   }
@@ -23,7 +23,7 @@
 
 .desc {
   margin: 4px 0 0;
-  font-size: 14px;
+  font-size: var(--fs-label);
   color: var(--tx4);
 }
 
@@ -37,7 +37,7 @@
   min-block-size: 44px;
   padding-inline: 16px;
   border-radius: 12px;
-  font-size: 14px;
+  font-size: var(--fs-label);
   font-weight: 700;
   cursor: pointer;
 }
@@ -63,7 +63,7 @@
 
 .status {
   margin: 0;
-  font-size: 14px;
+  font-size: var(--fs-label);
   color: var(--tx4);
 }
 
@@ -76,7 +76,7 @@
 
 .ungrouped {
   margin: -6px 0 0;
-  font-size: 13px;
+  font-size: var(--fs-caption);
   color: var(--tx5);
 }
 
@@ -90,7 +90,7 @@
 .table-title {
   margin: 0 0 12px;
   font-family: var(--f-head);
-  font-size: 19px;
+  font-size: var(--fs-title);
   font-weight: 600;
 }
 
@@ -103,7 +103,7 @@
   min-inline-size: 680px;
   border-collapse: separate;
   border-spacing: 0;
-  font-size: 14px;
+  font-size: var(--fs-label);
   text-align: start;
 
   th,
@@ -115,7 +115,7 @@
 
   thead th {
     padding-block: 10px;
-    font-size: 12px;
+    font-size: var(--fs-caption);
     font-weight: 600;
     color: var(--tx5);
   }
@@ -137,7 +137,7 @@
   display: inline-block;
   margin-block-start: 2px;
   font-family: monospace;
-  font-size: 12px;
+  font-size: var(--fs-caption);
   color: var(--tx5);
 }
 
@@ -156,7 +156,7 @@
   border: 1px solid var(--ln2);
   background: var(--sf2);
   color: var(--tx);
-  font-size: 13px;
+  font-size: var(--fs-caption);
   cursor: pointer;
 }
 
@@ -213,7 +213,7 @@
       &::before {
         content: attr(data-label);
         flex: none;
-        font-size: 12px;
+        font-size: var(--fs-caption);
         font-weight: 600;
         color: var(--tx5);
         text-align: start;
@@ -235,7 +235,7 @@
   h2 {
     margin: 0;
     font-family: var(--f-head);
-    font-size: 18px;
+    font-size: var(--fs-title);
     font-weight: 600;
     color: var(--tx);
   }
@@ -243,7 +243,7 @@
   ul {
     margin: 10px 0 0;
     padding-inline-start: 18px;
-    font-size: 14px;
+    font-size: var(--fs-label);
     line-height: 1.9;
     color: var(--tx2);
   }

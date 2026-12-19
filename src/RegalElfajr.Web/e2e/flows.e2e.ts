@@ -54,7 +54,8 @@ test('register, logout, and login validate forms and complete without console er
   await settle(page);
   await expect(page.locator('.email')).toHaveText(email);
   await page.getByRole('button', { name: 'تسجيل الخروج' }).click();
-  await expect(page).toHaveURL(/\/$/);
+  // Onboarded devices skip landing and go straight to /today (A6).
+  await expect(page).toHaveURL(/\/today$/);
 
   await page.goto('/login');
   await settle(page);

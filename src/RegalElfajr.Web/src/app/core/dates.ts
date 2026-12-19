@@ -3,6 +3,8 @@
  * Arithmetic goes through local noon so DST switches (Egypt jumps at midnight) never shift the day.
  */
 
+import { userTimeZone } from './time-zone';
+
 export type DateKey = string;
 
 const DATE_KEY = /^(\d{4})-(\d{2})-(\d{2})$/;
@@ -13,6 +15,18 @@ function pad(n: number): string {
 
 export function toDateKey(date: Date): DateKey {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
+
+/** Calendar day (`YYYY-MM-DD`) of `instant` in the given IANA time zone (defaults to `userTimeZone()`). */
+export function dateKeyInZone(instant: Date, timeZone: string = userTimeZone()): DateKey {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(instant);
+  const get = (type: Intl.DateTimeFormatPartTypes) => parts.find(p => p.type === type)?.value ?? '';
+  return `${get('year')}-${get('month')}-${get('day')}`;
 }
 
 export function isDateKey(value: string): boolean {

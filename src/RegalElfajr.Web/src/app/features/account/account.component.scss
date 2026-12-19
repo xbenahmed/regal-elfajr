@@ -30,7 +30,7 @@ app-rosette {
 .title {
   margin: 0;
   font-family: var(--f-head);
-  font-size: 28px;
+  font-size: var(--fs-h1);
   font-weight: 700;
   color: var(--tx);
 }
@@ -48,14 +48,14 @@ app-rosette {
 .card-title {
   margin: 0;
   font-family: var(--f-head);
-  font-size: 20px;
+  font-size: var(--fs-title);
   font-weight: 700;
   color: var(--tx);
 }
 
 .card-text {
   margin: 0;
-  font-size: 15px;
+  font-size: var(--fs-label);
   line-height: 1.8;
   color: var(--tx3);
 }
@@ -78,7 +78,7 @@ app-rosette {
 
 .setting-title {
   margin: 0;
-  font-size: 15px;
+  font-size: var(--fs-label);
   font-weight: 600;
   color: var(--tx);
 }
@@ -100,7 +100,7 @@ app-rosette {
   border-radius: 10px;
   background: transparent;
   color: var(--tx3);
-  font-size: 15px;
+  font-size: var(--fs-label);
   font-weight: 600;
   cursor: pointer;
 
@@ -126,7 +126,7 @@ app-rosette {
   gap: 12px;
   min-block-size: 52px;
   padding-inline: 16px;
-  font-size: 15px;
+  font-size: var(--fs-label);
   font-weight: 600;
   color: var(--tx);
   text-decoration: none;

@@ -69,6 +69,13 @@ public sealed class ProfileUpdate
     /// <summary>Whether the user accepts anonymous encouragement phrases. Null leaves the saved value unchanged.</summary>
     public bool? AllowEncouragement { get; init; }
 
+    /// <summary>Zikr reading size: <c>18</c>, <c>21</c>, <c>24</c>, or <c>28</c>. Null leaves the saved value unchanged.</summary>
+    [Range(18, 28)]
+    public int? ZikrSize { get; init; }
+
+    /// <summary>When onboarding finished on the device (UTC).</summary>
+    public DateTimeOffset? OnboardedAt { get; init; }
+
     /// <summary>When the device last changed the profile (UTC), compared with the server's profile timestamp.</summary>
     public DateTimeOffset UpdatedAt { get; init; }
 }

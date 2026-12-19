@@ -1,4 +1,5 @@
 @use 'styles/tokens';
+@use 'styles/sizes';
 @use 'styles/auth-forms';
 
 /* Fonts: Arabic and Latin subsets only. Amiri and Amiri Quran are imported lazily by the screens that need them. */
@@ -17,6 +18,7 @@
 html {
   color-scheme: dark;
   -webkit-text-size-adjust: 100%;
+  touch-action: manipulation;
 }
 
 html.light {
@@ -30,10 +32,30 @@ body {
   color: var(--tx);
   font-family: 'IBM Plex Sans Arabic', system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  overscroll-behavior-y: contain;
+}
+
+img, svg {
+  -webkit-user-drag: none;
+}
+
+input, textarea, select, [contenteditable='true'] {
+  user-select: text;
+  -webkit-user-select: text;
+  font-size: max(1rem, var(--fs-body));
+}
+
+button, a, [role='button'], [role='checkbox'], [role='radio'] {
+  touch-action: manipulation;
 }
 
 button, input, select, textarea {
-  font: inherit;
+  font-family: inherit;
   color: inherit;
 }
 
@@ -52,7 +74,7 @@ a:hover {
 
 .field-error {
   margin: 0;
-  font-size: 13px;
+  font-size: var(--fs-caption);
   line-height: 1.5;
   color: var(--misstx);
 }

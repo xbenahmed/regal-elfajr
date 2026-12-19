@@ -2,7 +2,7 @@ import { computed, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRouteSnapshot, Router, RouterStateSnapshot, UrlTree, provideRouter } from '@angular/router';
 import { AuthService } from './auth.service';
-import { adminOnly, guestOnly, passwordChange, signedIn } from './auth.guards';
+import { adminOnly, guestOnly, landingRedirect, passwordChange, signedIn } from './auth.guards';
 import { LocalStore } from './local-store.service';
 
 type Account = { roles: string[]; sessionExpired: boolean; mustChangePassword: boolean } | null;
@@ -11,6 +11,10 @@ type Account = { roles: string[]; sessionExpired: boolean; mustChangePassword: b
 class SlowStore {
   private release!: () => void;
   readonly loaded = new Promise<void>(resolve => (this.release = resolve));
+  onboardedAt: string | null = null;
+  settings(): { onboardedAt: string | null } {
+    return { onboardedAt: this.onboardedAt };
+  }
   open(): void {
     this.release();
   }
@@ -72,5 +76,19 @@ describe('auth guards', () => {
   it('passwordChange forces /account/password after an admin reset', async () => {
     auth.account.set({ roles: [], sessionExpired: false, mustChangePassword: true });
     expect(url(await run(passwordChange))).toBe('/account/password');
+  });
+
+  it('landingRedirect lets a fresh guest see landing', async () => {
+    expect(await run(landingRedirect)).toBe(true);
+  });
+
+  it('landingRedirect sends an onboarded guest straight to /today', async () => {
+    store.onboardedAt = '2026-12-19T10:00:00.000Z';
+    expect(url(await run(landingRedirect))).toBe('/today');
+  });
+
+  it('landingRedirect sends a signed-in user straight to /today even on a fresh device', async () => {
+    auth.account.set({ roles: [], sessionExpired: false, mustChangePassword: false });
+    expect(url(await run(landingRedirect))).toBe('/today');
   });
 });

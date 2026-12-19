@@ -107,6 +107,18 @@ app.UseHttpsRedirection();
 app.UseDefaultFiles();
 app.UseStaticFiles(StaticCacheSetup.FileOptions);
 
+// Missing file-like paths (e.g. /robots.txt, /wp-login.php) miss both static files and the nonfile SPA fallback;
+// return 404 here before auth/fallback policy turns them into 401.
+app.Use(async (ctx, next) =>
+{
+    if (ctx.GetEndpoint() is null)
+    {
+        ctx.Response.StatusCode = StatusCodes.Status404NotFound;
+        return;
+    }
+    await next();
+});
+
 app.UseApiHeaderCheck();
 app.UseRequestTimeouts();
 
@@ -118,7 +130,7 @@ app.MapControllers();
 
 app.MapGet("/api/health", () => Results.Ok(new { status = "ok" })).AllowAnonymous();
 
-// Unknown API routes are a 404, not the SPA's index.html.
+// Unknown API routes return 404, not the SPA's index.html.
 app.MapFallback("/api/{**path}", () => Results.NotFound()).AllowAnonymous();
 app.MapFallbackToFile("index.html", StaticCacheSetup.FileOptions).AllowAnonymous();
 

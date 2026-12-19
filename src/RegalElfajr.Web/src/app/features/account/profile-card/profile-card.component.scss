@@ -41,14 +41,14 @@
 
 .name {
   font-family: var(--f-head);
-  font-size: 18px;
+  font-size: var(--fs-title);
   font-weight: 700;
   color: var(--tx);
   overflow-wrap: anywhere;
 }
 
 .email {
-  font-size: 14px;
+  font-size: var(--fs-label);
   color: var(--tx3);
   overflow-wrap: anywhere;
 }
@@ -59,7 +59,7 @@
   border-radius: 14px;
   border: 1px solid var(--ln2);
   background: transparent;
-  font-size: 15px;
+  font-size: var(--fs-label);
   font-weight: 600;
   color: var(--gtx);
   cursor: pointer;
@@ -78,7 +78,7 @@
 }
 
 .field-label {
-  font-size: 14px;
+  font-size: var(--fs-label);
   font-weight: 500;
   color: var(--tx2);
 }
@@ -93,12 +93,12 @@
   background: var(--sf2);
   color: var(--tx);
   font: inherit;
-  font-size: 16px;
+  font-size: var(--fs-body);
 }
 
 .form-error {
   margin: 0;
-  font-size: 14px;
+  font-size: var(--fs-label);
   line-height: 1.6;
   color: var(--misstx);
 }
@@ -110,7 +110,7 @@
   background: var(--gbg);
   color: var(--ong);
   font-family: var(--f-head);
-  font-size: 18px;
+  font-size: var(--fs-title);
   font-weight: 700;
   cursor: pointer;
 }
@@ -136,13 +136,13 @@
 }
 
 .row-title {
-  font-size: 15px;
+  font-size: var(--fs-label);
   font-weight: 600;
   color: var(--tx);
 }
 
 .row-sub {
-  font-size: 13px;
+  font-size: var(--fs-caption);
   line-height: 1.6;
   color: var(--tx4);
 }
@@ -191,6 +191,6 @@
 
 .sync {
   margin: 0;
-  font-size: 13px;
+  font-size: var(--fs-caption);
   color: var(--tx4);
 }

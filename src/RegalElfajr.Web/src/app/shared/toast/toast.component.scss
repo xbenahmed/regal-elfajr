@@ -18,7 +18,7 @@
 }
 
 .text {
-  font-size: 14px;
+  font-size: var(--fs-label);
   line-height: 1.5;
   color: var(--misstx);
 }
@@ -32,7 +32,7 @@
   background: var(--ban1);
   color: var(--hi);
   font: inherit;
-  font-size: 13px;
+  font-size: var(--fs-caption);
   font-weight: 600;
   cursor: pointer;
 }

@@ -1,5 +1,6 @@
 using System.Collections.Concurrent;
 using System.Diagnostics;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
@@ -255,5 +256,154 @@ public sealed class PushScaleTests
         Assert.Equal(3, remaining.Count);
         Assert.Equal(today.AddDays(-2), remaining[0].CairoDate);
         Assert.Equal(today, remaining[^1].CairoDate);
+    }
+
+    private sealed class ConcurrentTrackingStore(
+        IReadOnlyList<ActiveSubscription> rows,
+        ConcurrentDictionary<(Guid, string, DateOnly), byte> claims) : IPushSubscriptionStore
+    {
+        private int _inFlight;
+        public Task<IReadOnlyList<ActiveSubscription>> LoadActiveAsync(CancellationToken ct) => Task.FromResult(rows);
+        public Task<IReadOnlyList<ActiveSubscription>> LoadBatchAsync(Guid? afterId, int take, CancellationToken ct) =>
+            Task.FromResult<IReadOnlyList<ActiveSubscription>>(
+                rows.Where(s => afterId is null || s.Id.CompareTo(afterId.Value) > 0).OrderBy(s => s.Id).Take(take).ToList());
+
+        public async Task<bool> TryClaimSendAsync(Guid subscriptionId, string prayerKey, DateOnly cairoDate, DateTimeOffset now, CancellationToken ct)
+        {
+            // Mirrors EF Core DbContext: fails loudly if two workers ever share the same scoped store instance.
+            if (Interlocked.Increment(ref _inFlight) > 1)
+            {
+                Interlocked.Decrement(ref _inFlight);
+                throw new InvalidOperationException("A second operation was started on this context instance before a previous operation completed.");
+            }
+            try
+            {
+                await Task.Delay(15, ct);
+                return claims.TryAdd((subscriptionId, prayerKey, cairoDate), 1);
+            }
+            finally
+            {
+                Interlocked.Decrement(ref _inFlight);
+            }
+        }
+
+        public async Task ReleaseClaimAsync(Guid subscriptionId, string prayerKey, DateOnly cairoDate, CancellationToken ct)
+        {
+            await Task.Delay(5, ct);
+            claims.TryRemove((subscriptionId, prayerKey, cairoDate), out _);
+        }
+
+        public Task ApplyAsync(IReadOnlyList<SubscriptionOutcome> outcomes, CancellationToken ct) => Task.CompletedTask;
+    }
+
+    [Fact]
+    public async Task Dispatcher_isolates_store_scope_per_worker_when_twelve_subs_are_due_together()
+    {
+        const int count = 12;
+        var fajr = PrayerCalculator.Compute(new DateOnly(2026, 12, 19), 30.0444, 31.2357).Fajr;
+        var due = fajr.AddMinutes(-30);
+        var subs = Enumerable.Range(0, count).Select(i => new ActiveSubscription(
+            Guid.NewGuid(),
+            new PushTarget($"https://fcm.googleapis.com/concurrent/{i}", "p256dh", "auth"),
+            "cairo", "Africa/Cairo", "ar",
+            new Dictionary<PrayerEnum, int> { [PrayerEnum.Fajr] = 30 },
+            FajrLogReminder: false, FajrLoggedOn: null,
+            LastReminderAt: due.AddHours(-1), FailureCount: 0)).ToList();
+
+        var claims = new ConcurrentDictionary<(Guid, string, DateOnly), byte>();
+        var services = new ServiceCollection();
+        services.AddScoped<IPushSubscriptionStore>(_ => new ConcurrentTrackingStore(subs, claims));
+        services.AddSingleton<IPushSender>(new FakeSender(_ => PushSendStatus.Sent));
+        services.AddSingleton<PrayerDayCache>();
+        services.AddSingleton<TimeProvider>(new FixedTime(due));
+        services.AddSingleton(Options.Create(new PushOptions
+        {
+            PublicKey = "pub", PrivateKey = "priv", Subject = "mailto:t@ex.com",
+            BatchSize = 50, MaxConcurrency = 6, SpreadMinutes = 0, MaxRetries = 0, RetryBaseDelayMs = 0,
+        }));
+        services.AddLogging();
+        services.AddScoped<PushDispatcher>();
+
+        using var provider = services.BuildServiceProvider();
+        await using var scope = provider.CreateAsyncScope();
+        var dispatcher = scope.ServiceProvider.GetRequiredService<PushDispatcher>();
+
+        var firstSent = await dispatcher.TickAsync(default);
+        var secondSent = await dispatcher.TickAsync(default);
+
+        Assert.Equal(count, firstSent);
+        Assert.Equal(count, claims.Count);
+        Assert.Equal(0, secondSent);
+    }
+
+    [Fact]
+    public async Task Dispatcher_handles_twelve_concurrent_due_subs_with_real_ef_dbcontexts()
+    {
+        var dbPath = Path.Combine(Path.GetTempPath(), $"rf-push-conc-{Guid.NewGuid():N}.db");
+        try
+        {
+            var connStr = $"Data Source={dbPath};Cache=Shared;Default Timeout=30";
+            var fajr = PrayerCalculator.Compute(new DateOnly(2026, 12, 19), 30.0444, 31.2357).Fajr;
+            var due = fajr.AddMinutes(-30);
+
+            var services = new ServiceCollection();
+            services.AddDbContext<RegalElfajr.Api.Data.AppDbContext>(o => o.UseSqlite(connStr));
+            services.AddScoped<IPushSubscriptionStore, EfPushSubscriptionStore>();
+            services.AddSingleton<IPushSender>(new FakeSender(_ => PushSendStatus.Sent));
+            services.AddSingleton<PrayerDayCache>();
+            services.AddSingleton<TimeProvider>(new FixedTime(due));
+            services.AddSingleton(Options.Create(new PushOptions
+            {
+                PublicKey = "pub", PrivateKey = "priv", Subject = "mailto:t@ex.com",
+                BatchSize = 50, MaxConcurrency = 6, SpreadMinutes = 0, MaxRetries = 0, RetryBaseDelayMs = 0,
+            }));
+            services.AddLogging();
+            services.AddScoped<PushDispatcher>();
+
+            using var provider = services.BuildServiceProvider();
+            using (var setup = provider.CreateScope())
+            {
+                var db = setup.ServiceProvider.GetRequiredService<RegalElfajr.Api.Data.AppDbContext>();
+                await db.Database.EnsureCreatedAsync();
+                await db.Database.ExecuteSqlRawAsync("PRAGMA journal_mode=WAL;");
+                for (var i = 0; i < 12; i++)
+                {
+                    var ep = $"https://fcm.googleapis.com/ef-conc/{i}";
+                    db.PushSubscriptions.Add(new RegalElfajr.Api.Domain.PushSubscription
+                    {
+                        Id = Guid.NewGuid(),
+                        Endpoint = ep,
+                        EndpointHash = PushSubscriptionService.HashEndpoint(ep),
+                        P256dh = "p",
+                        Auth = "a",
+                        Governorate = "cairo",
+                        TimeZone = "Africa/Cairo",
+                        Digits = "ar",
+                        FajrMinutes = 30,
+                        CreatedAt = due.AddHours(-1),
+                        UpdatedAt = due.AddHours(-1),
+                        LastReminderAt = due.AddHours(-1),
+                    });
+                }
+                await db.SaveChangesAsync();
+            }
+
+            await using var scope = provider.CreateAsyncScope();
+            var dispatcher = scope.ServiceProvider.GetRequiredService<PushDispatcher>();
+            var sent = await dispatcher.TickAsync(default);
+            Assert.Equal(12, sent);
+
+            using var verify = provider.CreateScope();
+            var verifyDb = verify.ServiceProvider.GetRequiredService<RegalElfajr.Api.Data.AppDbContext>();
+            var rows = await Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.ToListAsync(verifyDb.PushSubscriptions);
+            Assert.All(rows, r => Assert.Equal(0, r.FailureCount));
+            Assert.Equal(12, await Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.CountAsync(verifyDb.PushSendLogs));
+        }
+        finally
+        {
+            Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
+            foreach (var f in new[] { dbPath, dbPath + "-wal", dbPath + "-shm" })
+                if (File.Exists(f)) File.Delete(f);
+        }
     }
 }

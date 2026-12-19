@@ -7,7 +7,7 @@
 
 .desc {
   margin: 0;
-  font-size: 14px;
+  font-size: var(--fs-label);
   color: var(--tx3);
 }
 
@@ -37,7 +37,7 @@
   padding-inline: 14px;
   border-radius: 12px;
   font: inherit;
-  font-size: 14px;
+  font-size: var(--fs-label);
   cursor: pointer;
 }
 
@@ -57,7 +57,7 @@
 
 .picker-label,
 .not-final-hint {
-  font-size: 13px;
+  font-size: var(--fs-caption);
   color: var(--tx4);
 }
 
@@ -98,7 +98,7 @@
   border-radius: 999px;
   border: 1px solid var(--ln2);
   background: var(--sf2);
-  font-size: 13px;
+  font-size: var(--fs-caption);
   font-weight: 600;
   color: var(--tx2);
 
@@ -129,7 +129,7 @@
   background: rgba(var(--g-rgb), .12);
   border: 1px solid rgba(var(--g-rgb), .35);
   color: var(--hi);
-  font-size: 14px;
+  font-size: var(--fs-label);
   font-weight: 600;
 }
 
@@ -138,7 +138,7 @@
   padding: 16px 0;
   text-align: center;
   color: var(--tx4);
-  font-size: 14px;
+  font-size: var(--fs-label);
 }
 
 .scroll {
@@ -150,7 +150,7 @@
   min-inline-size: 680px;
   border-collapse: separate;
   border-spacing: 0;
-  font-size: 14px;
+  font-size: var(--fs-label);
 
   th,
   td {
@@ -162,7 +162,7 @@
   }
 
   thead th {
-    font-size: 12px;
+    font-size: var(--fs-caption);
     font-weight: 600;
     color: var(--tx5);
     white-space: nowrap;
@@ -207,7 +207,7 @@
   display: inline-block;
   padding: 2px 9px;
   border-radius: 999px;
-  font-size: 12px;
+  font-size: var(--fs-caption);
   font-weight: 600;
   border: 1px solid var(--ln2);
   background: var(--sf2);
@@ -270,7 +270,7 @@
 
       &::before {
         content: attr(data-label);
-        font-size: 12px;
+        font-size: var(--fs-caption);
         font-weight: 600;
         color: var(--tx5);
       }

@@ -5,6 +5,7 @@ import { formatGregorianShort, weekdayName } from '../../../core/dates';
 import { formatHijri, HijriService } from '../../../core/hijri.service';
 import { LocalStore } from '../../../core/local-store.service';
 import { DAY_EVENT_LABELS, DAY_EVENTS, formatClock, PrayerTimesService } from '../../../core/prayer-times.service';
+import { userTimeZone } from '../../../core/time-zone';
 import { ArDigitsPipe } from '../../../shared/ar-digits.pipe';
 import { RosetteComponent } from '../../../shared/rosette/rosette.component';
 import { StarIconComponent } from '../../../shared/star-icon/star-icon.component';
@@ -28,11 +29,8 @@ export class TodayHeaderComponent {
   /** First letter of the name for the avatar; empty when no name is set (the star shows instead). */
   protected readonly initial = computed(() => this.name().charAt(0));
 
-  /** «صباح النور يا أحمد» (before noon «صباح», after «مساء»); «يا …» only when there is a name. */
-  protected readonly greeting = computed(() => {
-    const base = this.clock.now().getHours() < 12 ? 'صباح النور' : 'مساء النور';
-    return this.name() ? `${base} يا ${this.name()}` : base;
-  });
+  /** «السلام عليكم، أحمد» or «السلام عليكم» when no name is set (no time-based greeting). */
+  protected readonly greeting = computed(() => (this.name() ? `السلام عليكم، ${this.name()}` : 'السلام عليكم'));
 
   /** «الثلاثاء ٦ رجب ١٤٤٨ هـ · ١٥ ديسمبر» (digits are localized in the template). */
   protected readonly dateLine = computed(() => {
@@ -44,7 +42,7 @@ export class TodayHeaderComponent {
   protected readonly countdown = computed(() => {
     const n = this.prayer.nextPrayer();
     const label = DAY_EVENT_LABELS[n.next.key];
-    const at = formatClock(n.next.at);
+    const at = formatClock(n.next.at, userTimeZone());
     const remaining = n.hours > 0 ? `${n.hours} ساعة و${n.minutes} دقايق` : `${n.minutes} دقايق`;
     return {
       label,
@@ -60,10 +58,11 @@ export class TodayHeaderComponent {
   protected readonly cells = computed(() => {
     const times = this.prayer.today();
     const { current, next } = this.prayer.nextPrayer();
+    const tz = userTimeZone();
     return DAY_EVENTS.map(key => ({
       key,
       label: DAY_EVENT_LABELS[key],
-      time: formatClock(times[key]).text,
+      time: formatClock(times[key], tz).text,
       isCurrent: key === current.key,
       isNext: key === next.key,
     }));

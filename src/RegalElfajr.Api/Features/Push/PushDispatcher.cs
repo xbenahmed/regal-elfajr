@@ -11,7 +11,8 @@ public sealed class PushDispatcher(
     PrayerDayCache days,
     TimeProvider time,
     IOptions<PushOptions> options,
-    ILogger<PushDispatcher> log)
+    ILogger<PushDispatcher> log,
+    IServiceScopeFactory? scopes = null)
 {
     /// <summary>Runs one tick and returns how many notifications were sent.</summary>
     public async Task<int> TickAsync(CancellationToken ct)
@@ -69,27 +70,44 @@ public sealed class PushDispatcher(
                         var (sub, plan, zone, gov) = item;
                         var gone = false;
                         var failed = false;
-                        foreach (var reminder in plan.Send)
+                        AsyncServiceScope? workerScope = scopes is null ? null : scopes.CreateAsyncScope();
+                        try
                         {
-                            var prayerKey = reminder.Kind == ReminderKind.FajrLog
-                                ? "fajr_log"
-                                : reminder.Prayer.ToString().ToLowerInvariant();
-                            if (!await store.TryClaimSendAsync(sub.Id, prayerKey, reminder.LocalDate, now, token))
+                            // Each concurrent worker gets its own DI scope (and therefore its own AppDbContext).
+                            var workerStore = workerScope.HasValue
+                                ? workerScope.Value.ServiceProvider.GetRequiredService<IPushSubscriptionStore>()
+                                : store;
+                            foreach (var reminder in plan.Send)
                             {
-                                continue;
-                            }
+                                var prayerKey = reminder.Kind == ReminderKind.FajrLog
+                                    ? "fajr_log"
+                                    : reminder.Prayer.ToString().ToLowerInvariant();
+                                if (!await workerStore.TryClaimSendAsync(sub.Id, prayerKey, reminder.LocalDate, now, token))
+                                {
+                                    continue;
+                                }
 
-                            var copy = ReminderCopy.For(reminder, gov, zone, sub.Digits);
-                            var message = new PushMessage(PushPayload.Build(copy, reminder.Tag), reminder.Ttl, reminder.Tag);
-                            var result = await SendWithRetryAsync(sub.Target, message, maxRetries, baseDelayMs, token);
+                                var copy = ReminderCopy.For(reminder, gov, zone, sub.Digits);
+                                var message = new PushMessage(PushPayload.Build(copy, reminder.Tag), reminder.Ttl, reminder.Tag);
+                                var result = await SendWithRetryAsync(sub.Target, message, maxRetries, baseDelayMs, token);
 
-                            if (result.Status == PushSendStatus.Sent) Interlocked.Increment(ref sent);
-                            else if (result.Status == PushSendStatus.Gone) { gone = true; break; }
-                            else
-                            {
-                                failed = true;
-                                await store.ReleaseClaimAsync(sub.Id, prayerKey, reminder.LocalDate, token);
+                                if (result.Status == PushSendStatus.Sent) Interlocked.Increment(ref sent);
+                                else if (result.Status == PushSendStatus.Gone) { gone = true; break; }
+                                else
+                                {
+                                    failed = true;
+                                    await workerStore.ReleaseClaimAsync(sub.Id, prayerKey, reminder.LocalDate, token);
+                                }
                             }
+                        }
+                        catch (Exception ex) when (!token.IsCancellationRequested)
+                        {
+                            log.LogWarning(ex, "Push worker failed for subscription {SubscriptionId}", sub.Id);
+                            failed = true;
+                        }
+                        finally
+                        {
+                            if (workerScope.HasValue) await workerScope.Value.DisposeAsync();
                         }
 
                         if (gone)

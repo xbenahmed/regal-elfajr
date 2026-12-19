@@ -28,7 +28,7 @@
 .title {
   margin: 0;
   font-family: var(--f-head);
-  font-size: 20px;
+  font-size: var(--fs-title);
   font-weight: 700;
   color: var(--tx);
 }
@@ -36,7 +36,7 @@
 .group,
 .text {
   margin: 0;
-  font-size: 14px;
+  font-size: var(--fs-label);
   line-height: 1.8;
   color: var(--tx3);
 }
@@ -44,7 +44,7 @@
 .code {
   margin: 0;
   font-family: 'IBM Plex Mono', ui-monospace, monospace;
-  font-size: 28px;
+  font-size: var(--fs-h1);
   font-weight: 700;
   letter-spacing: 2px;
   color: var(--hi);
@@ -60,7 +60,7 @@
   min-block-size: 48px;
   padding-inline: 16px;
   border-radius: 14px;
-  font-size: 15px;
+  font-size: var(--fs-label);
   font-weight: 700;
   cursor: pointer;
 

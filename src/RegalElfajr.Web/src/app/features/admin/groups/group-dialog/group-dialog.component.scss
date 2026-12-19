@@ -28,7 +28,7 @@
 .title {
   margin: 0;
   font-family: var(--f-head);
-  font-size: 20px;
+  font-size: var(--fs-title);
   font-weight: 700;
   color: var(--tx);
 }
@@ -41,7 +41,7 @@
 }
 
 .row-title {
-  font-size: 15px;
+  font-size: var(--fs-label);
   font-weight: 600;
   color: var(--tx);
 }
@@ -98,7 +98,7 @@
   min-block-size: 48px;
   padding-inline: 16px;
   border-radius: 14px;
-  font-size: 15px;
+  font-size: var(--fs-label);
   font-weight: 700;
   cursor: pointer;
 
@@ -140,7 +140,7 @@
   border-radius: 10px;
   border: 1px solid var(--ln2);
   background: var(--sf2);
-  font-size: 13px;
+  font-size: var(--fs-caption);
 }
 
 .chip-remove {
@@ -150,7 +150,7 @@
   border-radius: 8px;
   background: transparent;
   color: var(--misstx);
-  font-size: 12px;
+  font-size: var(--fs-caption);
   font-weight: 600;
   cursor: pointer;
 
@@ -184,7 +184,7 @@
 
 .danger-text {
   margin: 0;
-  font-size: 13px;
+  font-size: var(--fs-caption);
   line-height: 1.7;
   color: var(--misstx);
 }

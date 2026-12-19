@@ -42,6 +42,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
             user.Property(u => u.Governorate).HasMaxLength(64);
             user.Property(u => u.AllowEncouragement).HasDefaultValue(true).IsRequired();
             user.Property(u => u.Theme).HasMaxLength(16).HasDefaultValue(AppUser.DefaultTheme).IsRequired();
+            user.Property(u => u.ZikrSize).HasDefaultValue(AppUser.DefaultZikrSize).IsRequired();
             user.Property(u => u.RecoveryCodeHash).HasMaxLength(256);
         });
 

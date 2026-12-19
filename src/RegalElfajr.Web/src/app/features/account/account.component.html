@@ -50,6 +50,22 @@
       </div>
     </div>
 
+    <div class="setting">
+      <h2 class="setting-title">حجم خط الذِّكر</h2>
+      <div class="segmented" role="radiogroup" aria-label="حجم خط الذكر">
+        @for (choice of zikrSizeChoices; track choice.value) {
+          <button
+            type="button"
+            role="radio"
+            class="seg"
+            [attr.aria-checked]="store.settings().zikrSize === choice.value"
+            [attr.dir]="choice.dir"
+            (click)="setZikrSize(choice.value)"
+          >{{ choice.label }}</button>
+        }
+      </div>
+    </div>
+
     @if (auth.signedIn()) {
       <div class="setting">
         <h2 class="setting-title">رسائل التشجيع</h2>
@@ -104,4 +120,6 @@
       </svg>
     </a>
   </div>
+
+  <app-credit variant="footer" />
 </section>

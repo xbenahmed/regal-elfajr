@@ -36,7 +36,7 @@
   inline-size: 28px;
   text-align: center;
   font-family: var(--f-head);
-  font-size: 16px;
+  font-size: var(--fs-body);
   color: var(--tx3);
   flex: none;
 }
@@ -72,7 +72,7 @@
 
 .name {
   flex: 1;
-  font-size: 14px;
+  font-size: var(--fs-label);
   font-weight: 600;
   color: var(--tx);
   min-inline-size: 0;
@@ -89,7 +89,7 @@
 }
 
 .days {
-  font-size: 13px;
+  font-size: var(--fs-caption);
   color: var(--tx3);
   flex: none;
 }
@@ -107,7 +107,7 @@
 
 .note {
   margin: 0;
-  font-size: 13px;
+  font-size: var(--fs-caption);
   line-height: 1.7;
   color: var(--tx4);
   text-align: center;

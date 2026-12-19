@@ -33,26 +33,26 @@
   border-radius: 999px;
   background: rgba(var(--g-rgb), .16);
   color: var(--hi);
-  font-size: 12px;
+  font-size: var(--fs-caption);
   font-weight: 600;
 }
 
 .place {
-  font-size: 13px;
+  font-size: var(--fs-caption);
   color: var(--tx3);
 }
 
 .name {
   margin: 8px 0 0;
   font-family: var(--f-head);
-  font-size: 24px;
+  font-size: var(--fs-h2);
   font-weight: 700;
   color: var(--tx);
 }
 
 .members {
   margin: 4px 0 0;
-  font-size: 13px;
+  font-size: var(--fs-caption);
   color: var(--tx3);
 }
 
@@ -62,7 +62,7 @@
   justify-content: space-between;
   gap: 8px;
   margin-block-start: 14px;
-  font-size: 14px;
+  font-size: var(--fs-label);
   color: var(--tx);
 }
 
@@ -87,7 +87,7 @@
 
 .consent {
   margin: 12px 0 0;
-  font-size: 12px;
+  font-size: var(--fs-caption);
   line-height: 1.7;
   color: var(--tx4);
 }

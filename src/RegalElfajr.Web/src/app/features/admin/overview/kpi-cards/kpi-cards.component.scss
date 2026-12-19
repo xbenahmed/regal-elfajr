@@ -12,18 +12,18 @@
 }
 
 .label {
-  font-size: 13px;
+  font-size: var(--fs-caption);
   color: var(--tx3);
 }
 
 .num {
   margin-block-start: 6px;
   font-family: var(--f-head);
-  font-size: 36px;
+  font-size: var(--fs-display);
   font-weight: 700;
 }
 
 .sub {
-  font-size: 13px;
+  font-size: var(--fs-caption);
   color: var(--tx4);
 }

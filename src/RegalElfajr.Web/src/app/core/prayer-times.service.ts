@@ -5,6 +5,7 @@ import { addDays, fromDateKey } from './dates';
 import { DEFAULT_GOVERNORATE_ID, governorateById } from './governorates';
 import { LocalStore } from './local-store.service';
 import { Settings } from './models';
+import { userTimeZone } from './time-zone';
 
 export const DAY_EVENTS = ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'] as const;
 export type DayEventKey = (typeof DAY_EVENTS)[number];
@@ -58,8 +59,8 @@ export function computeDayTimes(date: Date, at: LatLng): DayTimes {
   return { fajr: t.fajr, sunrise: t.sunrise, dhuhr: t.dhuhr, asr: t.asr, maghrib: t.maghrib, isha: t.isha };
 }
 
-/** Formats an instant as a 12-hour clock in the device zone (Egypt observes DST, so never a fixed offset). */
-export function formatClock(date: Date, timeZone?: string): ClockText {
+/** Formats an instant as a 12-hour clock in `timeZone` (defaults to `userTimeZone()`). */
+export function formatClock(date: Date, timeZone: string = userTimeZone()): ClockText {
   const parts = new Intl.DateTimeFormat('en-US', {
     hour: 'numeric',
     minute: '2-digit',

@@ -6,6 +6,7 @@
 
 .content {
   flex: 1;
+  padding-block-end: calc(var(--nav-h) + env(safe-area-inset-bottom) + var(--sp-4));
 }
 
 app-bottom-nav {

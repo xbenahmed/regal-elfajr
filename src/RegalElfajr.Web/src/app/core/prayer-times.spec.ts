@@ -21,6 +21,8 @@ describe('prayer times (adhan, Egyptian General Authority of Survey, Shafi)', ()
     expect(inCairo(t.sunrise)).toEqual({ text: '6:43', period: 'ص' });
     expect(inCairo(t.asr)).toEqual({ text: '2:38', period: 'م' });
     expect(inCairo(t.dhuhr).period).toBe('ص');
+    // Default time zone helper is Africa/Cairo, so omitting timeZone matches Cairo exactly.
+    expect(formatClock(t.fajr)).toEqual(inCairo(t.fajr));
   });
 
   describe('nextEvent', () => {

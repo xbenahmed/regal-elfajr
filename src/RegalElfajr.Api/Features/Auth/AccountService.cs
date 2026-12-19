@@ -39,6 +39,8 @@ public sealed class AccountService(
             ShowOnLeaderboard = profile.ShowOnLeaderboard!.Value,
             AllowEncouragement = profile.AllowEncouragement ?? true,
             Theme = profile.Theme ?? AppUser.DefaultTheme,
+            ZikrSize = profile.ZikrSize ?? AppUser.DefaultZikrSize,
+            OnboardedAt = profile.OnboardedAt ?? now,
             CreatedAt = now,
             LastSeenAt = now,
             SettingsUpdatedAt = now,

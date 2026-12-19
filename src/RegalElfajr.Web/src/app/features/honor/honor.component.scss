@@ -30,14 +30,14 @@ app-rosette {
 .title {
   margin: 0;
   font-family: var(--f-head);
-  font-size: 28px;
+  font-size: var(--fs-h1);
   font-weight: 700;
   color: var(--tx);
 }
 
 .subtitle {
   margin-block-start: 2px;
-  font-size: 13px;
+  font-size: var(--fs-caption);
   color: var(--tx4);
 }
 
@@ -55,7 +55,7 @@ app-rosette {
   background: var(--sf);
   color: var(--tx3);
   font: inherit;
-  font-size: 13px;
+  font-size: var(--fs-caption);
   font-weight: 600;
   cursor: pointer;
 
@@ -86,7 +86,7 @@ app-rosette {
   background: transparent;
   color: var(--tx3);
   font: inherit;
-  font-size: 14px;
+  font-size: var(--fs-label);
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
@@ -99,7 +99,7 @@ app-rosette {
 
 .status-line,
 .cache-line {
-  font-size: 12px;
+  font-size: var(--fs-caption);
   color: var(--tx4);
   text-align: center;
 }
@@ -110,7 +110,7 @@ app-rosette {
   border-radius: 14px;
   border: 1px solid var(--ln);
   background: var(--sf);
-  font-size: 13px;
+  font-size: var(--fs-caption);
   color: var(--tx2);
   text-align: center;
 
@@ -125,14 +125,14 @@ app-rosette {
   border-radius: 20px;
   border: 1px solid var(--ln);
   background: var(--sf);
-  font-size: 14px;
+  font-size: var(--fs-label);
   color: var(--tx3);
   text-align: center;
 }
 
 .footer-note {
   margin: 0;
-  font-size: 12px;
+  font-size: var(--fs-caption);
   line-height: 1.7;
   color: var(--tx4);
   text-align: center;
@@ -172,14 +172,14 @@ app-rosette {
 .card-title {
   margin: 0;
   font-family: var(--f-head);
-  font-size: 20px;
+  font-size: var(--fs-title);
   font-weight: 700;
   color: var(--tx);
 }
 
 .card-text {
   margin: 0;
-  font-size: 15px;
+  font-size: var(--fs-label);
   line-height: 1.8;
   color: var(--tx3);
 }
@@ -194,7 +194,7 @@ app-rosette {
   border-radius: 16px;
   background: var(--gbg);
   color: var(--ong);
-  font-size: 16px;
+  font-size: var(--fs-body);
   font-weight: 700;
   text-decoration: none;
 }

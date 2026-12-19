@@ -1,10 +1,16 @@
 import { Routes, UrlSegment } from '@angular/router';
-import { adminOnly, guestOnly, passwordChange, signedIn } from './core/auth.guards';
+import { adminOnly, guestOnly, landingRedirect, passwordChange, signedIn } from './core/auth.guards';
 
 export const routes: Routes = [
   {
     path: '',
     pathMatch: 'full',
+    title: 'رجال الفجر',
+    canActivate: [landingRedirect],
+    loadComponent: () => import('./features/landing/landing.component').then(m => m.LandingComponent),
+  },
+  {
+    path: 'welcome',
     title: 'رجال الفجر',
     loadComponent: () => import('./features/landing/landing.component').then(m => m.LandingComponent),
   },

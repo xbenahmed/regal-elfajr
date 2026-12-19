@@ -18,13 +18,13 @@ app-star-icon {
   gap: 10px;
   text-decoration: none;
   color: var(--ftx);
-  font-size: 13px;
+  font-size: var(--fs-caption);
 }
 
 .footer-name {
   font-family: 'Aref Ruqaa', serif;
   font-weight: 700;
-  font-size: 22px;
+  font-size: var(--fs-h2);
   color: var(--fname);
 }
 
@@ -60,7 +60,7 @@ app-star-icon {
   align-items: center;
   justify-content: center;
   gap: 10px;
-  font-size: 13px;
+  font-size: var(--fs-caption);
   color: var(--tx3);
 }
 
@@ -97,7 +97,7 @@ app-star-icon {
   justify-content: center;
   font-family: 'Aref Ruqaa', serif;
   font-weight: 700;
-  font-size: 40px;
+  font-size: var(--fs-display);
   color: var(--fic);
 }
 
@@ -105,12 +105,12 @@ app-star-icon {
   margin-block-start: 8px;
   font-family: 'Aref Ruqaa', serif;
   font-weight: 700;
-  font-size: 36px;
+  font-size: var(--fs-display);
   line-height: 1.35;
 }
 
 .role {
-  font-size: 14px;
+  font-size: var(--fs-label);
   color: var(--tx3);
 }
 
@@ -125,7 +125,7 @@ app-star-icon {
   align-items: center;
   justify-content: center;
   gap: 10px;
-  font-size: 16px;
+  font-size: var(--fs-body);
   font-weight: 700;
 
   svg {
@@ -139,14 +139,14 @@ app-star-icon {
 
 .handle {
   margin-block-start: 8px;
-  font-size: 13px;
+  font-size: var(--fs-caption);
   color: var(--tx4);
 }
 
 .dua {
   margin-block: 14px 0;
   font-family: 'Amiri', serif;
-  font-size: 20px;
+  font-size: var(--fs-title);
   color: var(--sacred);
   text-wrap: balance;
 }
@@ -156,7 +156,7 @@ app-star-icon {
   padding-block: 18px 0;
   padding-inline: 12px;
   border-block-start: 1px solid var(--ln);
-  font-size: 12px;
+  font-size: var(--fs-caption);
   color: var(--tx5);
 }
 
@@ -165,7 +165,7 @@ app-star-icon {
   margin-block-start: 2px;
   font-family: 'Aref Ruqaa', serif;
   font-weight: 700;
-  font-size: 22px;
+  font-size: var(--fs-h2);
   color: var(--gtx);
   text-decoration: none;
 
@@ -177,5 +177,5 @@ app-star-icon {
 .sidebar-handle {
   display: block;
   text-align: end;
-  color: var(--tx6);
+  color: var(--tx5);
 }

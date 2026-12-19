@@ -14,13 +14,13 @@
 .title {
   margin: 0;
   font-family: var(--f-head);
-  font-size: 20px;
+  font-size: var(--fs-title);
   font-weight: 700;
 }
 
 .text {
   margin: 8px 0 0;
-  font-size: 14px;
+  font-size: var(--fs-label);
   line-height: 1.7;
   color: var(--tx2);
 }
@@ -34,20 +34,20 @@
 }
 
 .preview-label {
-  font-size: 12px;
+  font-size: var(--fs-caption);
   color: var(--tx4);
 }
 
 .preview-body {
   margin: 4px 0 0;
-  font-size: 13px;
+  font-size: var(--fs-caption);
   line-height: 1.7;
   color: var(--tx);
 }
 
 .error {
   margin: 10px 0 0;
-  font-size: 13px;
+  font-size: var(--fs-caption);
   color: var(--misstx);
 }
 
@@ -63,7 +63,7 @@
   min-block-size: 44px;
   border-radius: 12px;
   font: inherit;
-  font-size: 14px;
+  font-size: var(--fs-label);
   font-weight: 700;
   cursor: pointer;
 

@@ -19,6 +19,8 @@ public static class ProfileMapper
             ShowOnLeaderboard = user.ShowOnLeaderboard,
             AllowEncouragement = user.AllowEncouragement,
             Theme = user.Theme,
+            ZikrSize = user.ZikrSize,
+            OnboardedAt = user.OnboardedAt,
             UpdatedAt = user.SettingsUpdatedAt,
         };
     }

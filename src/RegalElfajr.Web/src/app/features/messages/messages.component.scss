@@ -29,7 +29,7 @@ app-rosette {
 .title {
   margin: 0;
   font-family: var(--f-head);
-  font-size: 28px;
+  font-size: var(--fs-h1);
   font-weight: 700;
   color: var(--tx);
 }
@@ -73,7 +73,7 @@ app-rosette {
 }
 
 .meta {
-  font-size: 12px;
+  font-size: var(--fs-caption);
   line-height: 1.6;
   color: var(--tx4);
 }
@@ -89,14 +89,14 @@ app-rosette {
 }
 
 .msg-title {
-  font-size: 15px;
+  font-size: var(--fs-label);
   font-weight: 700;
   color: var(--tx);
 }
 
 .msg-body {
   margin: 0;
-  font-size: 14px;
+  font-size: var(--fs-label);
   line-height: 1.7;
   white-space: pre-line;
   overflow-wrap: anywhere;
@@ -110,6 +110,6 @@ app-rosette {
   border: 1px solid var(--ln);
   background: var(--sf);
   text-align: center;
-  font-size: 15px;
+  font-size: var(--fs-label);
   color: var(--tx3);
 }

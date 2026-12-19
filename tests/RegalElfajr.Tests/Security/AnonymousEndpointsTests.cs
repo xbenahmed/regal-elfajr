@@ -62,4 +62,37 @@ public class AnonymousEndpointsTests
         Assert.NotEmpty(groupEndpoints);
         Assert.All(groupEndpoints, e => Assert.Null(e.Metadata.GetMetadata<IAllowAnonymous>()));
     }
+
+    [Theory]
+    [InlineData("/robots.txt")]
+    [InlineData("/wp-login.php")]
+    [InlineData("/api/does-not-exist")]
+    public async Task Unknown_paths_return_404_instead_of_401(string path)
+    {
+        using var factory = new ApiFactory();
+        factory.EnsureDatabase();
+        using var client = factory.CreateApiClient();
+        var res = await client.GetAsync(path);
+        Assert.Equal(System.Net.HttpStatusCode.NotFound, res.StatusCode);
+    }
+
+    [Fact]
+    public async Task Protected_api_endpoint_still_returns_401_anonymously()
+    {
+        using var factory = new ApiFactory();
+        factory.EnsureDatabase();
+        using var client = factory.CreateApiClient();
+        var res = await client.GetAsync("/api/groups/mine");
+        Assert.Equal(System.Net.HttpStatusCode.Unauthorized, res.StatusCode);
+    }
+
+    [Fact]
+    public async Task Spa_route_returns_200_html_or_is_mapped_to_index_html()
+    {
+        using var factory = new ApiFactory();
+        var endpoints = factory.Services.GetRequiredService<EndpointDataSource>().Endpoints.OfType<RouteEndpoint>().ToList();
+        var spaFallback = endpoints.FirstOrDefault(e => e.RoutePattern.RawText == "{*path:nonfile}");
+        Assert.NotNull(spaFallback);
+        Assert.NotNull(spaFallback.Metadata.GetMetadata<IAllowAnonymous>());
+    }
 }

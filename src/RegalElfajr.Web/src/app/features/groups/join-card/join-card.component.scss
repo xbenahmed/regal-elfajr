@@ -8,7 +8,7 @@
 
 .title {
   margin: 0;
-  font-size: 14px;
+  font-size: var(--fs-label);
   font-weight: 600;
   color: var(--tx);
 }
@@ -28,7 +28,7 @@
   border-radius: 12px;
   background: var(--sf2);
   color: var(--tx);
-  font-size: 15px;
+  font-size: var(--fs-label);
   text-align: center;
 }
 
@@ -39,7 +39,7 @@
   border-radius: 12px;
   background: transparent;
   color: var(--hi);
-  font-size: 14px;
+  font-size: var(--fs-label);
   font-weight: 700;
   cursor: pointer;
 
@@ -51,7 +51,7 @@
 
 .hint {
   margin: 8px 0 0;
-  font-size: 12px;
+  font-size: var(--fs-caption);
   color: var(--tx4);
 }
 

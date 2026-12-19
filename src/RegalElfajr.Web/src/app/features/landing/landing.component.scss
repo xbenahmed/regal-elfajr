@@ -72,7 +72,7 @@
   border: 1px solid var(--ln2);
   border-radius: 999px;
   background: var(--glass5);
-  font-size: 13px;
+  font-size: var(--fs-caption);
   color: var(--tx2);
 }
 
@@ -104,7 +104,7 @@
 
 .tagline {
   margin: 6px 0 0;
-  font-size: 16px;
+  font-size: var(--fs-body);
   color: var(--tx2b);
 }
 
@@ -120,14 +120,14 @@
 .text {
   margin: 0;
   font-family: 'Amiri Quran', 'Amiri', serif;
-  font-size: 21px;
+  font-size: var(--fs-h2);
   line-height: 2.1;
   color: var(--hi);
 }
 
 .reference {
   margin: 4px 0 0;
-  font-size: 13px;
+  font-size: var(--fs-caption);
   color: var(--tx4);
 }
 
@@ -146,7 +146,7 @@
   align-items: center;
   gap: 8px;
   margin: 18px 0 0;
-  font-size: 14px;
+  font-size: var(--fs-label);
   color: var(--tx2);
 
   .icon {
@@ -188,7 +188,7 @@
   block-size: 56px;
   background: var(--gbg);
   color: var(--ong);
-  font-size: 21px;
+  font-size: var(--fs-h2);
   font-weight: 700;
   box-shadow: 0 8px 28px rgba(var(--g-rgb), .28);
 
@@ -209,7 +209,7 @@
   border-radius: 14px;
   background: var(--glass3);
   color: var(--tx);
-  font-size: 15px;
+  font-size: var(--fs-label);
   font-weight: 500;
 
   &:hover {
@@ -222,7 +222,7 @@
   align-items: center;
   gap: 6px;
   margin: 14px 0 0;
-  font-size: 13px;
+  font-size: var(--fs-caption);
   color: var(--tx3);
 
   .icon {

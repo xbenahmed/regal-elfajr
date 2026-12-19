@@ -12,7 +12,7 @@
 .title {
   margin: 0;
   font-family: var(--f-head);
-  font-size: 20px;
+  font-size: var(--fs-title);
   font-weight: 600;
 
   app-star-icon {
@@ -24,7 +24,7 @@
 
 .count,
 .sub {
-  font-size: 12px;
+  font-size: var(--fs-caption);
   color: var(--tx4);
 }
 
@@ -64,7 +64,7 @@ svg {
 }
 
 .name {
-  font-size: 15px;
+  font-size: var(--fs-label);
   font-weight: 600;
 }
 
@@ -73,7 +73,7 @@ svg {
 }
 
 .link {
-  font-size: 12px;
+  font-size: var(--fs-caption);
   color: var(--gtx);
   text-decoration: none;
 
@@ -123,7 +123,7 @@ svg {
   border-radius: 12px;
   background: var(--sf2);
   color: var(--tx);
-  font-size: 20px;
+  font-size: var(--fs-title);
   line-height: 1;
 
   svg {
@@ -166,7 +166,7 @@ svg {
   background: none;
   color: var(--tx4);
   font: inherit;
-  font-size: 12px;
+  font-size: var(--fs-caption);
 
   &:enabled {
     cursor: pointer;

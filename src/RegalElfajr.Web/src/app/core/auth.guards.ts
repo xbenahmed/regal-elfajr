@@ -6,6 +6,15 @@ import { LocalStore } from './local-store.service';
 // Every guard resolves its dependencies BEFORE the first `await`: the injection context exists only while the guard
 // runs synchronously, so an `inject()` after `await` throws NG0203 (Mohamed's Chrome test, 2026-12-16).
 
+/** Returning or signed-in users go straight to `/today` instead of seeing the landing screen again. */
+export const landingRedirect: CanActivateFn = async () => {
+  const store = inject(LocalStore);
+  const auth = inject(AuthService);
+  const router = inject(Router);
+  await store.loaded;
+  return store.settings().onboardedAt !== null || auth.signedIn() ? router.createUrlTree(['/today']) : true;
+};
+
 /** Login, register and recover are for guests. A signed-in user goes to «حسابي» instead. */
 export const guestOnly: CanActivateFn = async () => {
   const store = inject(LocalStore);

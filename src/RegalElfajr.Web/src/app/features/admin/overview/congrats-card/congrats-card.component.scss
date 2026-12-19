@@ -18,7 +18,7 @@
 .title {
   margin: 0;
   font-family: var(--f-head);
-  font-size: 18px;
+  font-size: var(--fs-title);
   font-weight: 600;
   color: var(--hi);
 }
@@ -26,7 +26,7 @@
 .body,
 .hint {
   margin: 6px 0 0;
-  font-size: 13px;
+  font-size: var(--fs-caption);
   line-height: 1.7;
   color: var(--tx3);
 }
@@ -39,11 +39,11 @@
   margin-block-start: 10px;
   display: flex;
   gap: 16px;
-  font-size: 13px;
+  font-size: var(--fs-caption);
   color: var(--tx2);
 
   b {
-    font-size: 18px;
+    font-size: var(--fs-title);
     color: var(--tx);
   }
 }
@@ -51,7 +51,7 @@
 .link {
   display: inline-block;
   margin-block-start: 10px;
-  font-size: 14px;
+  font-size: var(--fs-label);
   font-weight: 600;
   color: var(--gtx);
   text-decoration: none;

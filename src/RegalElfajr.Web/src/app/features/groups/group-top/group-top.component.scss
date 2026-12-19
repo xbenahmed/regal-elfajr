@@ -21,7 +21,7 @@
 .title {
   margin: 0;
   font-family: var(--f-head);
-  font-size: 17px;
+  font-size: var(--fs-body-lg);
   font-weight: 600;
   color: var(--tx);
 }
@@ -35,7 +35,7 @@
 }
 
 .sub {
-  font-size: 12px;
+  font-size: var(--fs-caption);
   color: var(--tx4);
 }
 
@@ -56,14 +56,14 @@
   inline-size: 24px;
   text-align: center;
   font-family: var(--f-head);
-  font-size: 15px;
+  font-size: var(--fs-label);
   color: var(--tx3);
   flex: none;
 }
 
 .name {
   flex: 1;
-  font-size: 14px;
+  font-size: var(--fs-label);
   font-weight: 600;
   color: var(--tx);
   min-inline-size: 0;
@@ -71,7 +71,7 @@
 }
 
 .days {
-  font-size: 13px;
+  font-size: var(--fs-caption);
   color: var(--hi);
   flex: none;
 }
@@ -83,7 +83,7 @@
   border: 1px solid var(--ln);
   background: var(--sf2);
   color: var(--gtx);
-  font-size: 12px;
+  font-size: var(--fs-caption);
   font-weight: 600;
   cursor: pointer;
 }
@@ -96,7 +96,7 @@
 
 .picker-title {
   margin: 0 0 8px;
-  font-size: 13px;
+  font-size: var(--fs-caption);
   font-weight: 600;
   color: var(--tx);
 }
@@ -113,7 +113,7 @@
   border: 1px solid var(--ln);
   background: var(--sf);
   color: var(--tx);
-  font-size: 13px;
+  font-size: var(--fs-caption);
   cursor: pointer;
 }
 
@@ -123,7 +123,7 @@
   border: 0;
   background: transparent;
   color: var(--tx4);
-  font-size: 12px;
+  font-size: var(--fs-caption);
   cursor: pointer;
 }
 
@@ -131,7 +131,7 @@
   margin: 0;
   padding: 12px 14px;
   border-block-start: 1px solid var(--ln);
-  font-size: 13px;
+  font-size: var(--fs-caption);
   color: var(--tx4);
 }
 
@@ -139,7 +139,7 @@
   display: block;
   padding: 10px 14px;
   border-block-start: 1px solid var(--ln);
-  font-size: 13px;
+  font-size: var(--fs-caption);
   font-weight: 600;
   color: var(--gtx);
   text-decoration: none;

@@ -4,6 +4,7 @@ import { ClockService } from '../../core/clock.service';
 import { HabitKey } from '../../core/habits';
 import { LocalStore } from '../../core/local-store.service';
 import { Zikr, azkar, sacred } from '../../core/sacred-texts';
+import { ToastService } from '../../core/toast.service';
 import { ArDigitsPipe } from '../../shared/ar-digits.pipe';
 import { StarIconComponent } from '../../shared/star-icon/star-icon.component';
 import { zikrSegments } from './azkar-display';
@@ -19,6 +20,9 @@ export class AzkarComponent {
   private readonly route = inject(ActivatedRoute);
   private readonly store = inject(LocalStore);
   private readonly clock = inject(ClockService);
+  private readonly toast = inject(ToastService);
+
+  readonly canCopy = typeof navigator !== 'undefined' && typeof navigator.clipboard?.writeText === 'function';
 
   private readonly period: 'am' | 'pm' = this.route.snapshot.paramMap.get('period') === 'pm' ? 'pm' : 'am';
 
@@ -77,6 +81,22 @@ export class AzkarComponent {
     } else {
       this.finished.set(true);
       void this.store.setLog(this.clock.today(), this.habit, 1);
+    }
+  }
+
+  /** Copies the current zikr text and reference without advancing the counter. */
+  async copy(event: Event): Promise<void> {
+    event.stopPropagation();
+    const zikr = this.current();
+    if (!zikr || !this.canCopy) {
+      return;
+    }
+    const text = zikr.reference ? `${zikr.text}\n— ${zikr.reference}` : zikr.text;
+    try {
+      await navigator.clipboard.writeText(text);
+      this.toast.show('اتنسخ', 2000);
+    } catch {
+      this.toast.show('تعذّر النسخ', 2000);
     }
   }
 

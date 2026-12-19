@@ -168,6 +168,8 @@ public sealed class LogSyncService(
             EnabledHabits = update.EnabledHabits, QuranGoal = update.QuranGoal, ShowOnLeaderboard = update.ShowOnLeaderboard,
             Theme = update.Theme,
             AllowEncouragement = update.AllowEncouragement,
+            ZikrSize = update.ZikrSize,
+            OnboardedAt = update.OnboardedAt,
         };
         if (!ProfileRules.IsValid(input)) return true;
 
@@ -181,6 +183,8 @@ public sealed class LogSyncService(
         user.ShowOnLeaderboard = input.ShowOnLeaderboard!.Value;
         if (input.Theme is not null) user.Theme = input.Theme;
         if (input.AllowEncouragement is not null) user.AllowEncouragement = input.AllowEncouragement.Value;
+        if (input.ZikrSize is not null) user.ZikrSize = input.ZikrSize.Value;
+        if (input.OnboardedAt is not null && user.OnboardedAt is null) user.OnboardedAt = input.OnboardedAt.Value;
         user.SettingsUpdatedAt = stamp;
 
         var habits = await db.UserHabits.Where(h => h.UserId == user.Id).ToListAsync(ct);

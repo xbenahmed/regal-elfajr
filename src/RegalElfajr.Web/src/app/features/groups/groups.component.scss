@@ -40,21 +40,20 @@ svg {
   color: var(--tx);
 }
 
-.title { font-size: 28px; }
-.card-title { font-size: 20px; }
+.title { font-size: var(--fs-h1); }
+.card-title,
 .empty-title,
-.dialog-title { font-size: 18px; }
+.dialog-title { font-size: var(--fs-title); }
 
 .card-text,
 .empty-text,
 .dialog-text {
   margin: 0;
-  font-size: 14px;
+  font-size: var(--fs-label);
   line-height: 1.8;
   color: var(--tx3);
 }
 
-.card-text { font-size: 15px; }
 .dialog-text { margin-block-start: 8px; }
 
 .messages,
@@ -94,6 +93,16 @@ svg {
   cursor: pointer;
 }
 
+.add,
+.joined,
+.messages,
+.tab,
+.latest-title,
+.leave {
+  font-size: var(--fs-label);
+  font-weight: 600;
+}
+
 .add {
   display: flex;
   align-items: center;
@@ -104,8 +113,6 @@ svg {
   border: 1px solid var(--ln2);
   background: var(--sf);
   color: var(--tx);
-  font-size: 14px;
-  font-weight: 600;
 }
 
 .add--primary {
@@ -118,7 +125,7 @@ svg {
 .empty-cta { margin: 14px auto 0; }
 
 .plus {
-  font-size: 18px;
+  font-size: var(--fs-title);
   color: var(--gtx);
 }
 
@@ -129,8 +136,6 @@ svg {
   border: 1px solid var(--gbd);
   background: rgba(var(--g-rgb), .1);
   color: var(--hi);
-  font-size: 14px;
-  font-weight: 600;
 }
 
 .messages {
@@ -140,8 +145,6 @@ svg {
   min-block-size: 56px;
   padding: 14px 16px;
   color: var(--tx);
-  font-size: 15px;
-  font-weight: 600;
   text-decoration: none;
 }
 
@@ -151,7 +154,7 @@ svg {
   border-radius: 999px;
   background: rgba(var(--g-rgb), .16);
   color: var(--hi);
-  font-size: 12px;
+  font-size: var(--fs-caption);
   font-weight: 600;
 }
 
@@ -171,8 +174,6 @@ svg {
   border: 1px solid var(--ln2);
   background: var(--sf);
   color: var(--tx2);
-  font-size: 14px;
-  font-weight: 600;
 }
 
 .tab.active {
@@ -198,20 +199,18 @@ svg {
 
 .latest-meta {
   margin: 0;
-  font-size: 12px;
+  font-size: var(--fs-caption);
   color: var(--tx4);
 }
 
 .latest-title {
   margin: 0;
-  font-size: 14px;
-  font-weight: 600;
   color: var(--tx);
 }
 
 .latest-text {
   margin: 0;
-  font-size: 14px;
+  font-size: var(--fs-label);
   line-height: 1.7;
   color: var(--tx);
   white-space: pre-line;
@@ -224,7 +223,7 @@ svg {
   align-items: center;
   min-block-size: 44px;
   color: var(--gtx);
-  font-size: 13px;
+  font-size: var(--fs-caption);
   font-weight: 600;
   text-decoration: none;
 }
@@ -236,8 +235,6 @@ svg {
   border: 0;
   background: transparent;
   color: var(--misstx);
-  font-size: 14px;
-  font-weight: 600;
 }
 
 .empty {
@@ -257,7 +254,7 @@ svg {
 
 .dialog-error {
   margin: 12px 0 0;
-  font-size: 13px;
+  font-size: var(--fs-caption);
   color: var(--misstx);
 }
 
@@ -270,7 +267,7 @@ svg {
     flex: 1;
     min-block-size: 48px;
     border-radius: 16px;
-    font-size: 15px;
+    font-size: var(--fs-label);
     font-weight: 700;
   }
 }
@@ -317,7 +314,7 @@ svg {
   border-radius: 16px;
   background: var(--gbg);
   color: var(--ong);
-  font-size: 16px;
+  font-size: var(--fs-body);
   font-weight: 700;
   text-decoration: none;
 }

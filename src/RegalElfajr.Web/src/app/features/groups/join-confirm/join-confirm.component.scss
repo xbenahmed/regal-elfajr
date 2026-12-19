@@ -9,7 +9,7 @@
 .heading {
   margin: 0;
   font-family: var(--f-head);
-  font-size: 20px;
+  font-size: var(--fs-title);
   font-weight: 700;
   line-height: 1.5;
   color: var(--tx);
@@ -22,13 +22,13 @@
 .meta,
 .admins {
   margin: 4px 0 0;
-  font-size: 13px;
+  font-size: var(--fs-caption);
   color: var(--tx3);
 }
 
 .note {
   margin: 12px 0 0;
-  font-size: 14px;
+  font-size: var(--fs-label);
   line-height: 1.7;
   color: var(--tx2);
 }
@@ -57,7 +57,7 @@
   background: var(--gbg);
   color: var(--ong);
   font-family: var(--f-head);
-  font-size: 18px;
+  font-size: var(--fs-title);
   font-weight: 700;
 
   &:disabled {
@@ -71,6 +71,6 @@
   border: 1px solid var(--ln2);
   background: transparent;
   color: var(--tx2);
-  font-size: 15px;
+  font-size: var(--fs-label);
   font-weight: 600;
 }

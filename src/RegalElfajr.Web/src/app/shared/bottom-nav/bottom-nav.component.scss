@@ -10,7 +10,7 @@
   background: var(--nav);
   border-block-start: 1px solid var(--ln);
   text-align: center;
-  font-size: 12px;
+  font-size: var(--fs-caption);
 }
 
 a {

@@ -33,4 +33,11 @@ describe('sacred texts', () => {
       expect(raw.reviewed).toBe(false);
     }
   });
+
+  it('sets hisn-83-am and hisn-83-pm repeat count to 7', () => {
+    const am83 = azkar('am').find(z => z.id === 'hisn-83-am');
+    const pm83 = azkar('pm').find(z => z.id === 'hisn-83-pm');
+    expect(am83?.repeat).toBe(7);
+    expect(pm83?.repeat).toBe(7);
+  });
 });

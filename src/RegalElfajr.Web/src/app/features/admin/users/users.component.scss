@@ -28,7 +28,7 @@
   background: transparent;
   color: var(--tx3);
   font: inherit;
-  font-size: 13px;
+  font-size: var(--fs-caption);
   cursor: pointer;
 
   &.on {
@@ -59,7 +59,7 @@
 }
 
 .pager-info {
-  font-size: 14px;
+  font-size: var(--fs-label);
   color: var(--tx3);
 }
 
@@ -72,7 +72,7 @@
   background: var(--sf2);
   color: var(--tx);
   font: inherit;
-  font-size: 14px;
+  font-size: var(--fs-label);
   cursor: pointer;
 
   &:disabled {

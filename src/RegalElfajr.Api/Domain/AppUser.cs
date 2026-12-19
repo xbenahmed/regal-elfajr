@@ -6,6 +6,7 @@ public class AppUser : IdentityUser<Guid>
 {
     public const int DisplayNameMaxLength = 40;
     public const string DefaultTheme = "light";
+    public const int DefaultZikrSize = 21;
 
     public string DisplayName { get; set; } = string.Empty;
 
@@ -33,6 +34,12 @@ public class AppUser : IdentityUser<Guid>
 
     /// <summary>Theme choice synced across the user's devices (<c>light</c>, <c>dark</c>, or <c>system</c>).</summary>
     public string Theme { get; set; } = DefaultTheme;
+
+    /// <summary>Zikr reading size in px (<c>18</c>, <c>21</c>, <c>24</c>, or <c>28</c>), synced across devices.</summary>
+    public int ZikrSize { get; set; } = DefaultZikrSize;
+
+    /// <summary>When the user finished onboarding; lets new devices skip the landing screen.</summary>
+    public DateTimeOffset? OnboardedAt { get; set; }
 
     /// <summary>One-way hash of the recovery code shown once after registration.</summary>
     public string? RecoveryCodeHash { get; set; }

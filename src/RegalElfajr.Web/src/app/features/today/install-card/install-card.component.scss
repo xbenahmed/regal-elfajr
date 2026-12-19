@@ -26,13 +26,13 @@
 }
 
 .install__title {
-  font-size: 14px;
+  font-size: var(--fs-label);
   font-weight: 600;
 }
 
 .install__text {
   margin-block: 2px 0;
-  font-size: 13px;
+  font-size: var(--fs-caption);
   line-height: 1.6;
   color: var(--tx3);
 }
@@ -50,7 +50,7 @@
   background: var(--gbg);
   color: var(--ong);
   font: inherit;
-  font-size: 15px;
+  font-size: var(--fs-label);
   font-weight: 700;
   cursor: pointer;
 }

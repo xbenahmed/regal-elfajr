@@ -16,6 +16,8 @@ public static class ProfileRules
 
     public static bool IsValidTheme(string? theme) => theme is null or "light" or "dark" or "system";
 
+    public static bool IsValidZikrSize(int? size) => size is null or 18 or 21 or 24 or 28;
+
     public static bool IsValid(ProfileInput p) =>
         CleanName(p.DisplayName) is not null
         && AvatarKeys.IsValid(p.AvatarKey)
@@ -24,5 +26,6 @@ public static class ProfileRules
         && p.EnabledHabits.Distinct(StringComparer.Ordinal).Count() == p.EnabledHabits.Count
         && p.QuranGoal is >= 1 and <= HabitKeys.MaxQuranPages
         && p.ShowOnLeaderboard is not null
-        && IsValidTheme(p.Theme);
+        && IsValidTheme(p.Theme)
+        && IsValidZikrSize(p.ZikrSize);
 }

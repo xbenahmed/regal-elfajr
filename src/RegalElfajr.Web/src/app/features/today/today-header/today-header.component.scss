@@ -53,7 +53,7 @@ app-rosette {
   background: var(--av1);
   color: var(--hi);
   font-family: var(--f-head);
-  font-size: 20px;
+  font-size: var(--fs-title);
 }
 
 .text {
@@ -86,13 +86,13 @@ app-rosette {
 .greet {
   margin: 0;
   font-family: var(--f-head);
-  font-size: 19px;
+  font-size: var(--fs-title);
   font-weight: 600;
 }
 
 .date {
   margin: 0;
-  font-size: 13px;
+  font-size: var(--fs-caption);
   color: var(--tx2);
 }
 
@@ -102,7 +102,7 @@ app-rosette {
 }
 
 .cd-title {
-  font-size: 14px;
+  font-size: var(--fs-label);
   color: var(--tx2);
 }
 
@@ -116,7 +116,7 @@ app-rosette {
 }
 
 .num {
-  font-size: 60px;
+  font-size: var(--fs-display);
   font-weight: 700;
 }
 
@@ -126,13 +126,13 @@ app-rosette {
 }
 
 .unit {
-  font-size: 18px;
+  font-size: var(--fs-title);
   color: var(--tx2);
 }
 
 .cd-at {
   margin: 0;
-  font-size: 12px;
+  font-size: var(--fs-caption);
   color: var(--tx3);
 }
 
@@ -173,13 +173,13 @@ app-rosette {
 
 .label {
   display: block;
-  font-size: 12px;
+  font-size: var(--fs-caption);
   color: var(--tx3);
 }
 
 .clock {
   display: block;
-  font-size: 14px;
+  font-size: var(--fs-label);
   font-weight: 600;
 }
 

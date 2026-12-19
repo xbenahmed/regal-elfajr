@@ -11,7 +11,7 @@
 
 .card-title {
   margin: 0 0 10px;
-  font-size: 13px;
+  font-size: var(--fs-caption);
   font-weight: 600;
   color: var(--tx2);
 }
@@ -26,7 +26,7 @@
 .weekdays {
   margin-block-end: 6px;
   text-align: center;
-  font-size: 12px;
+  font-size: var(--fs-caption);
   color: var(--tx5);
 }
 
@@ -38,7 +38,7 @@
   box-sizing: border-box;
   border: 1px solid transparent;
   border-radius: 10px;
-  font-size: 13px;
+  font-size: var(--fs-caption);
   font-weight: 600;
 }
 
@@ -87,7 +87,7 @@
   flex-wrap: wrap;
   gap: 12px;
   margin-block-start: 12px;
-  font-size: 12px;
+  font-size: var(--fs-caption);
   color: var(--tx2);
 }
 

@@ -1,0 +1,75 @@
+/* رجال الفجر — size, spacing and typography tokens (Appendix A of MOBILE-POLISH-MASTER.md).
+   Typography uses rem against the default 16px root so the optional font-scale setting works cleanly. */
+:root {
+  /* Touch targets */
+  --tap-min: 48px;
+  --tap-gap: 8px;
+  --row-h: 64px;
+  --row-h-2: 72px;
+  --btn-h: 52px;
+  --btn-h-lg: 56px;
+  --icon-btn: 48px;
+  --check-visual: 32px;
+  --nav-h: 64px;
+  --chip-h: 48px;
+  --tile-h: 96px;
+
+  /* Spacing (4px grid) */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+
+  /* Radii */
+  --r-card: 20px;
+  --r-btn: 16px;
+  --r-pill: 999px;
+  --r-sheet: 28px;
+
+  /* Type scale (min 13px everywhere; rem matches exact px at 16px root) */
+  --fs-display: 3rem;        /* 48px */
+  --lh-display: 3.5rem;      /* 56px */
+  --fs-h1: 1.75rem;          /* 28px */
+  --lh-h1: 2.5rem;           /* 40px */
+  --fs-h2: 1.375rem;         /* 22px */
+  --lh-h2: 2rem;             /* 32px */
+  --fs-title: 1.1875rem;     /* 19px */
+  --lh-title: 1.75rem;       /* 28px */
+  --fs-body-lg: 1.0625rem;   /* 17px */
+  --lh-body-lg: 1.75rem;     /* 28px */
+  --fs-body: 1rem;           /* 16px */
+  --lh-body: 1.625rem;       /* 26px */
+  --fs-label: 0.9375rem;     /* 15px */
+  --lh-label: 1.375rem;      /* 22px */
+  --fs-caption: 0.8125rem;   /* 13px */
+  --lh-caption: 1.25rem;     /* 20px */
+  --fs-ayah: 1.375rem;       /* 22px */
+  --lh-ayah: 2.75rem;        /* 44px */
+
+  /* Zikr reading size (default 21/40; user choices: 18/34, 21/40, 24/46, 28/52) */
+  --fs-zikr: 1.3125rem;      /* 21px */
+  --lh-zikr: 2.5rem;         /* 40px */
+}
+
+:root[data-zikr-size='18'] {
+  --fs-zikr: 1.125rem;       /* 18px */
+  --lh-zikr: 2.125rem;       /* 34px */
+}
+
+:root[data-zikr-size='21'] {
+  --fs-zikr: 1.3125rem;      /* 21px */
+  --lh-zikr: 2.5rem;         /* 40px */
+}
+
+:root[data-zikr-size='24'] {
+  --fs-zikr: 1.5rem;         /* 24px */
+  --lh-zikr: 2.875rem;       /* 46px */
+}
+
+:root[data-zikr-size='28'] {
+  --fs-zikr: 1.75rem;        /* 28px */
+  --lh-zikr: 3.25rem;        /* 52px */
+}

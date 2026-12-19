@@ -16,6 +16,7 @@ export interface DailyLog {
 
 export type DigitsSetting = 'ar' | 'latn';
 export type ThemeSetting = 'system' | 'dark' | 'light';
+export type ZikrSizeSetting = 18 | 21 | 24 | 28;
 
 /** Everything the device remembers about the user, stored in the `settings` table one row per key. */
 export interface Settings {
@@ -29,6 +30,8 @@ export interface Settings {
   hijriOffset: number;
   digits: DigitsSetting;
   theme: ThemeSetting;
+  /** Zikr reading font size in px (18/34, 21/40, 24/46, 28/52). */
+  zikrSize: ZikrSizeSetting;
   /** ISO time the app was first opened on this device. */
   firstOpenedAt: string | null;
   /** ISO time onboarding was finished; null until then. */
@@ -177,6 +180,7 @@ export const PROFILE_KEYS = [
   'showOnLeaderboard',
   'allowEncouragement',
   'theme',
+  'zikrSize',
 ] as const;
 
 /** Who owns the data on this device. */
@@ -199,6 +203,8 @@ export interface ProfileDto {
   showOnLeaderboard: boolean;
   allowEncouragement?: boolean;
   theme: ThemeSetting;
+  zikrSize?: ZikrSizeSetting;
+  onboardedAt?: string | null;
   updatedAt: string;
 }
 

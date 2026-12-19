@@ -23,12 +23,12 @@
 .title {
   margin: 0;
   font-family: var(--f-head);
-  font-size: 19px;
+  font-size: var(--fs-title);
   font-weight: 600;
 }
 
 .sub {
-  font-size: 12px;
+  font-size: var(--fs-caption);
   color: var(--tx4);
 }
 
@@ -63,7 +63,7 @@
   position: absolute;
   inset-inline-start: 0;
   inset-block-start: -9px;
-  font-size: 11px;
+  font-size: var(--fs-caption);
   color: var(--tx5);
 }
 
@@ -112,7 +112,7 @@
   border-radius: 8px;
   background: var(--tx);
   color: var(--bg);
-  font-size: 12px;
+  font-size: var(--fs-caption);
   font-weight: 600;
   white-space: nowrap;
   opacity: 0;
@@ -124,6 +124,6 @@
   justify-content: space-between;
   margin-block-start: 8px;
   padding-inline-start: 36px;
-  font-size: 12px;
+  font-size: var(--fs-caption);
   color: var(--tx5);
 }

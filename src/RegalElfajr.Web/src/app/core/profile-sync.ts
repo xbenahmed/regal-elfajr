@@ -15,6 +15,8 @@ export function profileFromSettings(s: Settings): SyncProfileUpdate {
     showOnLeaderboard: s.showOnLeaderboard,
     allowEncouragement: s.allowEncouragement ?? true,
     theme: s.theme,
+    zikrSize: s.zikrSize,
+    onboardedAt: s.onboardedAt,
     updatedAt: s.profileUpdatedAt ?? new Date().toISOString(),
   };
 }
@@ -38,6 +40,8 @@ export function applyServerProfile(s: Settings, p: ProfileDto, force = false): P
     showOnLeaderboard: p.showOnLeaderboard,
     allowEncouragement: p.allowEncouragement ?? true,
     theme: p.theme ?? 'light',
+    zikrSize: p.zikrSize ?? 21,
+    ...(p.onboardedAt && !s.onboardedAt ? { onboardedAt: p.onboardedAt } : {}),
     profileUpdatedAt: p.updatedAt,
     profileDirty: false,
   };

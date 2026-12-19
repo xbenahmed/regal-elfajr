@@ -22,12 +22,12 @@
 .title {
   margin: 0;
   font-family: var(--f-head);
-  font-size: 18px;
+  font-size: var(--fs-title);
   font-weight: 600;
 }
 
 .sub {
-  font-size: 12px;
+  font-size: var(--fs-caption);
   color: var(--tx4);
 }
 
@@ -66,11 +66,11 @@
   flex: 1;
   min-inline-size: 0;
   overflow-wrap: anywhere;
-  font-size: 14px;
+  font-size: var(--fs-label);
 }
 
 .days {
-  font-size: 12px;
+  font-size: var(--fs-caption);
   color: var(--tx5);
 }
 
@@ -82,7 +82,7 @@
   background: var(--sf2);
   color: var(--tx);
   font: inherit;
-  font-size: 13px;
+  font-size: var(--fs-caption);
   cursor: pointer;
   white-space: nowrap;
 }
@@ -96,13 +96,13 @@
   background: var(--sf2);
   color: var(--hi);
   font: inherit;
-  font-size: 14px;
+  font-size: var(--fs-label);
   font-weight: 600;
   cursor: pointer;
 }
 
 .empty {
   margin: 10px 0 0;
-  font-size: 14px;
+  font-size: var(--fs-label);
   color: var(--tx4);
 }

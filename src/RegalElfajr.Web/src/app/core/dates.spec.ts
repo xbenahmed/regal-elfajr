@@ -1,4 +1,4 @@
-import { addDays, canLogDate, dateKeysBetween, dayOfWeek, daysLabel, formatGregorianShort, fromDateKey, toDateKey, weekdayName } from './dates';
+import { addDays, canLogDate, dateKeyInZone, dateKeysBetween, dayOfWeek, daysLabel, formatGregorianShort, fromDateKey, toDateKey, weekdayName } from './dates';
 
 describe('dates', () => {
   it('turns a local Date into YYYY-MM-DD and back', () => {
@@ -71,5 +71,15 @@ describe('daysLabel', () => {
     expect(daysLabel(2)).toBe('يومين');
     expect(daysLabel(8)).toBe('8 أيام');
     expect(daysLabel(13)).toBe('13 يوم');
+  });
+});
+
+describe('dateKeyInZone', () => {
+  it('computes the calendar day in Africa/Cairo regardless of UTC or New York date', () => {
+    // 2026-12-18 22:30 UTC == 2026-12-19 00:30 Cairo == 2026-12-18 17:30 New York
+    const instant = new Date('2026-12-18T22:30:00Z');
+    expect(dateKeyInZone(instant, 'Africa/Cairo')).toBe('2026-12-19');
+    expect(dateKeyInZone(instant, 'UTC')).toBe('2026-12-18');
+    expect(dateKeyInZone(instant, 'America/New_York')).toBe('2026-12-18');
   });
 });

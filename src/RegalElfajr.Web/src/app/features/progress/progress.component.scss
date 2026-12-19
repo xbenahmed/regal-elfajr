@@ -37,7 +37,7 @@ app-rosette {
 .title {
   margin: 0;
   font-family: var(--f-head);
-  font-size: 28px;
+  font-size: var(--fs-h1);
   font-weight: 700;
   color: var(--tx);
 }
@@ -60,7 +60,7 @@ app-rosette {
   border: 0;
   border-radius: 10px;
   font: inherit;
-  font-size: 14px;
+  font-size: var(--fs-label);
   font-weight: 600;
   color: var(--tx3);
   background: transparent;
@@ -78,7 +78,7 @@ app-rosette {
   inset-block-start: calc(100% + 2px);
   inset-inline-start: 0;
   margin: 0;
-  font-size: 12px;
+  font-size: var(--fs-caption);
   color: var(--tx4);
   white-space: nowrap;
 }
@@ -125,12 +125,12 @@ app-rosette {
 
 .month-title {
   font-family: var(--f-head);
-  font-size: 19px;
+  font-size: var(--fs-title);
   font-weight: 600;
 }
 
 .month-range {
-  font-size: 12px;
+  font-size: var(--fs-caption);
   color: var(--tx4);
 }
 
@@ -150,13 +150,13 @@ app-rosette {
 .tile-num {
   display: block;
   font-family: var(--f-head);
-  font-size: 30px;
+  font-size: var(--fs-h1);
   font-weight: 700;
 }
 
 .tile-label {
   display: block;
-  font-size: 13px;
+  font-size: var(--fs-caption);
   color: var(--tx3);
 }
 
@@ -187,19 +187,19 @@ app-rosette {
 }
 
 .streak-title {
-  font-size: 15px;
+  font-size: var(--fs-label);
   font-weight: 600;
 }
 
 .streak-sub {
-  font-size: 12px;
+  font-size: var(--fs-caption);
   color: var(--tx4);
 }
 
 .section-title {
   margin: 4px 0 0;
   font-family: var(--f-head);
-  font-size: 19px;
+  font-size: var(--fs-title);
   font-weight: 600;
 }
 
@@ -224,7 +224,7 @@ app-rosette {
 .row-head {
   display: flex;
   justify-content: space-between;
-  font-size: 14px;
+  font-size: var(--fs-label);
 }
 
 .row-name {

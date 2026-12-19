@@ -19,14 +19,14 @@
 }
 
 .label {
-  font-size: 12px;
+  font-size: var(--fs-caption);
   color: var(--tx4);
 }
 
 .val {
   margin-block-start: 4px;
   font-family: var(--f-head);
-  font-size: 26px;
+  font-size: var(--fs-h1);
   font-weight: 700;
   color: var(--hi);
   display: flex;
@@ -37,7 +37,7 @@
 
 .sub,
 .go {
-  font-size: 13px;
+  font-size: var(--fs-caption);
   font-family: 'IBM Plex Sans Arabic', sans-serif;
   font-weight: 600;
   -webkit-text-fill-color: initial;

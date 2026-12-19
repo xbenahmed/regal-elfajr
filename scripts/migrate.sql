@@ -977,3 +977,32 @@ END;
 COMMIT;
 GO
 
+BEGIN TRANSACTION;
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261219115241_AddUserPolishPrefs'
+)
+BEGIN
+    ALTER TABLE [AspNetUsers] ADD [OnboardedAt] datetimeoffset NULL;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261219115241_AddUserPolishPrefs'
+)
+BEGIN
+    ALTER TABLE [AspNetUsers] ADD [ZikrSize] int NOT NULL DEFAULT 21;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261219115241_AddUserPolishPrefs'
+)
+BEGIN
+    INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+    VALUES (N'20261219115241_AddUserPolishPrefs', N'10.0.16');
+END;
+
+COMMIT;
+GO
+

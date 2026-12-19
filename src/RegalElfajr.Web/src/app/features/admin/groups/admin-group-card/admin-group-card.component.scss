@@ -34,7 +34,7 @@
   border-radius: 999px;
   background: color-mix(in srgb, var(--gbd) 14%, transparent);
   color: var(--hi);
-  font-size: 12px;
+  font-size: var(--fs-caption);
   font-weight: 600;
 }
 
@@ -46,27 +46,27 @@
 
 .code {
   font-family: 'IBM Plex Mono', ui-monospace, monospace;
-  font-size: 13px;
+  font-size: var(--fs-caption);
   color: var(--tx4);
 }
 
 .name {
   margin: 0;
   font-family: var(--f-head);
-  font-size: 19px;
+  font-size: var(--fs-title);
   font-weight: 600;
   color: var(--tx);
 }
 
 .meta {
   margin: 2px 0 0;
-  font-size: 13px;
+  font-size: var(--fs-caption);
   color: var(--tx4);
 }
 
 .admins {
   margin: 0;
-  font-size: 13px;
+  font-size: var(--fs-caption);
   color: var(--tx2);
 }
 
@@ -74,7 +74,7 @@
   display: flex;
   justify-content: space-between;
   gap: 8px;
-  font-size: 12px;
+  font-size: var(--fs-caption);
   color: var(--tx3);
 }
 
@@ -104,6 +104,6 @@
   border: 1px solid var(--ln2);
   background: var(--sf2);
   color: var(--tx);
-  font-size: 13px;
+  font-size: var(--fs-caption);
   cursor: pointer;
 }

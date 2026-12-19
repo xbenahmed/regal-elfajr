@@ -11,14 +11,14 @@
 .card-title {
   margin: 0;
   font-family: var(--f-head);
-  font-size: 20px;
+  font-size: var(--fs-title);
   font-weight: 700;
   color: var(--tx);
 }
 
 .card-text {
   margin: 0;
-  font-size: 15px;
+  font-size: var(--fs-label);
   line-height: 1.8;
   color: var(--tx3);
 }
@@ -38,7 +38,7 @@
   border-radius: 16px;
   border: 1px solid var(--ln2);
   background: transparent;
-  font-size: 15px;
+  font-size: var(--fs-label);
   font-weight: 600;
   color: var(--gtx);
   text-decoration: none;

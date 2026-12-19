@@ -34,7 +34,8 @@ test('privacy flow (mobile 360px, light): encouragement-only messaging, anonymit
   page,
   browser,
   consoleWatch,
-}) => {
+}, testInfo) => {
+  test.skip(testInfo.project.name !== 'mobile', 'mobile-only 360px light spec (avoids duplicate run within 5-min leaderboard cache)');
   test.setTimeout(60_000);
   await page.setViewportSize({ width: 360, height: 740 });
   const password = 'FajrPass!2026';

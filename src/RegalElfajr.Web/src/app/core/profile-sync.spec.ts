@@ -27,7 +27,7 @@ const server = (patch: Partial<ProfileDto> = {}): ProfileDto => ({
 
 describe('profileFromSettings', () => {
   it('sends the profile keys and the edit time', () => {
-    const p = profileFromSettings(settings({ theme: 'dark' }));
+    const p = profileFromSettings(settings({ theme: 'dark', zikrSize: 24, onboardedAt: '2026-12-15T08:00:00.000Z' }));
     expect(p).toMatchObject({
       displayName: 'أحمد',
       avatarKey: 'av2',
@@ -35,6 +35,8 @@ describe('profileFromSettings', () => {
       quranGoal: 7,
       showOnLeaderboard: true,
       theme: 'dark',
+      zikrSize: 24,
+      onboardedAt: '2026-12-15T08:00:00.000Z',
     });
     expect(p.updatedAt).toBe('2026-12-16T10:00:00.000Z');
   });
@@ -54,7 +56,10 @@ describe('profileFromSettings', () => {
 
 describe('applyServerProfile', () => {
   it('applies a newer server profile and clears the dirty flag', () => {
-    const patch = applyServerProfile(settings({ profileDirty: true }), server({ theme: 'dark' }));
+    const patch = applyServerProfile(
+      settings({ profileDirty: true, onboardedAt: null }),
+      server({ theme: 'dark', zikrSize: 28, onboardedAt: '2026-12-14T05:00:00.000+00:00' }),
+    );
     expect(patch).toMatchObject({
       name: 'محمد',
       avatarKey: 'av4',
@@ -62,6 +67,8 @@ describe('applyServerProfile', () => {
       quranGoal: 3,
       showOnLeaderboard: false,
       theme: 'dark',
+      zikrSize: 28,
+      onboardedAt: '2026-12-14T05:00:00.000+00:00',
       profileDirty: false,
     });
     expect(patch?.profileUpdatedAt).toBe('2026-12-16T11:00:00.000+00:00');

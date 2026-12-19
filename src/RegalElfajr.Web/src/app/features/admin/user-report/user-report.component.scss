@@ -18,7 +18,7 @@
   align-items: center;
   gap: 6px;
   min-block-size: 44px;
-  font-size: 15px;
+  font-size: var(--fs-label);
   font-weight: 600;
   color: var(--gtx);
   text-decoration: none;
@@ -40,7 +40,7 @@
   padding: 12px 14px;
   border-radius: 16px;
   border: 1px solid var(--ln2);
-  font-size: 14px;
+  font-size: var(--fs-label);
   color: var(--misstx);
 }
 
@@ -81,7 +81,7 @@
 .title {
   margin: 0;
   font-family: var(--f-head);
-  font-size: 22px;
+  font-size: var(--fs-h2);
   font-weight: 700;
   color: var(--tx);
   overflow-wrap: anywhere;
@@ -96,7 +96,7 @@
 }
 
 .groups {
-  font-size: 14px;
+  font-size: var(--fs-label);
   color: var(--tx3);
 
   &.none {
@@ -106,12 +106,12 @@
 
 .email,
 .note {
-  font-size: 13px;
+  font-size: var(--fs-caption);
   color: var(--tx4);
 }
 
 .last {
-  font-size: 13px;
+  font-size: var(--fs-caption);
   color: var(--tx3);
 }
 
@@ -148,12 +148,12 @@
 
 .month-title {
   font-family: var(--f-head);
-  font-size: 19px;
+  font-size: var(--fs-title);
   font-weight: 600;
 }
 
 .month-range {
-  font-size: 12px;
+  font-size: var(--fs-caption);
   color: var(--tx4);
 }
 
@@ -181,13 +181,13 @@
 }
 
 .chip-label {
-  font-size: 13px;
+  font-size: var(--fs-caption);
   color: var(--tx3);
 }
 
 .chip-num {
   font-family: var(--f-head);
-  font-size: 24px;
+  font-size: var(--fs-h2);
   font-weight: 700;
   color: var(--gtx);
 }
@@ -218,7 +218,7 @@
   border-radius: 16px;
   background: var(--gbg);
   color: var(--ong);
-  font-size: 16px;
+  font-size: var(--fs-body);
   font-weight: 700;
 }
 
@@ -230,7 +230,7 @@
   border-radius: 16px;
   background: transparent;
   color: var(--tx);
-  font-size: 15px;
+  font-size: var(--fs-label);
   font-weight: 600;
 }
 
@@ -251,13 +251,13 @@
 .dialog-title {
   margin: 0 0 10px;
   font-family: var(--f-head);
-  font-size: 19px;
+  font-size: var(--fs-title);
   font-weight: 700;
 }
 
 .dialog-text {
   margin: 0 0 14px;
-  font-size: 15px;
+  font-size: var(--fs-label);
   line-height: 1.7;
   color: var(--tx2);
 }

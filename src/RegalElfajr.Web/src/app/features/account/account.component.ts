@@ -1,10 +1,11 @@
 import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { DigitsSetting } from '../../core/models';
+import { DigitsSetting, ZikrSizeSetting } from '../../core/models';
 import { AuthService } from '../../core/auth.service';
 import { InstallPromptService } from '../../core/install-prompt.service';
 import { LocalStore } from '../../core/local-store.service';
 import { ThemeService, ThemeSetting } from '../../core/theme.service';
+import { CreditComponent } from '../../shared/credit/credit.component';
 import { RosetteComponent } from '../../shared/rosette/rosette.component';
 import { ThemeToggleComponent } from '../../shared/theme-toggle/theme-toggle.component';
 import { GuestCardComponent } from './guest-card/guest-card.component';
@@ -12,16 +13,17 @@ import { NotificationSettingsComponent } from './notification-settings/notificat
 import { ProfileCardComponent } from './profile-card/profile-card.component';
 import { SecuritySectionComponent } from './security-section/security-section.component';
 
-interface Choice<T extends string> {
+interface Choice<T extends string | number> {
   value: T;
   label: string;
   /** Latin labels keep their own direction inside the RTL screen. */
   dir: 'rtl' | 'ltr';
 }
 
-/** «حسابي»: guest notice, the theme and digits settings, and links to change challenges and the about screen. */
+/** «حسابي»: guest notice, the theme, digits, and zikr size settings, and links to change challenges and the about screen. */
 @Component({
   imports: [
+    CreditComponent,
     GuestCardComponent,
     NotificationSettingsComponent,
     ProfileCardComponent,
@@ -57,8 +59,19 @@ export class AccountComponent {
     { value: 'latn', label: '123', dir: 'ltr' },
   ];
 
+  protected readonly zikrSizeChoices: readonly Choice<ZikrSizeSetting>[] = [
+    { value: 18, label: 'صغير', dir: 'rtl' },
+    { value: 21, label: 'عادي', dir: 'rtl' },
+    { value: 24, label: 'كبير', dir: 'rtl' },
+    { value: 28, label: 'أكبر', dir: 'rtl' },
+  ];
+
   protected setDigits(value: DigitsSetting): void {
     void this.store.setSetting('digits', value);
+  }
+
+  protected setZikrSize(value: ZikrSizeSetting): void {
+    void this.store.setSetting('zikrSize', value);
   }
 
   protected setAllowEncouragement(value: boolean): void {

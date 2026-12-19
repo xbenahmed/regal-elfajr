@@ -26,13 +26,13 @@
 }
 
 .save__title {
-  font-size: 14px;
+  font-size: var(--fs-label);
   font-weight: 600;
 }
 
 .save__text {
   margin-block: 2px 0;
-  font-size: 13px;
+  font-size: var(--fs-caption);
   line-height: 1.6;
   color: var(--tx3);
 }
@@ -42,7 +42,7 @@
   display: inline-flex;
   align-items: center;
   min-block-size: 44px;
-  font-size: 14px;
+  font-size: var(--fs-label);
   font-weight: 600;
   text-decoration: none;
 }

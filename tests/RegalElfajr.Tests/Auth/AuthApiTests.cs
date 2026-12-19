@@ -339,4 +339,45 @@ public sealed class AuthApiTests : IDisposable
         var response = await bare.PostAsJsonAsync("/api/auth/login", new { email = "csrf@example.com", password = Password });
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
+
+    [Theory]
+    [InlineData(null, true)]
+    [InlineData(18, true)]
+    [InlineData(21, true)]
+    [InlineData(24, true)]
+    [InlineData(28, true)]
+    [InlineData(15, false)]
+    [InlineData(99, false)]
+    [InlineData(0, false)]
+    public void ProfileRules_validates_zikr_size_allowlist(int? size, bool expected)
+    {
+        Assert.Equal(expected, RegalElfajr.Api.Features.Auth.ProfileRules.IsValidZikrSize(size));
+    }
+
+    [Fact]
+    public async Task Register_persists_zikr_size_and_onboarded_at()
+    {
+        var onboarded = new DateTimeOffset(2026, 12, 18, 9, 0, 0, TimeSpan.Zero);
+        var res = await _client.PostAsJsonAsync("/api/auth/register", new
+        {
+            email = "polish@example.com",
+            password = Password,
+            profile = new
+            {
+                displayName = "أحمد",
+                avatarKey = "av1",
+                governorate = "cairo",
+                enabledHabits = new[] { "fajr" },
+                quranGoal = 4,
+                showOnLeaderboard = false,
+                theme = "light",
+                zikrSize = 24,
+                onboardedAt = onboarded,
+            },
+        });
+        Assert.Equal(HttpStatusCode.Created, res.StatusCode);
+        var body = await res.Content.ReadFromJsonAsync<RegalElfajr.Api.Features.Auth.AuthResponse>();
+        Assert.Equal(24, body!.User.Profile.ZikrSize);
+        Assert.Equal(onboarded, body.User.Profile.OnboardedAt);
+    }
 }

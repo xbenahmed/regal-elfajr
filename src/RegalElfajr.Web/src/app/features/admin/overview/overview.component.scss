@@ -32,7 +32,7 @@
   background: var(--gbg);
   color: var(--ong);
   font: inherit;
-  font-size: 14px;
+  font-size: var(--fs-label);
   font-weight: 700;
   cursor: pointer;
 }
@@ -76,7 +76,7 @@
 .h2 {
   margin: 0;
   font-family: var(--f-head);
-  font-size: 19px;
+  font-size: var(--fs-title);
   font-weight: 600;
 }
 
@@ -84,7 +84,7 @@
   display: inline-flex;
   align-items: center;
   min-block-size: 44px;
-  font-size: 14px;
+  font-size: var(--fs-label);
   font-weight: 600;
   text-decoration: none;
 }

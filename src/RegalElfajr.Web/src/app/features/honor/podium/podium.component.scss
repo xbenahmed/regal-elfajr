@@ -68,20 +68,20 @@
 
 .name {
   margin-block-start: 6px;
-  font-size: 13px;
+  font-size: var(--fs-caption);
   font-weight: 600;
   color: var(--tx);
   overflow-wrap: anywhere;
 
   &.first {
-    font-size: 14px;
+    font-size: var(--fs-label);
     font-weight: 700;
     color: var(--hi);
   }
 }
 
 .days {
-  font-size: 12px;
+  font-size: var(--fs-caption);
   color: var(--tx4);
 }
 
@@ -90,7 +90,7 @@
   border-radius: 14px 14px 0 0;
   background: var(--trk);
   font-family: var(--f-head);
-  font-size: 24px;
+  font-size: var(--fs-h2);
   font-weight: 700;
   color: var(--tx2);
   padding-block-start: 6px;
@@ -100,14 +100,14 @@
 
 [data-slot='2'] .pedestal {
   block-size: 64px;
-  font-size: 26px;
+  font-size: var(--fs-h1);
   padding-block-start: 8px;
 }
 
 [data-slot='1'] .pedestal {
   block-size: 88px;
   background: var(--gbg);
-  font-size: 30px;
+  font-size: var(--fs-h1);
   color: var(--ong);
   padding-block-start: 8px;
 }

@@ -13,12 +13,12 @@
   min-inline-size: 880px;
   border-collapse: separate;
   border-spacing: 0;
-  font-size: 14px;
+  font-size: var(--fs-label);
 }
 
 thead th {
   padding: 10px 12px;
-  font-size: 12px;
+  font-size: var(--fs-caption);
   font-weight: 600;
   color: var(--tx5);
   text-align: start;
@@ -117,7 +117,7 @@ svg {
   background: var(--sf2);
   color: var(--tx);
   font: inherit;
-  font-size: 13px;
+  font-size: var(--fs-caption);
   cursor: pointer;
 }
 
@@ -167,7 +167,7 @@ svg {
     &::before {
       content: attr(data-label);
       flex: none;
-      font-size: 12px;
+      font-size: var(--fs-caption);
       font-weight: 600;
       color: var(--tx5);
       text-align: start;

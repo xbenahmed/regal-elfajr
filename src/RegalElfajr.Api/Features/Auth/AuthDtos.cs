@@ -69,6 +69,13 @@ public sealed class ProfileInput
 
     /// <summary>Whether the user accepts anonymous encouragement phrases. Null defaults to true.</summary>
     public bool? AllowEncouragement { get; init; }
+
+    /// <summary>Zikr reading size: <c>18</c>, <c>21</c>, <c>24</c>, or <c>28</c>. Null defaults to 21.</summary>
+    [Range(18, 28)]
+    public int? ZikrSize { get; init; }
+
+    /// <summary>When onboarding finished on the device (UTC).</summary>
+    public DateTimeOffset? OnboardedAt { get; init; }
 }
 
 /// <summary>
@@ -100,6 +107,12 @@ public sealed class ProfileDto
 
     /// <summary>Saved theme: <c>light</c>, <c>dark</c>, or <c>system</c>.</summary>
     public string Theme { get; init; } = RegalElfajr.Api.Domain.AppUser.DefaultTheme;
+
+    /// <summary>Zikr reading size: <c>18</c>, <c>21</c>, <c>24</c>, or <c>28</c>.</summary>
+    public int ZikrSize { get; init; } = RegalElfajr.Api.Domain.AppUser.DefaultZikrSize;
+
+    /// <summary>When the user finished onboarding (UTC), if recorded.</summary>
+    public DateTimeOffset? OnboardedAt { get; init; }
 
     /// <summary>When the server profile last changed (UTC).</summary>
     public DateTimeOffset UpdatedAt { get; init; }

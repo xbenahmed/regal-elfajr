@@ -11,7 +11,7 @@
 
 .title {
   margin: 0;
-  font-size: 14px;
+  font-size: var(--fs-label);
   font-weight: 600;
   color: var(--tx);
 }
@@ -35,7 +35,7 @@
   background: var(--sf2);
   color: var(--hi);
   font-family: monospace;
-  font-size: 17px;
+  font-size: var(--fs-body-lg);
   letter-spacing: 2px;
 }
 
@@ -48,13 +48,13 @@
   background: var(--gbg);
   color: var(--ong);
   font: inherit;
-  font-size: 14px;
+  font-size: var(--fs-label);
   font-weight: 700;
   cursor: pointer;
 }
 
 .copied {
   margin: 8px 0 0;
-  font-size: 13px;
+  font-size: var(--fs-caption);
   color: var(--hi);
 }

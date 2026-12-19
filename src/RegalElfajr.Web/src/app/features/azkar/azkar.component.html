@@ -40,21 +40,46 @@
   <div class="bar" aria-hidden="true">
     <span [style.inline-size.%]="progress()"></span>
   </div>
-  <button type="button" class="card zikr" aria-label="عدّ" (click)="tap()">
-    @if (current(); as zikr) {
-      <span class="zikr-text">
-        @for (seg of currentSegments(); track $index) {
-          @if (seg.quran) {
-            <span class="zikr-quran">{{ seg.text }}</span>
-          } @else {
-            <span>{{ seg.text }}</span>
-          }
-        }
-      </span>
-      <span class="zikr-ref">{{ zikr.reference }}</span>
+  <div class="card zikr-wrap">
+    @if (canCopy && current()) {
+      <button
+        type="button"
+        class="copy-btn"
+        aria-label="نسخ الذكر"
+        (click)="copy($event)"
+      >
+        <svg
+          aria-hidden="true"
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <rect x="9" y="9" width="11" height="11" rx="2" />
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+        </svg>
+      </button>
     }
-    <span class="zikr-count">باقي {{ remaining() | arDigits }}</span>
-  </button>
+    <button type="button" class="zikr" aria-label="عدّ" (click)="tap()">
+      @if (current(); as zikr) {
+        <span class="zikr-text">
+          @for (seg of currentSegments(); track $index) {
+            @if (seg.quran) {
+              <span class="zikr-quran">{{ seg.text }}</span>
+            } @else {
+              <span>{{ seg.text }}</span>
+            }
+          }
+        </span>
+        <span class="zikr-ref">{{ zikr.reference }}</span>
+      }
+      <span class="zikr-count">باقي {{ remaining() | arDigits }}</span>
+    </button>
+  </div>
 }
 
 <section class="card toggle">
