@@ -14,6 +14,14 @@ public static class ReminderCopy
     {
         var prayer = PushReminderData.PrayerLabel(reminder.Prayer);
 
+        if (reminder.Kind == ReminderKind.ScheduledTest)
+            return ScheduledTest();
+
+        if (reminder.Kind == ReminderKind.Azkar)
+            return reminder.Key == "azkar_pm"
+                ? new Text("وقت أذكار المساء", "لو لسه ماقرأتش أذكار المساء، افتحها دلوقتي في «رجال الفجر».")
+                : new Text("وقت أذكار الصباح", "لو لسه ماقرأتش أذكار الصباح، افتحها دلوقتي في «رجال الفجر».");
+
         if (reminder.Kind == ReminderKind.FajrLog)
             return new Text("سجّلت صلاة الفجر؟", "لو صلّيت الفجر في المسجد، سجّلها دلوقتي في «رجال الفجر».");
 
@@ -30,6 +38,9 @@ public static class ReminderCopy
 
     /// <summary>The copy of the «جرّب الإشعار» test notification.</summary>
     public static Text Test() => new("الإشعارات شغالة", "كده هيوصلك تذكير قبل الصلاة بالوقت اللي اخترته.");
+
+    /// <summary>The copy of the 2-minute scheduled pipeline test.</summary>
+    public static Text ScheduledTest() => new("تجربة الإشعار المجدول شغالة", "ده وصل من نفس المسار المجدول اللي بيبعتلك مواعيد الصلاة والأذكار.");
 
     /// <summary>12-hour clock with ص/م in the subscriber's zone, e.g. «٥:١١ ص».</summary>
     public static string Clock(DateTimeOffset instant, TimeZoneInfo timeZone, string digits)

@@ -35,6 +35,11 @@ export const ADMIN_ROUTES: Routes = [
         title: 'لوحة الشرف · الأدمن',
         loadComponent: () => import('./rankings/rankings.component').then(m => m.AdminRankingsComponent),
       },
+      {
+        path: 'push',
+        title: 'حالة الإشعارات · الأدمن',
+        loadComponent: () => import('./push-status/push-status.component').then(m => m.AdminPushStatusComponent),
+      },
     ],
   },
 ];

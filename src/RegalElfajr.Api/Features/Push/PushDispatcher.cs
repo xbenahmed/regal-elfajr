@@ -52,9 +52,11 @@ public sealed class PushDispatcher(
                         var zone = TimeZoneInfo.TryFindSystemTimeZoneById(sub.TimeZone, out var tz)
                             ? tz
                             : TimeZoneInfo.FindSystemTimeZoneById(PushEndpointValidator.DefaultTimeZone);
-                        var prefs = new ReminderPrefs(sub.Minutes, sub.Governorate, zone, sub.FajrLogReminder, sub.FajrLoggedOn);
+                        var prefs = new ReminderPrefs(
+                            sub.Minutes, sub.Governorate, zone, sub.FajrLogReminder, sub.FajrLoggedOn,
+                            sub.AzkarAmMinutes, sub.AzkarPmMinutes, sub.AzkarAmLoggedOn, sub.AzkarPmLoggedOn, sub.ScheduledTestAt);
                         var plan = ReminderScheduler.Due(prefs, sub.LastReminderAt, now, days.Get, grace, spread, sub.Id);
-                        if (plan.Send.Count > 0 || plan.Watermark != sub.LastReminderAt)
+                        if (plan.Send.Count > 0 || plan.Watermark != sub.LastReminderAt || plan.LastSkipReason is not null)
                             work.Add((sub, plan, zone, gov));
                     }
                     catch (Exception ex)
@@ -70,6 +72,9 @@ public sealed class PushDispatcher(
                         var (sub, plan, zone, gov) = item;
                         var gone = false;
                         var failed = false;
+                        var clearScheduledTest = false;
+                        string? lastStatus = null;
+                        DateTimeOffset? lastSendAt = null;
                         AsyncServiceScope? workerScope = scopes is null ? null : scopes.CreateAsyncScope();
                         try
                         {
@@ -79,31 +84,68 @@ public sealed class PushDispatcher(
                                 : store;
                             foreach (var reminder in plan.Send)
                             {
-                                var prayerKey = reminder.Kind == ReminderKind.FajrLog
-                                    ? "fajr_log"
-                                    : reminder.Prayer.ToString().ToLowerInvariant();
-                                if (!await workerStore.TryClaimSendAsync(sub.Id, prayerKey, reminder.LocalDate, now, token))
+                                var prayerKey = !string.IsNullOrEmpty(reminder.Key)
+                                    ? reminder.Key
+                                    : reminder.Kind == ReminderKind.FajrLog
+                                        ? "fajr_log"
+                                        : reminder.Prayer.ToString().ToLowerInvariant();
+                                if (reminder.Kind == ReminderKind.ScheduledTest)
+                                {
+                                    clearScheduledTest = true;
+                                }
+                                if (reminder.Kind != ReminderKind.ScheduledTest &&
+                                    !await workerStore.TryClaimSendAsync(sub.Id, prayerKey, reminder.LocalDate, now, token))
                                 {
                                     continue;
                                 }
 
                                 var copy = ReminderCopy.For(reminder, gov, zone, sub.Digits);
-                                var message = new PushMessage(PushPayload.Build(copy, reminder.Tag), reminder.Ttl, reminder.Tag);
+                                var message = new PushMessage(PushPayload.Build(copy, reminder.Tag, reminder.Url), reminder.Ttl, reminder.Tag);
                                 var result = await SendWithRetryAsync(sub.Target, message, maxRetries, baseDelayMs, token);
+                                lastSendAt = now;
 
-                                if (result.Status == PushSendStatus.Sent) Interlocked.Increment(ref sent);
-                                else if (result.Status == PushSendStatus.Gone) { gone = true; break; }
+                                if (result.Status == PushSendStatus.Sent)
+                                {
+                                    Interlocked.Increment(ref sent);
+                                    lastStatus = result.HttpStatus is { } s ? $"sent:{s}" : "sent";
+                                    if (reminder.Kind != ReminderKind.ScheduledTest)
+                                    {
+                                        await workerStore.CompleteClaimAsync(sub.Id, prayerKey, reminder.LocalDate, result.HttpStatus, null, token);
+                                    }
+                                }
+                                else if (result.Status == PushSendStatus.Gone)
+                                {
+                                    gone = true;
+                                    lastStatus = result.HttpStatus is { } s ? $"removed:{s}" : "removed";
+                                    if (reminder.Kind != ReminderKind.ScheduledTest)
+                                    {
+                                        await workerStore.CompleteClaimAsync(sub.Id, prayerKey, reminder.LocalDate, result.HttpStatus, "removed", token);
+                                    }
+                                    log.LogWarning("Push subscription {SubId} returned {Status}; removing", PushSubscriptionService.ShortId(sub.Id), result.HttpStatus);
+                                    break;
+                                }
                                 else
                                 {
                                     failed = true;
-                                    await workerStore.ReleaseClaimAsync(sub.Id, prayerKey, reminder.LocalDate, token);
+                                    lastStatus = result.HttpStatus is { } s ? $"failed:{s}" : "failed";
+                                    if (reminder.Kind != ReminderKind.ScheduledTest)
+                                    {
+                                        await workerStore.ReleaseClaimAsync(sub.Id, prayerKey, reminder.LocalDate, token);
+                                    }
                                 }
+                            }
+                            if (plan.Send.Count == 0 && plan.LastSkipReason is not null)
+                            {
+                                lastStatus = $"skipped:{plan.LastSkipReason}";
+                                lastSendAt = now;
                             }
                         }
                         catch (Exception ex) when (!token.IsCancellationRequested)
                         {
-                            log.LogWarning(ex, "Push worker failed for subscription {SubscriptionId}", sub.Id);
+                            log.LogWarning(ex, "Push worker failed for subscription {SubscriptionId}", PushSubscriptionService.ShortId(sub.Id));
                             failed = true;
+                            lastStatus = "failed:error";
+                            lastSendAt = now;
                         }
                         finally
                         {
@@ -112,17 +154,17 @@ public sealed class PushDispatcher(
 
                         if (gone)
                         {
-                            outcomes.Add(new SubscriptionOutcome(sub.Id, plan.Watermark, sub.FailureCount, Delete: true));
+                            outcomes.Add(new SubscriptionOutcome(sub.Id, plan.Watermark, sub.FailureCount, Delete: true, lastStatus, lastSendAt, clearScheduledTest));
                         }
                         else if (failed)
                         {
                             var count = sub.FailureCount + 1;
-                            outcomes.Add(new SubscriptionOutcome(sub.Id, plan.Watermark, count, Delete: count >= o.MaxConsecutiveFailures));
+                            outcomes.Add(new SubscriptionOutcome(sub.Id, plan.Watermark, count, Delete: count >= o.MaxConsecutiveFailures, lastStatus, lastSendAt, clearScheduledTest));
                         }
                         else
                         {
                             var count = plan.Send.Count > 0 ? 0 : sub.FailureCount;
-                            outcomes.Add(new SubscriptionOutcome(sub.Id, plan.Watermark, count, Delete: false));
+                            outcomes.Add(new SubscriptionOutcome(sub.Id, plan.Watermark, count, Delete: false, lastStatus, lastSendAt, clearScheduledTest));
                         }
                     });
 

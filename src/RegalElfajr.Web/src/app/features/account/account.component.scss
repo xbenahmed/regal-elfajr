@@ -124,7 +124,7 @@ app-rosette {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  min-block-size: 52px;
+  min-block-size: var(--btn-h-lg);
   padding-inline: 16px;
   font-size: var(--fs-label);
   font-weight: 600;

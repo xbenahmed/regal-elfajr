@@ -44,6 +44,32 @@ public class PushSubscription
     /// <summary>The subscriber's local date for which the app said "Fajr logged". Nothing else about logs is stored.</summary>
     public DateOnly? FajrLoggedOn { get; set; }
 
+    /// <summary>Minutes after Fajr to remind about morning azkar (15/30/60); null = off.</summary>
+    public short? AzkarAmMinutes { get; set; }
+
+    /// <summary>Minutes after Asr to remind about evening azkar (15/30/60); null = off.</summary>
+    public short? AzkarPmMinutes { get; set; }
+
+    /// <summary>Subscriber's local date for which morning azkar were completed.</summary>
+    public DateOnly? AzkarAmLoggedOn { get; set; }
+
+    /// <summary>Subscriber's local date for which evening azkar were completed.</summary>
+    public DateOnly? AzkarPmLoggedOn { get; set; }
+
+    /// <summary>When true, the scheduler skips this device without deleting its subscription (resume keeps the same row).</summary>
+    public bool Paused { get; set; }
+
+    /// <summary>One-shot scheduled test reminder timestamp (UTC), processed by the normal scheduler tick.</summary>
+    public DateTimeOffset? ScheduledTestAt { get; set; }
+
+    /// <summary>Coarse browser/platform hint (e.g. "Android Chrome 159"), never a full user agent.</summary>
+    public string? DeviceHint { get; set; }
+
+    /// <summary>Short outcome code of the last send/skip attempt (e.g. "sent:201", "removed:410", "skipped:paused").</summary>
+    public string? LastSendStatus { get; set; }
+
+    public DateTimeOffset? LastSendAt { get; set; }
+
     /// <summary>Scheduler watermark: every reminder due up to this instant has been handled. Equals CreatedAt on insert.</summary>
     public DateTimeOffset LastReminderAt { get; set; }
 
@@ -60,10 +86,16 @@ public class PushSendLog
 {
     public Guid SubscriptionId { get; set; }
 
-    /// <summary>Prayer key: fajr, dhuhr, asr, maghrib, isha, or fajr_log.</summary>
+    /// <summary>Key: fajr, dhuhr, asr, maghrib, isha, fajr_log, azkar_am, azkar_pm, or test_scheduled.</summary>
     public string PrayerKey { get; set; } = string.Empty;
 
     public DateOnly CairoDate { get; set; }
 
     public DateTimeOffset SentAt { get; set; }
+
+    /// <summary>HTTP status returned by the push service (e.g. 201, 404, 410, 502).</summary>
+    public int? Status { get; set; }
+
+    /// <summary>Short non-PII outcome or skip reason (e.g. "removed", "tooLate", "prayerStarted", "alreadyLogged").</summary>
+    public string? Error { get; set; }
 }

@@ -6,13 +6,17 @@ import { ClockService } from './clock.service';
 import { governorateById } from './governorates';
 import { silentHttpContext } from './http-error.interceptor';
 import { LocalStore } from './local-store.service';
-import { PushSubscriptionRequest } from './models';
+import { PushDiagnosticResponse, PushSubscriptionRequest } from './models';
 import { buildPushRequest, deviceTimeZone, pushGovernorate } from './push-request';
 import { PushState, pushState } from './push-support';
-import { ReminderMinutes, ReminderPrayer, Reminders } from './reminders';
+import { AzkarMinutes, AzkarPeriod, AzkarReminders, ReminderMinutes, ReminderPrayer, Reminders } from './reminders';
 
 export type EnableResult = 'on' | 'denied' | 'offline' | 'unavailable' | 'error';
-export type TestResult = 'sent' | 'rate-limited' | 'gone' | 'offline' | 'error';
+export type TestOutcome = {
+  kind: 'sent' | 'rate-limited' | 'gone' | 'offline' | 'error';
+  diagnostic?: PushDiagnosticResponse;
+};
+export type TestResult = TestOutcome['kind'];
 
 const SYNC_DEBOUNCE_MS = 1000;
 
@@ -59,8 +63,10 @@ export class PushService {
   readonly ready = computed(() => this.swPush.isEnabled && this.swReady() && this.store.ready());
 
   readonly reminders = computed<Reminders>(() => this.store.settings().pushReminders);
+  readonly azkarReminders = computed<AzkarReminders>(() => this.store.settings().pushAzkarReminders ?? { am: null, pm: null });
   readonly fajrLogReminder = computed(() => this.store.settings().pushFajrLogReminder);
   readonly pendingSync = this.pending.asReadonly();
+  readonly lastDiagnostic = signal<PushDiagnosticResponse | null>(null);
 
   readonly pushGovernorate = computed(() => {
     const s = this.store.settings();
@@ -91,10 +97,13 @@ export class PushService {
       clearTimeout(this.timer);
     });
 
-    // Settings and today's Fajr log that the server copy depends on (not pushSynced itself: no loop).
+    // Settings and today's Fajr/azkar logs that the server copy depends on (not pushSynced itself: no loop).
     const dependency = computed(() => {
       const s = this.store.settings();
-      return JSON.stringify([s.pushEnabled, s.pushReminders, s.pushFajrLogReminder, s.digits, s.governorate, s.lat, s.lng, s.account?.userId]);
+      return JSON.stringify([
+        s.pushEnabled, s.pushPaused, s.pushReminders, s.pushAzkarReminders, s.pushFajrLogReminder,
+        s.digits, s.governorate, s.lat, s.lng, s.account?.userId,
+      ]);
     });
     effect(() => {
       dependency();
@@ -121,6 +130,29 @@ export class PushService {
       return 'offline';
     }
 
+    // Resume in place without unsubscribing when the browser already holds a valid subscription (B3 و.9).
+    const existingSub = this.browserSub();
+    if (existingSub && this.store.settings().pushPaused && this.store.settings().pushEndpoint === existingSub.endpoint) {
+      await this.store.setSettings({ pushEnabled: true, pushPaused: false });
+      const req = this.currentRequest();
+      if (req) {
+        try {
+          const diag = await firstValueFrom(
+            this.http.post<PushDiagnosticResponse>(
+              '/api/push/paused',
+              { endpoint: req.endpoint, auth: req.keys.auth, paused: false },
+              { context: silentHttpContext() },
+            ),
+          );
+          this.lastDiagnostic.set(diag);
+          await this.enqueue(() => this.sync());
+          return 'on';
+        } catch {
+          // Fall through to full upsert if the server no longer holds this row.
+        }
+      }
+    }
+
     let serverPublicKey: string;
     try {
       serverPublicKey = (await firstValueFrom(this.http.get<{ publicKey: string }>('/api/push/public-key'))).publicKey;
@@ -133,18 +165,24 @@ export class PushService {
     }
 
     try {
+      const prevEndpoint = existingSub?.endpoint ?? this.store.settings().pushEndpoint;
+      const prevAuth = existingSub?.toJSON().keys?.['auth'];
       const sub = await this.swPush.requestSubscription({ serverPublicKey });
       this.browserSub.set(sub);
+      const replaced = prevEndpoint && prevEndpoint !== sub.endpoint ? { endpoint: prevEndpoint, auth: prevAuth } : null;
       await this.store.setSettings({
         pushEnabled: true,
+        pushPaused: false,
         pushServerKey: serverPublicKey,
         pushEndpoint: sub.endpoint,
         pushUnavailableAt: null,
         pushSynced: null,
         pushFajrLoggedSynced: null,
+        pushAzkarAmLoggedSynced: null,
+        pushAzkarPmLoggedSynced: null,
       });
       this.keyChecked = true;
-      await this.enqueue(() => this.sync());
+      await this.enqueue(() => this.sync(replaced));
       return 'on';
     } catch (err) {
       console.error('Could not subscribe to push', err);
@@ -152,22 +190,23 @@ export class PushService {
     }
   }
 
-  /** Unsubscribes in the browser and deletes the server row (best effort; a later 410 cleans up otherwise). */
+  /** Pauses reminders on the server while keeping the exact same browser subscription and EndpointHash (B3 و.9). */
   async disable(): Promise<void> {
     const request = this.currentRequest();
-    try {
-      await this.swPush.unsubscribe();
-    } catch {
-      // already unsubscribed
-    }
-    this.browserSub.set(null);
-    await this.store.setSettings({ pushEnabled: false, pushEndpoint: null, pushSynced: null, pushFajrLoggedSynced: null });
+    await this.store.setSettings({ pushEnabled: false, pushPaused: true });
     this.pending.set(false);
     if (request) {
       try {
-        await firstValueFrom(this.http.post('/api/push/unsubscribe', { endpoint: request.endpoint, auth: request.keys.auth }));
+        const diag = await firstValueFrom(
+          this.http.post<PushDiagnosticResponse>(
+            '/api/push/paused',
+            { endpoint: request.endpoint, auth: request.keys.auth, paused: true },
+            { context: silentHttpContext() },
+          ),
+        );
+        this.lastDiagnostic.set(diag);
       } catch {
-        // offline: the server drops the row on the first failed send
+        // Offline: pause will be reconciled when connectivity returns.
       }
     }
   }
@@ -178,34 +217,94 @@ export class PushService {
     this.schedule(0);
   }
 
+  async setAzkarReminder(period: AzkarPeriod, minutes: AzkarMinutes | null): Promise<void> {
+    const current = this.store.settings().pushAzkarReminders ?? { am: null, pm: null };
+    await this.store.setSetting('pushAzkarReminders', { ...current, [period]: minutes });
+    this.schedule(0);
+  }
+
   async setFajrLogReminder(on: boolean): Promise<void> {
     await this.store.setSetting('pushFajrLogReminder', on);
     this.schedule(0);
   }
 
-  async sendTest(): Promise<TestResult> {
+  async refreshDiagnostics(): Promise<void> {
+    const request = this.currentRequest();
+    if (!request || !navigator.onLine) return;
+    try {
+      const diag = await firstValueFrom(
+        this.http.post<PushDiagnosticResponse>(
+          '/api/push/diagnostics',
+          { endpoint: request.endpoint, auth: request.keys.auth },
+          { context: silentHttpContext() },
+        ),
+      );
+      this.lastDiagnostic.set(diag);
+    } catch {
+      // Ignore offline/transient diagnostic read failures.
+    }
+  }
+
+  async sendTest(): Promise<TestOutcome> {
     const request = this.currentRequest();
     if (!request) {
-      return 'gone';
+      return { kind: 'gone' };
     }
     try {
-      await firstValueFrom(this.http.post('/api/push/test', { endpoint: request.endpoint, auth: request.keys.auth }));
-      return 'sent';
+      const diagnostic = await firstValueFrom(
+        this.http.post<PushDiagnosticResponse>('/api/push/test', { endpoint: request.endpoint, auth: request.keys.auth }),
+      );
+      this.lastDiagnostic.set(diagnostic);
+      return { kind: 'sent', diagnostic };
     } catch (err) {
       if (!(err instanceof HttpErrorResponse)) {
-        return 'error';
+        return { kind: 'error' };
+      }
+      const diagnostic = err.error && typeof err.error === 'object' && 'subscriptionId' in err.error
+        ? (err.error as PushDiagnosticResponse)
+        : undefined;
+      if (diagnostic) this.lastDiagnostic.set(diagnostic);
+      switch (err.status) {
+        case 0:
+          return { kind: 'offline' };
+        case 429:
+          return { kind: 'rate-limited', diagnostic };
+        case 404:
+        case 410:
+          await this.store.setSettings({ pushEnabled: false, pushPaused: false, pushSynced: null });
+          return { kind: 'gone', diagnostic };
+        default:
+          return { kind: 'error', diagnostic };
+      }
+    }
+  }
+
+  async sendScheduledTest(): Promise<TestOutcome> {
+    const request = this.currentRequest();
+    if (!request) {
+      return { kind: 'gone' };
+    }
+    try {
+      const diagnostic = await firstValueFrom(
+        this.http.post<PushDiagnosticResponse>('/api/push/test-scheduled', { endpoint: request.endpoint, auth: request.keys.auth }),
+      );
+      this.lastDiagnostic.set(diagnostic);
+      return { kind: 'sent', diagnostic };
+    } catch (err) {
+      if (!(err instanceof HttpErrorResponse)) {
+        return { kind: 'error' };
       }
       switch (err.status) {
         case 0:
-          return 'offline';
+          return { kind: 'offline' };
         case 429:
-          return 'rate-limited';
+          return { kind: 'rate-limited' };
         case 404:
         case 410:
-          await this.store.setSettings({ pushEnabled: false, pushSynced: null });
-          return 'gone';
+          await this.store.setSettings({ pushEnabled: false, pushPaused: false, pushSynced: null });
+          return { kind: 'gone' };
         default:
-          return 'error';
+          return { kind: 'error' };
       }
     }
   }
@@ -273,10 +372,20 @@ export class PushService {
       );
       const saved = this.store.settings().pushServerKey;
       if (saved && saved !== publicKey) {
+        const oldEndpoint = sub.endpoint;
+        const oldAuth = sub.toJSON().keys?.['auth'];
         await sub.unsubscribe();
         const fresh = await this.swPush.requestSubscription({ serverPublicKey: publicKey });
         this.browserSub.set(fresh);
-        await this.store.setSettings({ pushServerKey: publicKey, pushEndpoint: fresh.endpoint, pushSynced: null, pushFajrLoggedSynced: null });
+        await this.store.setSettings({
+          pushServerKey: publicKey,
+          pushEndpoint: fresh.endpoint,
+          pushSynced: null,
+          pushFajrLoggedSynced: null,
+          pushAzkarAmLoggedSynced: null,
+          pushAzkarPmLoggedSynced: null,
+        });
+        await this.sync(oldEndpoint !== fresh.endpoint ? { endpoint: oldEndpoint, auth: oldAuth } : null);
         return fresh;
       }
       if (!saved) {
@@ -293,18 +402,21 @@ export class PushService {
     return sub ? buildPushRequest(this.store.settings(), sub.toJSON(), deviceTimeZone()) : null;
   }
 
-  /** PUTs the registration when it differs from what the server accepted last, then the "Fajr logged" ping. */
-  private async sync(): Promise<void> {
+  /** PUTs the registration when it differs from what the server accepted last, then pings logged habits. */
+  private async sync(replaced: { endpoint: string; auth?: string } | null = null): Promise<void> {
     const request = this.currentRequest();
     if (!request || !this.store.settings().pushEnabled) {
       return;
     }
+    const payload: PushSubscriptionRequest = replaced
+      ? { ...request, replacesEndpoint: replaced.endpoint, replacesAuth: replaced.auth }
+      : request;
     const json = JSON.stringify(request);
-    if (json !== this.store.settings().pushSynced) {
+    if (replaced || json !== this.store.settings().pushSynced) {
       this.pending.set(true);
       try {
         await firstValueFrom(
-          this.http.put('/api/push/subscription', request, { context: silentHttpContext() }),
+          this.http.put('/api/push/subscription', payload, { context: silentHttpContext() }),
         );
         await this.store.setSetting('pushSynced', json);
       } catch (err) {
@@ -316,31 +428,34 @@ export class PushService {
       }
     }
     this.pending.set(false);
-    await this.pingFajrLogged(request);
+    await this.pingHabitsLogged(request);
   }
 
-  private async pingFajrLogged(request: PushSubscriptionRequest): Promise<void> {
-    if (!request.fajrLogReminder) {
-      return;
-    }
+  private async pingHabitsLogged(request: PushSubscriptionRequest): Promise<void> {
     const today = this.clock.today();
     const logs = await this.store.logsBetween(today, today);
-    const logged = logs.some(l => l.habitKey === 'fajr' && l.value > 0);
-    const stamp = `${today}:${logged}`;
-    if (stamp === this.store.settings().pushFajrLoggedSynced) {
-      return;
-    }
-    try {
-      await firstValueFrom(
-        this.http.post(
-          '/api/push/fajr-logged',
-          { endpoint: request.endpoint, auth: request.keys.auth, date: today, logged },
-          { context: silentHttpContext() },
-        ),
-      );
-      await this.store.setSetting('pushFajrLoggedSynced', stamp);
-    } catch {
-      // retried on the next change or when the device is back online
+    const checks: { habit: 'fajr' | 'azkar_am' | 'azkar_pm'; active: boolean; settingKey: 'pushFajrLoggedSynced' | 'pushAzkarAmLoggedSynced' | 'pushAzkarPmLoggedSynced' }[] = [
+      { habit: 'fajr', active: request.fajrLogReminder, settingKey: 'pushFajrLoggedSynced' },
+      { habit: 'azkar_am', active: Boolean(request.azkar?.am), settingKey: 'pushAzkarAmLoggedSynced' },
+      { habit: 'azkar_pm', active: Boolean(request.azkar?.pm), settingKey: 'pushAzkarPmLoggedSynced' },
+    ];
+    for (const c of checks) {
+      if (!c.active) continue;
+      const logged = logs.some(l => l.habitKey === c.habit && l.value > 0);
+      const stamp = `${today}:${logged}`;
+      if (stamp === this.store.settings()[c.settingKey]) continue;
+      try {
+        await firstValueFrom(
+          this.http.post(
+            '/api/push/habit-logged',
+            { endpoint: request.endpoint, auth: request.keys.auth, date: today, habit: c.habit, logged },
+            { context: silentHttpContext() },
+          ),
+        );
+        await this.store.setSetting(c.settingKey, stamp);
+      } catch {
+        // retried on the next change or when the device is back online
+      }
     }
   }
 }

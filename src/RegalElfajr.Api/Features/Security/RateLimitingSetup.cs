@@ -11,6 +11,7 @@ public static class RateLimitPolicies
     public const string Global = "global";
     public const string Push = "push";
     public const string PushTest = "push-test";
+    public const string PushDispatch = "push-dispatch";
     public const string Login = "login";
     public const string Register = "register";
     public const string Recover = "recover";
@@ -23,7 +24,7 @@ public static class RateLimitPolicies
     public const string AdminMessages = "admin-messages";
 
     public static readonly IReadOnlyList<string> All =
-        [Global, Push, PushTest, Login, Register, Recover, AuthGeneral, Sync, Groups, GroupsCreate, Leaderboard, Admin, AdminMessages];
+        [Global, Push, PushTest, PushDispatch, Login, Register, Recover, AuthGeneral, Sync, Groups, GroupsCreate, Leaderboard, Admin, AdminMessages];
 
     /// <summary>
     /// Generous per-IP defaults for CGNAT mobile carriers and shared mosque Wi-Fi; account lockout guards logins per account.
@@ -35,6 +36,7 @@ public static class RateLimitPolicies
             [Global] = (1000, TimeSpan.FromMinutes(1)),
             [Push] = (60, TimeSpan.FromMinutes(1)),
             [PushTest] = (20, TimeSpan.FromMinutes(10)),
+            [PushDispatch] = (2, TimeSpan.FromMinutes(1)),
             [Login] = (120, TimeSpan.FromMinutes(5)),
             [Register] = (30, TimeSpan.FromHours(1)),
             [Recover] = (15, TimeSpan.FromMinutes(15)),

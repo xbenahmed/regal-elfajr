@@ -47,6 +47,9 @@ public static partial class PushEndpointValidator
     public static bool AreValidMinutes(RemindersDto r) =>
         new[] { r.Fajr, r.Dhuhr, r.Asr, r.Maghrib, r.Isha }.All(m => m is null || PushReminderData.AllowedMinutes.Contains(m.Value));
 
+    public static bool AreValidAzkar(AzkarRemindersDto? a) =>
+        a is null || new[] { a.Am, a.Pm }.All(m => m is null || PushReminderData.AzkarAllowedMinutes.Contains(m.Value));
+
     /// <summary>Keeps a known IANA zone, otherwise falls back to Africa/Cairo.</summary>
     public static string NormalizeTimeZone(string? timeZone)
     {
@@ -82,6 +85,9 @@ public static class PushRequestValidation
         if (!PushEndpointValidator.IsValidGovernorate(r.Governorate)) return "governorate";
         if (r.Digits is not ("ar" or "latn")) return "digits";
         if (!PushEndpointValidator.AreValidMinutes(r.Reminders)) return "reminders";
+        if (!PushEndpointValidator.AreValidAzkar(r.Azkar)) return "azkar";
+        if (!string.IsNullOrEmpty(r.ReplacesEndpoint) && !PushEndpointValidator.IsAllowedEndpoint(r.ReplacesEndpoint, allowedHosts))
+            return "replacesEndpoint";
         return null;
     }
 

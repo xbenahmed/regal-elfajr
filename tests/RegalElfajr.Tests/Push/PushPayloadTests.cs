@@ -34,8 +34,9 @@ public class PushPayloadTests
         var json = PushPayload.Build(new ReminderCopy.Text("a", "b"), "t");
         using var doc = JsonDocument.Parse(json);
         var n = doc.RootElement.GetProperty("notification");
-        foreach (var banned in new[] { "silent", "sound", "vibrate", "requireInteraction", "renotify" })
+        foreach (var banned in new[] { "silent", "sound", "vibrate", "requireInteraction" })
             Assert.False(n.TryGetProperty(banned, out _), banned);
+        Assert.True(n.GetProperty("renotify").GetBoolean());
         Assert.DoesNotContain("silent", json);
         Assert.DoesNotContain("vibrate", json);
     }

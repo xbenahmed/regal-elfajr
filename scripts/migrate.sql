@@ -1006,3 +1006,104 @@ END;
 COMMIT;
 GO
 
+BEGIN TRANSACTION;
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261219122456_AddPushReliabilityAndAzkar'
+)
+BEGIN
+    ALTER TABLE [PushSubscriptions] ADD [AzkarAmLoggedOn] date NULL;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261219122456_AddPushReliabilityAndAzkar'
+)
+BEGIN
+    ALTER TABLE [PushSubscriptions] ADD [AzkarAmMinutes] smallint NULL;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261219122456_AddPushReliabilityAndAzkar'
+)
+BEGIN
+    ALTER TABLE [PushSubscriptions] ADD [AzkarPmLoggedOn] date NULL;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261219122456_AddPushReliabilityAndAzkar'
+)
+BEGIN
+    ALTER TABLE [PushSubscriptions] ADD [AzkarPmMinutes] smallint NULL;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261219122456_AddPushReliabilityAndAzkar'
+)
+BEGIN
+    ALTER TABLE [PushSubscriptions] ADD [DeviceHint] nvarchar(48) NULL;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261219122456_AddPushReliabilityAndAzkar'
+)
+BEGIN
+    ALTER TABLE [PushSubscriptions] ADD [LastSendAt] datetimeoffset NULL;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261219122456_AddPushReliabilityAndAzkar'
+)
+BEGIN
+    ALTER TABLE [PushSubscriptions] ADD [LastSendStatus] varchar(32) NULL;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261219122456_AddPushReliabilityAndAzkar'
+)
+BEGIN
+    ALTER TABLE [PushSubscriptions] ADD [Paused] bit NOT NULL DEFAULT CAST(0 AS bit);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261219122456_AddPushReliabilityAndAzkar'
+)
+BEGIN
+    ALTER TABLE [PushSubscriptions] ADD [ScheduledTestAt] datetimeoffset NULL;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261219122456_AddPushReliabilityAndAzkar'
+)
+BEGIN
+    ALTER TABLE [PushSendLogs] ADD [Error] nvarchar(120) NULL;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261219122456_AddPushReliabilityAndAzkar'
+)
+BEGIN
+    ALTER TABLE [PushSendLogs] ADD [Status] int NULL;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261219122456_AddPushReliabilityAndAzkar'
+)
+BEGIN
+    INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+    VALUES (N'20261219122456_AddPushReliabilityAndAzkar', N'10.0.16');
+END;
+
+COMMIT;
+GO
+

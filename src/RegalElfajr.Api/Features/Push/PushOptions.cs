@@ -20,6 +20,12 @@ public sealed class PushOptions
     /// <summary>VAPID contact: must start with <c>mailto:</c> or <c>https:</c>.</summary>
     public string Subject { get; set; } = string.Empty;
 
+    /// <summary>Shared secret for <c>POST /api/push/dispatch</c> (<c>X-Dispatch-Key</c>). Empty disables the external endpoint (404).</summary>
+    public string DispatchKey { get; set; } = string.Empty;
+
+    /// <summary>Optional path for a small rolling warning/error log file (no PII/endpoints), useful on IIS hosts with stdout disabled.</summary>
+    public string? DiagnosticLogPath { get; set; }
+
     /// <summary>Exact hosts, or suffixes when the entry starts with a dot.</summary>
     public List<string> AllowedHosts { get; set; } = [.. DefaultAllowedHosts];
 

@@ -1,0 +1,133 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+
+  h1 {
+    margin: 0;
+    font-family: var(--f-head);
+    font-size: var(--fs-h1);
+  }
+}
+
+.refresh {
+  min-block-size: var(--tap-min);
+  padding-inline: var(--sp-4);
+  border-radius: var(--r-btn);
+  border: 1px solid var(--ln2);
+  background: var(--sf);
+  color: var(--tx);
+  font-size: var(--fs-label);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: var(--sp-3);
+}
+
+.stat,
+.panel {
+  border-radius: var(--r-card);
+  border: 1px solid var(--ln);
+  background: var(--sf);
+  padding: var(--sp-4);
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+
+  .val {
+    font-size: var(--fs-h2);
+    font-weight: 700;
+    color: var(--gtx);
+  }
+
+  .lbl {
+    font-size: var(--fs-caption);
+    color: var(--tx4);
+  }
+}
+
+.flags,
+.muted {
+  margin: 0;
+  font-size: var(--fs-caption);
+  color: var(--tx4);
+}
+
+.err {
+  margin: 0;
+  font-size: var(--fs-label);
+  color: var(--misstx);
+}
+
+.panel h2 {
+  margin: 0 0 var(--sp-3);
+  font-size: var(--fs-title);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  padding: var(--sp-3);
+  border-radius: 14px;
+  border: 1px solid var(--ln);
+  background: var(--sf2);
+}
+
+.top,
+.meta,
+.next,
+.log-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+  font-size: var(--fs-caption);
+}
+
+.log-row {
+  flex-direction: row;
+  justify-content: space-between;
+}
+
+.id {
+  color: var(--tx);
+}
+
+.hint,
+.meta {
+  color: var(--tx4);
+}
+
+.chip {
+  padding: 2px 8px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--ln2);
+  background: var(--sf);
+  color: var(--tx2);
+}
+
+.paused {
+  border-color: var(--miss);
+  color: var(--misstx);
+}

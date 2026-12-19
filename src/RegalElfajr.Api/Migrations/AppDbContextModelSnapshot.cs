@@ -816,8 +816,15 @@ namespace RegalElfajr.Api.Migrations
                     b.Property<DateOnly>("CairoDate")
                         .HasColumnType("date");
 
+                    b.Property<string>("Error")
+                        .HasMaxLength(120)
+                        .HasColumnType("nvarchar(120)");
+
                     b.Property<DateTimeOffset>("SentAt")
                         .HasColumnType("datetimeoffset");
+
+                    b.Property<int?>("Status")
+                        .HasColumnType("int");
 
                     b.HasKey("SubscriptionId", "PrayerKey", "CairoDate");
 
@@ -841,8 +848,24 @@ namespace RegalElfajr.Api.Migrations
                         .IsUnicode(false)
                         .HasColumnType("varchar(64)");
 
+                    b.Property<DateOnly?>("AzkarAmLoggedOn")
+                        .HasColumnType("date");
+
+                    b.Property<short?>("AzkarAmMinutes")
+                        .HasColumnType("smallint");
+
+                    b.Property<DateOnly?>("AzkarPmLoggedOn")
+                        .HasColumnType("date");
+
+                    b.Property<short?>("AzkarPmMinutes")
+                        .HasColumnType("smallint");
+
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("DeviceHint")
+                        .HasMaxLength(48)
+                        .HasColumnType("nvarchar(48)");
 
                     b.Property<short?>("DhuhrMinutes")
                         .HasColumnType("smallint");
@@ -887,6 +910,14 @@ namespace RegalElfajr.Api.Migrations
                     b.Property<DateTimeOffset>("LastReminderAt")
                         .HasColumnType("datetimeoffset");
 
+                    b.Property<DateTimeOffset?>("LastSendAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("LastSendStatus")
+                        .HasMaxLength(32)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(32)");
+
                     b.Property<short?>("MaghribMinutes")
                         .HasColumnType("smallint");
 
@@ -895,6 +926,14 @@ namespace RegalElfajr.Api.Migrations
                         .HasMaxLength(128)
                         .IsUnicode(false)
                         .HasColumnType("varchar(128)");
+
+                    b.Property<bool>("Paused")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false);
+
+                    b.Property<DateTimeOffset?>("ScheduledTestAt")
+                        .HasColumnType("datetimeoffset");
 
                     b.Property<string>("TimeZone")
                         .IsRequired()

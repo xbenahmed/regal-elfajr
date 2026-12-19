@@ -57,6 +57,9 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
             sub.Property(s => s.Governorate).HasMaxLength(64).IsUnicode(false).IsRequired();
             sub.Property(s => s.TimeZone).HasMaxLength(64).IsUnicode(false).IsRequired();
             sub.Property(s => s.Digits).HasMaxLength(4).IsUnicode(false).IsRequired();
+            sub.Property(s => s.Paused).HasDefaultValue(false).IsRequired();
+            sub.Property(s => s.DeviceHint).HasMaxLength(48);
+            sub.Property(s => s.LastSendStatus).HasMaxLength(32).IsUnicode(false);
             // Deleting an account keeps the anonymous reminder working on the device.
             sub.HasOne<AppUser>().WithMany().HasForeignKey(s => s.UserId).OnDelete(DeleteBehavior.SetNull);
             sub.HasIndex(s => s.UserId);
@@ -66,6 +69,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
         {
             log.HasKey(l => new { l.SubscriptionId, l.PrayerKey, l.CairoDate });
             log.Property(l => l.PrayerKey).HasMaxLength(16).IsUnicode(false);
+            log.Property(l => l.Error).HasMaxLength(120);
             log.HasIndex(l => l.CairoDate);
             log.HasOne<PushSubscription>().WithMany().HasForeignKey(l => l.SubscriptionId).OnDelete(DeleteBehavior.Cascade);
         });

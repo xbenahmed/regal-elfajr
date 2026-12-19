@@ -1,6 +1,6 @@
 import type { DateKey } from './dates';
 import type { HabitKey } from './habits';
-import type { Reminders } from './reminders';
+import type { AzkarReminders, Reminders } from './reminders';
 
 /** One habit on one day. Mirrors the API's DailyLog (PRD §8). */
 export interface DailyLog {
@@ -40,8 +40,12 @@ export interface Settings {
   saveBannerDismissedAt: string | null;
   /** Prayer reminders (Web Push) are on for this device. */
   pushEnabled: boolean;
+  /** Paused in-app without deleting the browser subscription or server row. */
+  pushPaused: boolean;
   /** Minutes before each prayer (0 = at the adhan), null = off. */
   pushReminders: Reminders;
+  /** Morning/evening azkar reminders (minutes after Fajr/Asr), null = off. */
+  pushAzkarReminders: AzkarReminders;
   /** Opt-in «سجّل فجرك» reminder, 20 minutes after Fajr, only if Fajr is not logged. */
   pushFajrLogReminder: boolean;
   /** The browser subscription's endpoint the server knows about. */
@@ -52,10 +56,14 @@ export interface Settings {
   pushSynced: string | null;
   /** The last "Fajr logged" ping the server accepted, as "yyyy-MM-dd:true|false". */
   pushFajrLoggedSynced: string | null;
+  pushAzkarAmLoggedSynced: string | null;
+  pushAzkarPmLoggedSynced: string | null;
   /** ISO time the Today reminder card was dismissed (hidden for 7 days). */
   pushCardDismissedAt: string | null;
   /** ISO time the Today PWA install card was dismissed on this device. */
   installCardDismissedAt: string | null;
+  /** ISO time the iOS install instructions card was dismissed (14-day cooldown). */
+  iosInstallDismissedAt: string | null;
   /** ISO time the server said reminders are unavailable (no keys configured). */
   pushUnavailableAt: string | null;
   /** The signed-in account on this device; null for a guest. */
@@ -258,6 +266,21 @@ export interface PushSubscriptionRequest {
   digits: DigitsSetting;
   reminders: Reminders;
   fajrLogReminder: boolean;
+  azkar?: AzkarReminders;
+  replacesEndpoint?: string;
+  replacesAuth?: string;
+}
+
+export interface PushDiagnosticResponse {
+  path: string;
+  status: number;
+  subscriptionId: string;
+  paused?: boolean;
+  scheduledFor?: string | null;
+  nextReminderAt?: string | null;
+  nextReminderLabel?: string | null;
+  lastSendStatus?: string | null;
+  lastSendAt?: string | null;
 }
 
 export type GroupKind = 'mosque' | 'friends' | 'area' | 'other';

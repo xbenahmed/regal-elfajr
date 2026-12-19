@@ -22,6 +22,7 @@ public static class PushPayload
                 ["lang"] = "ar",
                 ["dir"] = "rtl",
                 ["tag"] = tag,
+                ["renotify"] = true,
                 ["actions"] = new JsonArray(new JsonObject { ["action"] = "ok", ["title"] = "تمام" }),
                 ["data"] = new JsonObject
                 {

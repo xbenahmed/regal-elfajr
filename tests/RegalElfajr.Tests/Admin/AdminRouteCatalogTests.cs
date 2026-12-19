@@ -27,6 +27,7 @@ public class AdminRouteCatalogTests
         "api/admin/me",
         "api/admin/messages",
         "api/admin/overview",
+        "api/admin/push/status",
         "api/admin/rankings/{hy:int}/{hm:int}",
         "api/admin/rankings/{hy:int}/{hm:int}/send-congrats",
         "api/admin/settings/hijri-offset",

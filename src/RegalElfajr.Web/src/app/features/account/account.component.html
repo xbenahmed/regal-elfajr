@@ -90,7 +90,7 @@
   </div>
 
   <div class="links">
-    @if (installer.canInstall()) {
+    @if (installer.showInstallRow()) {
       <button type="button" class="link link-btn" (click)="installApp()">
         <span>تثبيت التطبيق على الجهاز</span>
         <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24">
@@ -123,3 +123,4 @@
 
   <app-credit variant="footer" />
 </section>
+<app-install-sheet />

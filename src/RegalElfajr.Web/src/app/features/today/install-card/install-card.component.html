@@ -17,4 +17,24 @@
       </svg>
     </button>
   </section>
+} @else if (installer.iosCardVisible()) {
+  <section class="install" aria-label="تثبيت التطبيق على الآيفون">
+    <svg aria-hidden="true" class="install__icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 3v12m0 0-4-4m4 4 4-4" />
+      <path d="M4 17v1a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-1" />
+    </svg>
+    <div class="install__body">
+      <div class="install__title">ثبّت «رجال الفجر» على الآيفون</div>
+      <p class="install__text">
+        {{ installer.isNonSafariIos() ? 'افتح اللينك ده في Safari الأول عشان يثبّت وتوصلك الإشعارات.' : 'ضيفه للشاشة الرئيسية عشان يفتح بسرعة وتوصلك إشعارات الصلاة.' }}
+      </p>
+      <button type="button" class="install__btn" (click)="openIos()">شوف الخطوات</button>
+    </div>
+    <button type="button" class="install__close" aria-label="إخفاء" (click)="dismissIos()">
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round">
+        <path d="M6 6l12 12M18 6L6 18" />
+      </svg>
+    </button>
+  </section>
 }
+<app-install-sheet />

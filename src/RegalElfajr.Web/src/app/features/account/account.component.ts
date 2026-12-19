@@ -6,6 +6,7 @@ import { InstallPromptService } from '../../core/install-prompt.service';
 import { LocalStore } from '../../core/local-store.service';
 import { ThemeService, ThemeSetting } from '../../core/theme.service';
 import { CreditComponent } from '../../shared/credit/credit.component';
+import { InstallSheetComponent } from '../../shared/install-sheet/install-sheet.component';
 import { RosetteComponent } from '../../shared/rosette/rosette.component';
 import { ThemeToggleComponent } from '../../shared/theme-toggle/theme-toggle.component';
 import { GuestCardComponent } from './guest-card/guest-card.component';
@@ -25,6 +26,7 @@ interface Choice<T extends string | number> {
   imports: [
     CreditComponent,
     GuestCardComponent,
+    InstallSheetComponent,
     NotificationSettingsComponent,
     ProfileCardComponent,
     RosetteComponent,

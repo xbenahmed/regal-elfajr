@@ -4,7 +4,7 @@ import { DateKey, canLogDate, todayKey } from './dates';
 import { DEFAULT_CHALLENGES, DEFAULT_QURAN_GOAL, HabitKey, habitsForChallenges } from './habits';
 import { DailyLog, PROFILE_KEYS, SettingKey, Settings, SyncResponse } from './models';
 import { pickBatch, planApply } from './sync-merge';
-import { DEFAULT_FAJR_LOG_REMINDER, DEFAULT_REMINDERS } from './reminders';
+import { DEFAULT_AZKAR_REMINDERS, DEFAULT_FAJR_LOG_REMINDER, DEFAULT_REMINDERS } from './reminders';
 
 interface SettingRow<K extends SettingKey = SettingKey> {
   key: K;
@@ -39,14 +39,19 @@ export const DEFAULT_SETTINGS: Settings = {
   onboardedAt: null,
   saveBannerDismissedAt: null,
   pushEnabled: false,
+  pushPaused: false,
   pushReminders: DEFAULT_REMINDERS,
+  pushAzkarReminders: DEFAULT_AZKAR_REMINDERS,
   pushFajrLogReminder: DEFAULT_FAJR_LOG_REMINDER,
   pushEndpoint: null,
   pushServerKey: null,
   pushSynced: null,
   pushFajrLoggedSynced: null,
+  pushAzkarAmLoggedSynced: null,
+  pushAzkarPmLoggedSynced: null,
   pushCardDismissedAt: null,
   installCardDismissedAt: null,
+  iosInstallDismissedAt: null,
   pushUnavailableAt: null,
   account: null,
   avatarKey: null,

@@ -99,12 +99,62 @@
             ><span class="track"><span class="thumb"></span></span></button>
           </div>
 
+          <ul class="prayers">
+            @for (a of azkarPeriods; track a.key) {
+              <li class="prayer">
+                <div class="row">
+                  <span class="row-title" [id]="'az-' + a.key">{{ a.label }}</span>
+                  <button
+                    type="button"
+                    role="switch"
+                    class="switch"
+                    [attr.aria-labelledby]="'az-' + a.key"
+                    [attr.aria-checked]="push.azkarReminders()[a.key] !== null"
+                    (click)="toggleAzkar(a.key, push.azkarReminders()[a.key] === null)"
+                  ><span class="track"><span class="thumb"></span></span></button>
+                </div>
+
+                @if (push.azkarReminders()[a.key] !== null) {
+                  <span class="chips-label">{{ a.after }}</span>
+                  <div class="segmented" role="radiogroup" [attr.aria-label]="a.label">
+                    @for (m of azkarMinutes; track m) {
+                      <button
+                        type="button"
+                        role="radio"
+                        class="seg"
+                        [attr.aria-checked]="push.azkarReminders()[a.key] === m"
+                        (click)="setAzkarMinutes(a.key, m)"
+                      >{{ azkarMinuteLabel(m) | arDigits }}</button>
+                    }
+                  </div>
+                }
+              </li>
+            }
+          </ul>
+
           <div class="test">
             <button type="button" class="btn" [disabled]="testBusy()" (click)="sendTest()">جرّب الإشعار</button>
             @if (testLine(); as line) {
               <p class="result" role="status">{{ line }}</p>
             }
+            <button type="button" class="btn" [disabled]="schedTestBusy()" (click)="sendScheduledTest()">جرّب تذكير مجدول بعد دقيقتين</button>
+            @if (schedTestLine(); as sline) {
+              <p class="result" role="status">{{ sline }}</p>
+            }
           </div>
+
+          @if (push.lastDiagnostic(); as diag) {
+            <div class="diag" dir="ltr" role="status">
+              <span>path: {{ diag.path }}</span>
+              <span>status: {{ diag.status }}</span>
+              <span>device: {{ diag.subscriptionId }}</span>
+              @if (nextReminderText(); as nextTxt) {
+                <span dir="rtl">التذكير الجاي: {{ nextTxt | arDigits }}</span>
+              }
+            </div>
+          } @else if (nextReminderText(); as nextTxt) {
+            <p class="hint">التذكير الجاي: {{ nextTxt | arDigits }}</p>
+          }
 
           @if (push.pendingSync()) {
             <p class="hint">هنحفظ التعديل أول ما النت يرجع.</p>

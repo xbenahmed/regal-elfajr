@@ -1,0 +1,86 @@
+<header class="head">
+  <h1>حالة الإشعارات</h1>
+  <button type="button" class="refresh" (click)="load()">تحديث</button>
+</header>
+
+@if (loading()) {
+  <p class="muted" aria-busy="true">جاري التحميل…</p>
+} @else if (error(); as err) {
+  <p class="err" role="alert">{{ err }}</p>
+} @else if (data(); as d) {
+  <div class="stats">
+    <div class="stat">
+      <span class="val">{{ d.totalSubscriptions | arDigits }}</span>
+      <span class="lbl">الإجمالي</span>
+    </div>
+    <div class="stat">
+      <span class="val">{{ d.activeSubscriptions | arDigits }}</span>
+      <span class="lbl">نشط</span>
+    </div>
+    <div class="stat">
+      <span class="val">{{ d.pausedSubscriptions | arDigits }}</span>
+      <span class="lbl">موقوف</span>
+    </div>
+    <div class="stat">
+      <span class="val">{{ d.failingSubscriptions | arDigits }}</span>
+      <span class="lbl">بأخطاء</span>
+    </div>
+  </div>
+
+  <p class="flags">
+    VAPID: {{ d.configured ? 'مفعّل' : 'غير مضبوط' }} · DispatchKey: {{ d.dispatchKeyConfigured ? 'مفعّل' : 'غير مضبوط' }}
+  </p>
+
+  <section class="panel">
+    <h2>الأجهزة ({{ d.devices.length | arDigits }})</h2>
+    @if (d.devices.length === 0) {
+      <p class="muted">لا توجد اشتراكات.</p>
+    } @else {
+      <div class="list">
+        @for (dev of d.devices; track dev.shortId) {
+          <article class="row">
+            <div class="top" dir="ltr">
+              <strong class="id">{{ dev.shortId }}</strong>
+              <span class="chip">{{ dev.pushHost }}</span>
+              @if (dev.deviceHint) {
+                <span class="hint">{{ dev.deviceHint }}</span>
+              }
+              @if (dev.paused) {
+                <span class="chip paused">paused</span>
+              }
+            </div>
+            <div class="meta" dir="ltr">
+              <span>status: {{ dev.lastSendStatus || '-' }}</span>
+              <span>failures: {{ dev.failureCount }}</span>
+            </div>
+            @if (dev.nextReminders.length > 0) {
+              <div class="next">
+                @for (n of dev.nextReminders; track n.key + n.at) {
+                  <span class="chip">{{ n.label }}</span>
+                }
+              </div>
+            }
+          </article>
+        }
+      </div>
+    }
+  </section>
+
+  <section class="panel">
+    <h2>ملخص الإرسال (آخر يومين)</h2>
+    @if (d.recentLogs.length === 0) {
+      <p class="muted">لا توجد سجلات إرسال حديثة.</p>
+    } @else {
+      <div class="list">
+        @for (log of d.recentLogs; track log.prayerKey + log.status + log.error) {
+          <div class="row log-row" dir="ltr">
+            <strong>{{ log.prayerKey }}</strong>
+            <span>HTTP {{ log.status ?? '-' }}</span>
+            <span>{{ log.error || 'ok' }}</span>
+            <span>×{{ log.count }}</span>
+          </div>
+        }
+      </div>
+    }
+  </section>
+}

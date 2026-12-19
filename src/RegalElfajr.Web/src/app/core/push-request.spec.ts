@@ -33,16 +33,17 @@ describe('buildPushRequest', () => {
     }
   });
 
-  it('carries digits, reminders and the Fajr-log switch', () => {
+  it('carries digits, reminders, azkar defaults and the Fajr-log switch', () => {
     const settings = {
       ...DEFAULT_SETTINGS,
       digits: 'latn' as const,
-      pushReminders: { ...DEFAULT_SETTINGS.pushReminders, isha: 0 as const },
+      pushReminders: { ...DEFAULT_SETTINGS.pushReminders, fajr: 15 as const },
       pushFajrLogReminder: true,
     };
     const req = buildPushRequest(settings, SUB, '')!;
     expect(req.digits).toBe('latn');
-    expect(req.reminders).toEqual({ fajr: 30, dhuhr: null, asr: null, maghrib: null, isha: 0 });
+    expect(req.reminders).toEqual({ fajr: 15, dhuhr: 0, asr: 0, maghrib: 0, isha: 0 });
+    expect(req.azkar).toEqual({ am: 30, pm: 30 });
     expect(req.fajrLogReminder).toBe(true);
     expect(req.timeZone).toBe('Africa/Cairo');
   });

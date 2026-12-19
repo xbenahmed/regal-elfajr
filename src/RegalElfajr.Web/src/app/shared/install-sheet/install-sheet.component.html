@@ -1,0 +1,47 @@
+@if (installer.sheetMode(); as mode) {
+  <div class="backdrop" (click)="close()">
+    <section
+      class="sheet"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="install-sheet-title"
+      (click)="$event.stopPropagation()"
+    >
+      <div class="handle" aria-hidden="true"></div>
+
+      @switch (mode) {
+        @case ('ios-browser') {
+          <h2 id="install-sheet-title" class="title">افتح اللينك ده في Safari الأول</h2>
+          <p class="desc">التثبيت على الآيفون بيتم من متصفح Safari بس. انسخ اللينك وافتحه هناك، وبعدين ثبّت التطبيق:</p>
+          @if (canCopy) {
+            <button type="button" class="btn-primary" (click)="copyLink()">انسخ اللينك</button>
+          }
+          <ol class="steps">
+            <li>١. افتح اللينك في <span dir="ltr">Safari</span></li>
+            <li>٢. دوس زرار المشاركة أسفل الشاشة</li>
+            <li>٣. اختار «إضافة إلى الشاشة الرئيسية»</li>
+          </ol>
+        }
+        @case ('ios-safari') {
+          <h2 id="install-sheet-title" class="title">ثبّت «رجال الفجر» على الآيفون</h2>
+          <p class="desc">عشان يفتح بسرعة وتوصلك إشعارات الصلاة، ضيفه للشاشة الرئيسية:</p>
+          <ol class="steps">
+            <li>١. دوس على زرار المشاركة في أسفل <span dir="ltr">Safari</span></li>
+            <li>٢. انزل واختار «إضافة إلى الشاشة الرئيسية»</li>
+            <li>٣. دوس «إضافة» وافتح التطبيق من الأيقونة الجديدة</li>
+          </ol>
+        }
+        @default {
+          <h2 id="install-sheet-title" class="title">تثبيت التطبيق على الجهاز</h2>
+          <p class="desc">لو نافذة التثبيت التلقائية ماظهرتش، تقدر تثبّته يدويًا من قائمة المتصفح:</p>
+          <ol class="steps">
+            <li>١. افتح قائمة المتصفح (الثلاث نقاط)</li>
+            <li>٢. اختار «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية»</li>
+          </ol>
+        }
+      }
+
+      <button type="button" class="btn-close" (click)="close()">تمام</button>
+    </section>
+  </div>
+}

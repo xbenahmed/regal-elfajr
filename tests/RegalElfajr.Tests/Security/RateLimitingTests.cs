@@ -153,7 +153,7 @@ public class RateLimitingTests
     public void Policy_names_match_the_plan()
     {
         Assert.Equal(
-            new[] { "admin", "admin-messages", "auth-general", "global", "groups", "groups-create", "leaderboard", "login", "push", "push-test", "recover", "register", "sync" },
+            new[] { "admin", "admin-messages", "auth-general", "global", "groups", "groups-create", "leaderboard", "login", "push", "push-dispatch", "push-test", "recover", "register", "sync" },
             RateLimitPolicies.All.Order().ToArray());
     }
 }

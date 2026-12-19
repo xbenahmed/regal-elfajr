@@ -1,9 +1,12 @@
 import pushReminders from '../../../../shared/push-reminders.json';
 import {
+  AZKAR_REMINDER_MINUTES,
+  DEFAULT_AZKAR_REMINDERS,
   DEFAULT_FAJR_LOG_REMINDER,
   DEFAULT_REMINDERS,
   FAJR_LOG_AFTER_MINUTES,
   REMINDER_MINUTES,
+  azkarMinuteLabel,
   reminderLabel,
 } from './reminders';
 
@@ -17,8 +20,11 @@ describe('reminders', () => {
     expect(reminderLabel(0)).toBe('وقت الأذان');
   });
 
-  it('defaults fajr to 30 minutes and leaves the other prayers off', () => {
-    expect(DEFAULT_REMINDERS).toEqual({ fajr: 30, dhuhr: null, asr: null, maghrib: null, isha: null });
+  it('defaults all five prayers to adhan time (0) and morning/evening azkar to 30 minutes', () => {
+    expect(DEFAULT_REMINDERS).toEqual({ fajr: 0, dhuhr: 0, asr: 0, maghrib: 0, isha: 0 });
+    expect(DEFAULT_AZKAR_REMINDERS).toEqual({ am: 30, pm: 30 });
+    expect(AZKAR_REMINDER_MINUTES).toEqual([15, 30, 60]);
+    expect(azkarMinuteLabel(30)).toBe('نص ساعة');
   });
 
   it('keeps the «سجّل فجرك» reminder off by default, 20 minutes after Fajr', () => {

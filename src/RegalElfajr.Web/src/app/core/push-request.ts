@@ -3,7 +3,10 @@ import { PushSubscriptionRequest, Settings } from './models';
 
 export const DEFAULT_TIME_ZONE = 'Africa/Cairo';
 
-type PushSettings = Pick<Settings, 'governorate' | 'lat' | 'lng' | 'digits' | 'pushReminders' | 'pushFajrLogReminder'>;
+type PushSettings = Pick<
+  Settings,
+  'governorate' | 'lat' | 'lng' | 'digits' | 'pushReminders' | 'pushAzkarReminders' | 'pushFajrLogReminder'
+>;
 
 /**
  * The governorate the server will use. A "my location" user keeps `governorate = null` on the device, so the device
@@ -43,5 +46,6 @@ export function buildPushRequest(
     digits: settings.digits,
     reminders: { ...settings.pushReminders },
     fajrLogReminder: settings.pushFajrLogReminder,
+    azkar: { ...(settings.pushAzkarReminders ?? { am: null, pm: null }) },
   };
 }

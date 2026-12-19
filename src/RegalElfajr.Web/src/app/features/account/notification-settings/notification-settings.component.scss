@@ -213,3 +213,15 @@
     opacity: 0.5;
   }
 }
+
+.diag {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--ln);
+  background: var(--sf2);
+  font-size: var(--fs-caption);
+  color: var(--tx3);
+}

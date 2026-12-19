@@ -2,7 +2,7 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { vi } from 'vitest';
 import { ClockService } from './clock.service';
-import { InstallPromptService, type BeforeInstallPromptEvent } from './install-prompt.service';
+import { InstallPromptService, isIosNonSafari, type BeforeInstallPromptEvent } from './install-prompt.service';
 import { DEFAULT_SETTINGS, LocalStore } from './local-store.service';
 import { Settings } from './models';
 
@@ -76,5 +76,23 @@ describe('InstallPromptService', () => {
     window.dispatchEvent(new Event('appinstalled'));
     expect(service.canInstall()).toBe(false);
     expect(service.cardVisible()).toBe(false);
+  });
+
+  it('shows install row even without beforeinstallprompt and opens manual sheet', async () => {
+    const { service } = setup();
+    expect(service.showInstallRow()).toBe(true);
+    const outcome = await service.install();
+    expect(outcome).toBe('unavailable');
+    expect(service.sheetMode()).toBe('manual');
+    service.closeSheet();
+    expect(service.sheetMode()).toBeNull();
+  });
+
+  it('detects non-Safari iOS browsers correctly (CriOS, FxiOS, EdgiOS, in-app)', () => {
+    expect(isIosNonSafari('Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) CriOS/130.0 Mobile/15E148 Safari/604.1')).toBe(true);
+    expect(isIosNonSafari('Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) FxiOS/130.0 Mobile/15E148 Safari/605.1.15')).toBe(true);
+    expect(isIosNonSafari('Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) EdgiOS/130.0')).toBe(true);
+    expect(isIosNonSafari('Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) FBAV/450.0')).toBe(true);
+    expect(isIosNonSafari('Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Version/18.0 Mobile/15E148 Safari/604.1')).toBe(false);
   });
 });

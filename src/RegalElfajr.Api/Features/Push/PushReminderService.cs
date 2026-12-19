@@ -5,6 +5,7 @@ namespace RegalElfajr.Api.Features.Push;
 /// <summary>Runs <see cref="PushDispatcher"/> every few seconds. ExecuteAsync never throws (it would stop the host).</summary>
 public sealed class PushReminderService(
     IServiceScopeFactory scopes,
+    PushTickCoordinator coordinator,
     IOptions<PushOptions> options,
     ILogger<PushReminderService> log) : BackgroundService
 {
@@ -24,8 +25,11 @@ public sealed class PushReminderService(
             {
                 try
                 {
-                    await using var scope = scopes.CreateAsyncScope();
-                    await scope.ServiceProvider.GetRequiredService<PushDispatcher>().TickAsync(stoppingToken);
+                    await coordinator.RunExclusiveAsync(async ct =>
+                    {
+                        await using var scope = scopes.CreateAsyncScope();
+                        return await scope.ServiceProvider.GetRequiredService<PushDispatcher>().TickAsync(ct);
+                    }, stoppingToken);
                 }
                 catch (Exception ex) when (!stoppingToken.IsCancellationRequested)
                 {

@@ -7,7 +7,7 @@
     { "key": "isha", "label": "العشاء" }
   ],
   "allowedMinutes": [0, 5, 10, 15, 30, 45, 60],
-  "defaults": { "fajr": 30, "dhuhr": null, "asr": null, "maghrib": null, "isha": null },
+  "defaults": { "fajr": 0, "dhuhr": 0, "asr": 0, "maghrib": 0, "isha": 0 },
   "minuteLabels": {
     "0": "وقت الأذان",
     "5": "5 دقايق",
@@ -17,5 +17,15 @@
     "45": "45 دقيقة",
     "60": "ساعة"
   },
-  "fajrLog": { "afterMinutes": 20, "default": false }
+  "fajrLog": { "afterMinutes": 20, "default": false },
+  "azkar": {
+    "allowedMinutes": [15, 30, 60],
+    "defaults": { "am": 30, "pm": 30 },
+    "labels": { "am": "أذكار الصباح", "pm": "أذكار المساء" },
+    "minuteLabels": {
+      "15": "ربع ساعة",
+      "30": "نص ساعة",
+      "60": "ساعة"
+    }
+  }
 }

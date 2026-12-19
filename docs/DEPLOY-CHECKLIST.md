@@ -27,6 +27,8 @@
    | `Push__PublicKey` | المفتاح العام VAPID (من الخطوة 2) |
    | `Push__PrivateKey` | المفتاح الخاص VAPID (سرّي، من الخطوة 2) |
    | `Push__Subject` | بريد تواصل بصيغة `mailto:admin@example.com` |
+   | `Push__DispatchKey` | مفتاح عشوائي طويل (32+ حرف) لحماية `POST /api/push/dispatch`؛ بدونه يرجع المسار `404` |
+   | `Push__DiagnosticLogPath` | اختياري: مسار ملف سجل تحذيرات/أخطاء الإشعارات (حد أقصى 1 MB، بدون بيانات شخصية) مثل `App_Data/push-diag.log` |
    | `Database__QuotaMb` | `1024` (حد التنبيه في لوحة السوبر أدمن: 70% تنبيه، 90% حرج) |
    | `Compression__Enabled` | `true` (اختياري، مفعّل افتراضيًا للمسارات الكبيرة فقط) |
    | `Compression__MinSizeBytes` | `1024` (اختياري، الافتراضي `1024`) |
@@ -34,7 +36,7 @@
 
 4. **تشغيل سكريبت قاعدة البيانات:**
    - افتح أداة SQL في لوحة MonsterASP (أو SSMS على سلسلة الاتصال).
-   - شغّل ملف [`scripts/migrate.sql`](../scripts/migrate.sql) كاملًا (idempotent — آمن للتشغيل أكثر من مرة ويشمل كل الهجرات حتى `OptimizeDailyLogIndexes`).
+   - شغّل ملف [`scripts/migrate.sql`](../scripts/migrate.sql) كاملًا (idempotent — آمن للتشغيل أكثر من مرة ويشمل كل الهجرات حتى `AddPushReliabilityAndAzkar`).
 
 5. **رفع مجلد `publish/`:**
    - تأكد من عدم وجود أي ملفات أسرار (`appsettings.*.local.json`، `*.pfx`، `*.key`).
@@ -43,10 +45,12 @@
 6. **تفعيل HTTPS من اللوحة:**
    - فعّل شهادة SSL / HTTPS من لوحة MonsterASP (أو افتح تذكرة دعم إن لم تكن مفعّلة تلقائيًا) وتأكد أن التحويل إلى `https://` يعمل.
 
-7. **إعداد ping كل 5 دقائق عبر cron-job.org:**
-   - أنشئ مهمة مجانية على `https://cron-job.org` تطلب:
-     `GET https://<your-site>.runasp.net/api/health`
-     كل **5 دقائق** لمنع دخول التطبيق في وضع السكون.
+7. **إعداد مهام cron-job.org:**
+   - **إبقاء الموقع نشطًا:** `GET https://<your-site>.runasp.net/api/health` كل **5 دقائق**.
+   - **إرسال الإشعارات المجدولة:** `POST https://<your-site>.runasp.net/api/push/dispatch` كل **دقيقة** (1 min)، مع إضافة الهيدر:
+     `X-Dispatch-Key: <نفس قيمة Push__DispatchKey>`
+     وهيدر `X-Requested-With: XMLHttpRequest` (مطلوب لجميع طلبات POST على `/api`).
+     (يمكن ضبط `GraceMinutes` إلى `15` لو استخدمت كل 5 دقائق بدل كل دقيقة.)
 
 8. **قائمة اختبار التشغيل السريع (Smoke Test):**
    - [ ] فتح `https://<your-site>.runasp.net/api/health` والتأكد من `{"status":"ok"}`.

@@ -38,6 +38,27 @@ public sealed class PushSubscriptionRequest
 
     /// <summary>Opt-in «سجّل فجرك» reminder, sent after Fajr only when Fajr is not logged. Off by default.</summary>
     public bool FajrLogReminder { get; init; } = false;
+
+    /// <summary>Optional morning/evening azkar reminders (minutes after Fajr/Asr; null = off).</summary>
+    public AzkarRemindersDto? Azkar { get; init; }
+
+    /// <summary>Old browser endpoint replaced during resubscribe/key rotation so stale rows are cleaned up.</summary>
+    [StringLength(2048)]
+    public string? ReplacesEndpoint { get; init; }
+
+    /// <summary>Auth secret matching <see cref="ReplacesEndpoint"/> (proves ownership when unauthenticated).</summary>
+    [StringLength(64)]
+    public string? ReplacesAuth { get; init; }
+}
+
+/// <summary>Azkar reminder offsets in minutes after Fajr (AM) and Asr (PM). Null means off.</summary>
+public sealed class AzkarRemindersDto
+{
+    [Range(15, 60)]
+    public int? Am { get; init; }
+
+    [Range(15, 60)]
+    public int? Pm { get; init; }
 }
 
 /// <summary>The <c>p256dh</c> and <c>auth</c> keys of a browser push subscription.</summary>
@@ -124,3 +145,57 @@ public sealed class FajrLoggedRequest
 /// <summary>Response of <c>GET /api/push/public-key</c>: the VAPID public key for <c>PushManager.subscribe</c>.</summary>
 /// <param name="PublicKey">Base64url VAPID public key.</param>
 public record PushPublicKeyResponse(string PublicKey);
+
+/// <summary>Body of <c>POST /api/push/paused</c>: pauses or resumes without deleting the subscription row.</summary>
+public sealed class PushPausedRequest
+{
+    [Required]
+    [StringLength(2048)]
+    public string Endpoint { get; init; } = string.Empty;
+
+    [Required]
+    [StringLength(64)]
+    public string Auth { get; init; } = string.Empty;
+
+    public bool Paused { get; init; }
+}
+
+/// <summary>Body of <c>POST /api/push/habit-logged</c>: records Fajr or azkar completion to skip redundant reminders.</summary>
+public sealed class HabitLoggedRequest
+{
+    [Required]
+    [StringLength(2048)]
+    public string Endpoint { get; init; } = string.Empty;
+
+    [Required]
+    [StringLength(64)]
+    public string Auth { get; init; } = string.Empty;
+
+    [Required]
+    [StringLength(10)]
+    [RegularExpression(@"^\d{4}-\d{2}-\d{2}$")]
+    public string Date { get; init; } = string.Empty;
+
+    [Required]
+    [StringLength(16)]
+    [RegularExpression("^(fajr|azkar_am|azkar_pm)$")]
+    public string Habit { get; init; } = string.Empty;
+
+    public bool Logged { get; init; }
+}
+
+public sealed record NextReminderDto(string Key, string Label, DateTimeOffset At);
+
+/// <summary>Diagnostic result returned by both test buttons and <c>POST /api/push/diagnostics</c>.</summary>
+public sealed record PushDiagnosticResponse(
+    string Path,
+    int Status,
+    string SubscriptionId,
+    bool Paused = false,
+    DateTimeOffset? ScheduledFor = null,
+    DateTimeOffset? NextReminderAt = null,
+    string? NextReminderLabel = null,
+    string? LastSendStatus = null,
+    DateTimeOffset? LastSendAt = null);
+
+public sealed record PushDispatchResponse(bool Ran, int Sent);

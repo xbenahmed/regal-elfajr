@@ -53,10 +53,16 @@ builder.Services.AddOpenApi();
 
 // Web Push reminders. Keys come from user-secrets / environment, never appsettings.
 builder.Services.Configure<PushOptions>(builder.Configuration.GetSection(PushOptions.Section));
+var diagnosticLogPath = builder.Configuration["Push:DiagnosticLogPath"];
+if (!string.IsNullOrWhiteSpace(diagnosticLogPath))
+{
+    builder.Logging.AddProvider(new RollingFileLoggerProvider(diagnosticLogPath));
+}
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddMemoryCache();
 builder.Services.AddHttpClient(WebPushSender.HttpClientName, c => c.Timeout = TimeSpan.FromSeconds(10));
 builder.Services.AddSingleton<PrayerDayCache>();
+builder.Services.AddSingleton<PushTickCoordinator>();
 builder.Services.AddSingleton<IPushSender, WebPushSender>();
 builder.Services.AddScoped<IPushSubscriptionStore, EfPushSubscriptionStore>();
 builder.Services.AddScoped<PushSubscriptionService>();

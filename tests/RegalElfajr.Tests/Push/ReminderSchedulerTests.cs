@@ -95,13 +95,13 @@ public class ReminderSchedulerTests
     }
 
     [Fact]
-    public void At_adhan_time_reminder_is_sent_at_the_adhan_with_a_ten_minute_ttl()
+    public void At_adhan_time_reminder_is_sent_at_the_adhan_with_a_thirty_minute_ttl()
     {
         var fajr = Fajr(2026, 12, 15);
         var r = Run(FajrOnly(0), fajr.AddHours(-1), fajr.AddSeconds(1));
         var s = Assert.Single(r.Send);
         Assert.Equal(fajr, s.DueAt);
-        Assert.Equal(TimeSpan.FromMinutes(10), s.Ttl);
+        Assert.Equal(TimeSpan.FromMinutes(30), s.Ttl);
         Assert.Equal("fajr-20261215", s.Tag);
     }
 

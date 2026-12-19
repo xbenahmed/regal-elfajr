@@ -13,8 +13,12 @@ public sealed class EfPushSubscriptionStore(AppDbContext db) : IPushSubscription
     public async Task<IReadOnlyList<ActiveSubscription>> LoadBatchAsync(Guid? afterId, int take, CancellationToken ct)
     {
         var query = db.PushSubscriptions.AsNoTracking()
-            .Where(s => s.FajrLogReminder || s.FajrMinutes != null || s.DhuhrMinutes != null || s.AsrMinutes != null
-                        || s.MaghribMinutes != null || s.IshaMinutes != null);
+            .Where(s => !s.Paused && (
+                s.ScheduledTestAt != null
+                || s.FajrLogReminder
+                || s.FajrMinutes != null || s.DhuhrMinutes != null || s.AsrMinutes != null
+                || s.MaghribMinutes != null || s.IshaMinutes != null
+                || s.AzkarAmMinutes != null || s.AzkarPmMinutes != null));
 
         if (afterId is { } last)
         {
@@ -40,6 +44,11 @@ public sealed class EfPushSubscriptionStore(AppDbContext db) : IPushSubscription
                 s.IshaMinutes,
                 s.FajrLogReminder,
                 s.FajrLoggedOn,
+                s.AzkarAmMinutes,
+                s.AzkarPmMinutes,
+                s.AzkarAmLoggedOn,
+                s.AzkarPmLoggedOn,
+                s.ScheduledTestAt,
                 s.LastReminderAt,
                 s.FailureCount,
             })
@@ -53,8 +62,10 @@ public sealed class EfPushSubscriptionStore(AppDbContext db) : IPushSubscription
             if (s.AsrMinutes is { } a) minutes[Prayer.Asr] = a;
             if (s.MaghribMinutes is { } m) minutes[Prayer.Maghrib] = m;
             if (s.IshaMinutes is { } i) minutes[Prayer.Isha] = i;
-            return new ActiveSubscription(s.Id, new PushTarget(s.Endpoint, s.P256dh, s.Auth), s.Governorate, s.TimeZone,
-                s.Digits, minutes, s.FajrLogReminder, s.FajrLoggedOn, s.LastReminderAt, s.FailureCount);
+            return new ActiveSubscription(
+                s.Id, new PushTarget(s.Endpoint, s.P256dh, s.Auth), s.Governorate, s.TimeZone,
+                s.Digits, minutes, s.FajrLogReminder, s.FajrLoggedOn, s.LastReminderAt, s.FailureCount,
+                s.AzkarAmMinutes, s.AzkarPmMinutes, s.AzkarAmLoggedOn, s.AzkarPmLoggedOn, s.ScheduledTestAt);
         }).ToList();
     }
 
@@ -80,6 +91,16 @@ public sealed class EfPushSubscriptionStore(AppDbContext db) : IPushSubscription
         }
     }
 
+    public async Task CompleteClaimAsync(Guid subscriptionId, string prayerKey, DateOnly cairoDate, int? status, string? error, CancellationToken ct)
+    {
+        var shortError = error is { Length: > 120 } ? error[..120] : error;
+        await db.PushSendLogs
+            .Where(l => l.SubscriptionId == subscriptionId && l.PrayerKey == prayerKey && l.CairoDate == cairoDate)
+            .ExecuteUpdateAsync(u => u
+                .SetProperty(l => l.Status, status)
+                .SetProperty(l => l.Error, shortError), ct);
+    }
+
     public async Task ReleaseClaimAsync(Guid subscriptionId, string prayerKey, DateOnly cairoDate, CancellationToken ct)
     {
         await db.PushSendLogs
@@ -98,16 +119,43 @@ public sealed class EfPushSubscriptionStore(AppDbContext db) : IPushSubscription
             }
         }
 
-        // Group updates by (Watermark, FailureCount) to collapse identical updates into one SQL command.
-        foreach (var group in outcomes.Where(o => !o.Delete).GroupBy(o => (o.Watermark, o.FailureCount)))
+        // Group updates by identical outcome values to collapse bulk updates into minimal SQL commands.
+        foreach (var group in outcomes.Where(o => !o.Delete).GroupBy(o => (o.Watermark, o.FailureCount, o.LastSendStatus, o.LastSendAt, o.ClearScheduledTest)))
         {
             var ids = group.Select(o => o.Id).ToList();
             foreach (var chunk in ids.Chunk(500))
             {
-                await db.PushSubscriptions.Where(s => chunk.Contains(s.Id))
-                    .ExecuteUpdateAsync(u => u
+                var query = db.PushSubscriptions.Where(s => chunk.Contains(s.Id));
+                if (group.Key.ClearScheduledTest && group.Key.LastSendStatus is not null)
+                {
+                    await query.ExecuteUpdateAsync(u => u
+                        .SetProperty(s => s.LastReminderAt, group.Key.Watermark)
+                        .SetProperty(s => s.FailureCount, group.Key.FailureCount)
+                        .SetProperty(s => s.LastSendStatus, group.Key.LastSendStatus)
+                        .SetProperty(s => s.LastSendAt, group.Key.LastSendAt)
+                        .SetProperty(s => s.ScheduledTestAt, (DateTimeOffset?)null), ct);
+                }
+                else if (group.Key.ClearScheduledTest)
+                {
+                    await query.ExecuteUpdateAsync(u => u
+                        .SetProperty(s => s.LastReminderAt, group.Key.Watermark)
+                        .SetProperty(s => s.FailureCount, group.Key.FailureCount)
+                        .SetProperty(s => s.ScheduledTestAt, (DateTimeOffset?)null), ct);
+                }
+                else if (group.Key.LastSendStatus is not null)
+                {
+                    await query.ExecuteUpdateAsync(u => u
+                        .SetProperty(s => s.LastReminderAt, group.Key.Watermark)
+                        .SetProperty(s => s.FailureCount, group.Key.FailureCount)
+                        .SetProperty(s => s.LastSendStatus, group.Key.LastSendStatus)
+                        .SetProperty(s => s.LastSendAt, group.Key.LastSendAt), ct);
+                }
+                else
+                {
+                    await query.ExecuteUpdateAsync(u => u
                         .SetProperty(s => s.LastReminderAt, group.Key.Watermark)
                         .SetProperty(s => s.FailureCount, group.Key.FailureCount), ct);
+                }
             }
         }
     }
