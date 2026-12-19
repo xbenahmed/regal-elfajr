@@ -17,6 +17,7 @@ export interface DailyLog {
 export type DigitsSetting = 'ar' | 'latn';
 export type ThemeSetting = 'system' | 'dark' | 'light';
 export type ZikrSizeSetting = 18 | 21 | 24 | 28;
+export type FontScaleSetting = 0.9 | 1 | 1.15;
 
 /** Everything the device remembers about the user, stored in the `settings` table one row per key. */
 export interface Settings {
@@ -32,6 +33,8 @@ export interface Settings {
   theme: ThemeSetting;
   /** Zikr reading font size in px (18/34, 21/40, 24/46, 28/52). */
   zikrSize: ZikrSizeSetting;
+  /** Optional global root font scale (0.9 / 1 / 1.15, device-local). */
+  fontScale?: FontScaleSetting;
   /** Automatically advance to the next zikr when count reaches 0 (device-local). */
   azkarAutoAdvance?: boolean;
   /** Android vibration feedback on key taps when supported (device-local). */

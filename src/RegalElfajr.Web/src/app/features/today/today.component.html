@@ -1,5 +1,11 @@
 <app-today-header />
 <div class="body">
+  @if (wirdComplete()) {
+    <div class="celebrate rf-card-in" role="status">
+      <app-star-icon class="rf-star-pulse" [size]="24" />
+      <span>تقبّل الله! أتممت وِردك اليومي</span>
+    </div>
+  }
   <app-fajr-card />
   <app-azkar-tiles />
   <app-push-card />

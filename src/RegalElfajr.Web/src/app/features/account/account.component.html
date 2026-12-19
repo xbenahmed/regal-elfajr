@@ -60,6 +60,22 @@
     </div>
 
     <div class="setting">
+      <h3 class="setting-title">حجم الخط العام</h3>
+      <div class="segmented" role="radiogroup" aria-label="حجم الخط العام">
+        @for (choice of fontScaleChoices; track choice.value) {
+          <button
+            type="button"
+            role="radio"
+            class="seg"
+            [attr.aria-checked]="(store.settings().fontScale ?? 1) === choice.value"
+            [attr.dir]="choice.dir"
+            (click)="setFontScale(choice.value)"
+          >{{ choice.label }}</button>
+        }
+      </div>
+    </div>
+
+    <div class="setting">
       <h3 class="setting-title">حجم خط الذِّكر</h3>
       <div class="segmented" role="radiogroup" aria-label="حجم خط الذكر">
         @for (choice of zikrSizeChoices; track choice.value) {

@@ -1,6 +1,6 @@
 import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { DigitsSetting, ZikrSizeSetting } from '../../core/models';
+import { DigitsSetting, FontScaleSetting, ZikrSizeSetting } from '../../core/models';
 import { AuthService } from '../../core/auth.service';
 import { HapticsService } from '../../core/haptics.service';
 import { InstallPromptService } from '../../core/install-prompt.service';
@@ -70,12 +70,22 @@ export class AccountComponent {
     { value: 28, label: 'أكبر', dir: 'rtl' },
   ];
 
+  protected readonly fontScaleChoices: readonly Choice<FontScaleSetting>[] = [
+    { value: 0.9, label: 'صغير', dir: 'rtl' },
+    { value: 1, label: 'عادي', dir: 'rtl' },
+    { value: 1.15, label: 'كبير', dir: 'rtl' },
+  ];
+
   protected setDigits(value: DigitsSetting): void {
     void this.store.setSetting('digits', value);
   }
 
   protected setZikrSize(value: ZikrSizeSetting): void {
     void this.store.setSetting('zikrSize', value);
+  }
+
+  protected setFontScale(value: FontScaleSetting): void {
+    void this.store.setSetting('fontScale', value);
   }
 
   protected setAllowEncouragement(value: boolean): void {

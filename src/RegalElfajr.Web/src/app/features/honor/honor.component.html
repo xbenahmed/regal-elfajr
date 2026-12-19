@@ -117,5 +117,13 @@
       الترتيب بعدد أيام الفجر في المسجد، وبعدها باقي الورد.<br />
       اللي يخفي اسمه بيظهر «صديق من رجال الفجر».
     </p>
+
+    @if (board()?.me; as me) {
+      <aside class="sticky-rank" aria-label="ترتيبك الحالي">
+        <span class="sticky-pos">#{{ me.rank | arDigits }}</span>
+        <span class="sticky-label">ترتيبك</span>
+        <span class="sticky-stat">{{ me.fajrMosqueDays | arDigits }} يوم</span>
+      </aside>
+    }
   }
 </section>

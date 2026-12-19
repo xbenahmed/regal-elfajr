@@ -64,6 +64,13 @@ export class ThemeService {
       }
     });
 
+    // Apply optional global font scale (0.9 / 1 / 1.15) to root rem basis.
+    effect(() => {
+      const raw = this.store.settings().fontScale;
+      const scale = raw === 0.9 || raw === 1.15 ? raw : 1;
+      this.doc.documentElement.style.fontSize = `${Math.round(scale * 100)}%`;
+    });
+
     // Follow the signed-in account's theme across devices; guests keep theirs per device.
     effect(() => {
       if (!this.store.ready()) {

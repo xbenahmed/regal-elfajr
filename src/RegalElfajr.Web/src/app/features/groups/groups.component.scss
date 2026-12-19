@@ -123,6 +123,27 @@ svg {
 
 .add--primary .plus { color: var(--ong); }
 .empty-cta { margin: 14px auto 0; }
+.empty-join { align-self: center; border: 0; background: transparent; cursor: pointer; }
+
+.fab {
+  position: fixed;
+  inset-block-end: calc(var(--nav-h) + env(safe-area-inset-bottom) + 14px);
+  inset-inline-end: 16px;
+  z-index: 15;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-block-size: 48px;
+  padding-inline: 18px;
+  border: 1px solid var(--gbd);
+  border-radius: 999px;
+  background: var(--gbg);
+  color: var(--ong);
+  font-size: var(--fs-label);
+  font-weight: 700;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+  cursor: pointer;
+}
 
 .plus {
   font-size: var(--fs-title);

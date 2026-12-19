@@ -5,11 +5,8 @@
     <div class="head-actions">
       <app-theme-toggle />
       @if (ready() && signedIn()) {
-        <button type="button" class="add add--primary" (click)="openCreate()">
+        <button type="button" class="add add--primary rf-press" (click)="openCreate()">
           <span class="plus" aria-hidden="true">+</span>أنشئ مجموعة
-        </button>
-        <button type="button" class="add" (click)="scrollToJoin()">
-          <span class="plus" aria-hidden="true">+</span>انضم لمجموعة
         </button>
       }
     </div>
@@ -105,16 +102,32 @@
           <div class="empty">
             <h2 class="empty-title">لسه مش في أي مجموعة</h2>
             <p class="empty-text">انضم لمجموعة مسجدك أو شلتك بالكود، أو اعمل مجموعة جديدة وادعُ أصحابك.</p>
-            <button type="button" class="add add--primary empty-cta" (click)="openCreate()">
+            <button type="button" class="add add--primary empty-cta rf-press" (click)="openCreate()">
               <span class="plus" aria-hidden="true">+</span>أنشئ مجموعة
             </button>
+            <button type="button" class="all empty-join" (click)="scrollToJoin()">عندك كود دعوة؟ انضم لمجموعة</button>
           </div>
         }
       }
 
-      <div #joinSlot>
-        <app-join-card id="join" [busy]="joinBusy()" [error]="joinError()" (submitted)="onCode($event)" />
-      </div>
+      @if (groups().length > 0) {
+        <button type="button" class="fab rf-press" aria-label="انضم لمجموعة بالكود" (click)="scrollToJoin()">
+          <span aria-hidden="true">+</span>
+          <span>انضم</span>
+        </button>
+      }
+
+      @if (joinSheetOpen()) {
+        <div class="rf-backdrop" (click)="closeJoinSheet()">
+          <div class="rf-sheet" role="dialog" aria-modal="true" aria-label="انضم لمجموعة بالكود" (click)="$event.stopPropagation()">
+            <div class="rf-sheet-handle" aria-hidden="true"></div>
+            <h2 class="rf-sheet-title">انضم لمجموعة بالكود</h2>
+            <div #joinSlot>
+              <app-join-card id="join" [busy]="joinBusy()" [error]="joinError()" (submitted)="onCode($event)" />
+            </div>
+          </div>
+        </div>
+      }
 
       <dialog #leaveDialog class="dialog" aria-labelledby="leave-title" (close)="onLeaveClosed()">
         @if (leaving(); as group) {

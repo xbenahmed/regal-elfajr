@@ -198,3 +198,37 @@ app-rosette {
   font-weight: 700;
   text-decoration: none;
 }
+
+.sticky-rank {
+  position: sticky;
+  inset-block-end: calc(var(--nav-h) + env(safe-area-inset-bottom) + 8px);
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-block-size: 52px;
+  padding-inline: 16px;
+  border-radius: 16px;
+  border: 1px solid var(--gbd);
+  background: var(--sf);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.16);
+}
+
+.sticky-pos {
+  font-size: var(--fs-title);
+  font-weight: 700;
+  color: var(--gtx);
+}
+
+.sticky-label {
+  flex: 1;
+  font-size: var(--fs-label);
+  font-weight: 600;
+  color: var(--tx);
+}
+
+.sticky-stat {
+  font-size: var(--fs-label);
+  font-weight: 700;
+  color: var(--tx2);
+}

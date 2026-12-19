@@ -35,6 +35,7 @@ export const DEFAULT_SETTINGS: Settings = {
   digits: 'ar',
   theme: 'light',
   zikrSize: 21,
+  fontScale: 1,
   azkarAutoAdvance: true,
   hapticsEnabled: true,
   firstOpenedAt: null,

@@ -167,8 +167,15 @@ export class GroupsComponent implements OnInit {
     this.selectedId.set(id);
   }
 
+  protected readonly joinSheetOpen = signal(false);
+
   protected scrollToJoin(): void {
-    this.joinSlot()?.nativeElement.scrollIntoView({ block: 'start' });
+    this.joinError.set(null);
+    this.joinSheetOpen.set(true);
+  }
+
+  protected closeJoinSheet(): void {
+    this.joinSheetOpen.set(false);
   }
 
   protected openCreate(): void {
@@ -199,6 +206,7 @@ export class GroupsComponent implements OnInit {
     }
 
     this.confirmError.set(null);
+    this.joinSheetOpen.set(false);
     this.pending.set({ code, preview: result.value });
     afterNextRender(() => this.confirmSlot()?.nativeElement.scrollIntoView({ block: 'start' }), {
       injector: this.injector,
