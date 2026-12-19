@@ -12,6 +12,62 @@
   box-shadow: 0 0 0 1px rgba(var(--g-rgb), .08), 0 18px 40px rgba(var(--sh), .35);
 }
 
+.summary {
+  inline-size: 100%;
+  min-block-size: var(--row-h);
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--tx);
+  cursor: pointer;
+  text-align: start;
+}
+
+.summary-title {
+  flex: 1;
+  font-family: var(--f-head);
+  font-size: var(--fs-title);
+  font-weight: 700;
+  color: var(--hi);
+}
+
+.summary-badge {
+  padding: 4px 12px;
+  border-radius: var(--r-pill);
+  font-size: var(--fs-caption);
+  font-weight: 700;
+  border: 1px solid var(--ln2);
+
+  &.mosque {
+    border-color: transparent;
+    background: var(--gbg);
+    color: var(--ong);
+  }
+  &.home {
+    border-color: var(--home);
+    color: var(--home);
+  }
+  &.miss {
+    border-color: var(--miss);
+    color: var(--misstx);
+  }
+}
+
+.summary-edit,
+.collapse-btn {
+  min-block-size: var(--tap-min);
+  padding-inline: 8px;
+  display: inline-flex;
+  align-items: center;
+  border: 0;
+  background: none;
+  font-size: var(--fs-caption);
+  font-weight: 600;
+  color: var(--gtx);
+  cursor: pointer;
+}
+
 .head {
   display: flex;
   align-items: baseline;

@@ -1,220 +1,30 @@
-:host {
-  display: block;
-}
-
-.head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  margin-block-start: 4px;
-}
-
-.title {
-  margin: 0;
-  font-family: var(--f-head);
-  font-size: var(--fs-title);
-  font-weight: 600;
-
-  app-star-icon {
-    margin-inline-end: 8px;
-    vertical-align: -1px;
-    color: var(--gic);
-  }
-}
-
-.count,
-.sub {
-  font-size: var(--fs-caption);
-  color: var(--tx4);
-}
-
-.list {
-  overflow: hidden;
-  border: 1px solid var(--ln);
-  border-radius: 20px;
-  background: var(--sf);
-}
-
-.row {
-  padding: 14px;
-
-  &:not(:last-child) {
-    border-block-end: 1px solid var(--ln);
-  }
-}
-
-.line {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-svg {
-  flex: none;
-  fill: none;
-}
-
-.ico {
-  stroke: var(--gic);
-}
-
-.text {
-  flex: 1;
-  min-inline-size: 0;
-}
-
-.name {
-  font-size: var(--fs-label);
-  font-weight: 600;
-}
-
-.line > .name {
-  flex: 1;
-}
-
-.link {
-  font-size: var(--fs-caption);
-  color: var(--gtx);
-  text-decoration: none;
-
-  &:hover {
-    color: var(--gtxh);
-  }
-}
-
-.bar {
-  margin-block-start: 10px;
-  block-size: 6px;
-  border-radius: 999px;
-  background: var(--trk);
-  overflow: hidden;
-}
-
-.fill {
-  display: block;
-  block-size: 100%;
-  border-radius: 999px;
-  background: var(--gbg);
-}
-
-/* 44px touch area around the 40px visual box. */
-.hit {
-  display: flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  inline-size: 44px;
-  block-size: 44px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: inherit;
-  cursor: pointer;
-}
-
-.box {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-sizing: border-box;
-  inline-size: 40px;
-  block-size: 40px;
-  border: 1px solid var(--ln2);
-  border-radius: 12px;
-  background: var(--sf2);
-  color: var(--tx);
-  font-size: var(--fs-title);
-  line-height: 1;
-
-  svg {
-    stroke: currentColor;
-  }
-}
-
-.tick {
-  border-width: 1.5px;
-  color: var(--tx4);
-
-  &.done {
-    border-color: var(--gbd);
-    background: var(--gbg);
-    color: var(--ong);
-  }
-}
-
-/* Dashed placeholder where the evening button appears after Asr. */
-.ghost {
-  border: 1.5px dashed var(--ln2);
-  background: none;
-}
-
-.chips {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 6px;
-  margin-block-start: 10px;
-}
-
-.chip {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-block-size: 44px;
-  padding: 0;
-  border: 1px solid var(--ln2);
-  border-radius: 10px;
-  background: none;
-  color: var(--tx4);
-  font: inherit;
-  font-size: var(--fs-caption);
-
-  &:enabled {
-    cursor: pointer;
-  }
-
-  &.mosque {
-    border-color: transparent;
-    background: var(--gbg);
-    color: var(--ong);
-  }
-
-  &.home {
-    border-color: var(--home);
-    color: var(--home);
-  }
-
-  &.missed {
-    border-color: var(--miss);
-    color: var(--misstx);
-  }
-
-  &.open {
-    border: 1px dashed var(--gbd);
-    color: var(--hi);
-  }
-}
-
-/* Screen-reader-only text: the Fajr chip has no button, so its state is spoken here. */
-.sr {
-  position: absolute;
-  inline-size: 1px;
-  block-size: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
-/* Before Asr the evening row is muted. */
-.later {
-  .name {
-    color: var(--tx2);
-  }
-
-  .sub {
-    color: var(--tx5);
-  }
-
-  .ico {
-    stroke: var(--tx5);
-  }
-}
+:host{display:block}
+.head{display:flex;align-items:baseline;justify-content:space-between;margin-block-start:4px}
+.title{margin:0;font-family:var(--f-head);font-size:var(--fs-title);font-weight:600;app-star-icon{margin-inline-end:8px;vertical-align:-1px;color:var(--gic)}}
+.count,.sub{font-size:var(--fs-caption);color:var(--tx4)}
+.list{overflow:hidden;border:1px solid var(--ln);border-radius:20px;background:var(--sf)}
+.row{padding:12px var(--sp-4);min-block-size:var(--row-h);&:not(:last-child){border-block-end:1px solid var(--ln)}}
+.row-2{min-block-size:var(--row-h-2)}
+.line,.row-check,.hit,.box,.chip,.pick-num{display:flex;align-items:center}
+.hit,.box,.chip,.pick-num{justify-content:center}
+.row-check{inline-size:100%;gap:12px;border:0;background:transparent;color:inherit;text-align:start;cursor:pointer;&:active{background:var(--hov)}}
+.quran-pick{display:flex;flex-direction:column;align-items:flex-start;border:0;padding:4px 0;background:none;color:inherit;text-align:start;cursor:pointer}
+.line{gap:12px}
+svg{flex:none;fill:none}
+.ico{stroke:var(--gic)}
+.text{flex:1;min-inline-size:0}
+.name{display:block;font-size:var(--fs-body-lg);font-weight:600}
+.line>.name{flex:1}
+.bar{margin-block-start:10px;block-size:6px;border-radius:999px;background:var(--trk);overflow:hidden}
+.fill{display:block;block-size:100%;border-radius:999px;background:var(--gbg)}
+.hit{flex:none;inline-size:var(--icon-btn);block-size:var(--icon-btn);padding:0;border:0;background:none;color:inherit;cursor:pointer;&:disabled{opacity:.4;cursor:default}}
+.box{inline-size:40px;block-size:40px;border:1px solid var(--ln2);border-radius:12px;background:var(--sf2);color:var(--tx);font-size:var(--fs-title);line-height:1;svg{stroke:currentColor}}
+.tick,.ghost{inline-size:var(--check-visual);block-size:var(--check-visual);border-radius:10px;border-width:1.5px}
+.tick{color:transparent;&.done{border-color:var(--gbd);background:var(--gbg);color:var(--ong)}}
+.ghost{border-style:dashed;border-color:var(--ln2);background:none}
+.chips{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-block-start:10px}
+.chip{min-block-size:var(--chip-h);padding:0;border:1px solid var(--ln2);border-radius:10px;background:none;color:var(--tx4);font-family:inherit;font-size:var(--fs-caption);cursor:pointer;&.future{opacity:.55}&.mosque{border-color:transparent;background:var(--gbg);color:var(--ong)}&.home{border-color:var(--home);color:var(--home)}&.missed{border-color:var(--miss);color:var(--misstx)}&.open{border:1px dashed var(--gbd);color:var(--hi)}}
+.pick-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--sp-2);margin-block-end:var(--sp-2)}
+.pick-num{border:1px solid var(--ln2);background:var(--sf2);color:var(--tx);font-weight:700;cursor:pointer;min-block-size:var(--tap-min);border-radius:14px;font-size:var(--fs-label);&.active{border-color:var(--gbd);background:var(--gbg);color:var(--ong)}}
+.sr{position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.later{.name{color:var(--tx2)}.sub{color:var(--tx5)}.ico{stroke:var(--tx5)}}

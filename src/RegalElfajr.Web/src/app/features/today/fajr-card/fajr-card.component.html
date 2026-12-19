@@ -1,7 +1,25 @@
+@if (collapsed()) {
+  <button
+    type="button"
+    class="card summary"
+    [attr.aria-expanded]="false"
+    (click)="toggleExpand()"
+  >
+    <span class="summary-title">صلاة الفجر</span>
+    <span class="summary-badge" [class.mosque]="current() === PrayerValue.Mosque" [class.home]="current() === PrayerValue.Home" [class.miss]="current() === PrayerValue.Missed">
+      {{ statusLabel() }}
+    </span>
+    <span class="summary-edit">تعديل</span>
+  </button>
+} @else {
 <section class="card">
   <div class="head">
     <h2 class="title">صلاة الفجر</h2>
-    <span class="hint">اتسجّل قبل الشروق</span>
+    @if (mode() === 'today' && current() !== undefined) {
+      <button type="button" class="collapse-btn" (click)="toggleExpand()">إخفاء</button>
+    } @else {
+      <span class="hint">اتسجّل قبل الشروق</span>
+    }
   </div>
 
   <p class="verse">
@@ -84,3 +102,4 @@
     }
   </div>
 </section>
+}

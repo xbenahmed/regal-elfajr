@@ -6,31 +6,30 @@
 
   <section class="list">
     @if (showAm()) {
-      <div class="row">
-        <div class="line">
-          <svg class="ico" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5" /></svg>
-          <div class="text">
-            <div class="name">أذكار الصباح</div>
-            <a class="link" routerLink="/azkar/am">افتح الأذكار مع العدّاد</a>
-          </div>
-          <button type="button" class="hit" aria-label="تم أذكار الصباح" [attr.aria-pressed]="amDone()" (click)="toggle('azkar_am')">
-            <span class="box tick" [class.done]="amDone()" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L19 7" /></svg></span>
-          </button>
-        </div>
-      </div>
+      <button
+        type="button"
+        role="checkbox"
+        class="row row-check"
+        [attr.aria-checked]="amDone()"
+        (click)="toggle('azkar_am')"
+      >
+        <svg class="ico" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5" /></svg>
+        <span class="text">
+          <span class="name">أذكار الصباح</span>
+        </span>
+        <span class="box tick" [class.done]="amDone()" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L19 7" /></svg></span>
+      </button>
     }
 
     @if (showQuran()) {
       <div class="row">
         <div class="line">
           <svg class="ico" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5z" /><path d="M4 19a2 2 0 0 1 2-2h13" /></svg>
-          <div class="text">
-            <div class="name">وِرد القرآن</div>
-            <div class="sub">{{ pages() | arDigits }} من {{ goalLabel() | arDigits }}</div>
-          </div>
-          @if (pages() > 0) {
-            <button type="button" class="hit" aria-label="قلّل صفحة" (click)="adjustPages(-1)"><span class="box" aria-hidden="true">−</span></button>
-          }
+          <button type="button" class="text quran-pick" (click)="openQuranSheet()">
+            <span class="name">وِرد القرآن</span>
+            <span class="sub">{{ pages() | arDigits }} من {{ goalLabel() | arDigits }}</span>
+          </button>
+          <button type="button" class="hit" aria-label="قلّل صفحة" [disabled]="pages() <= 0" (click)="adjustPages(-1)"><span class="box" aria-hidden="true">−</span></button>
           <button type="button" class="hit" aria-label="زوّد صفحة" (click)="adjustPages(1)"><span class="box" aria-hidden="true">+</span></button>
         </div>
         <div class="bar" aria-hidden="true"><span class="fill" [style.inline-size.%]="progress()"></span></div>
@@ -42,14 +41,21 @@
         <div class="line">
           <svg class="ico" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
           <span class="name">الصلوات الخمس</span>
-          <span class="sub">سجّل كل صلاة في وقتها</span>
+          <span class="sub">دوس لتسجيل الصلاة</span>
         </div>
         <div class="chips">
           @for (key of prayerKeys; track key) {
             @if (key === 'fajr') {
               <span class="chip" [class]="chipKind(key)">{{ prayerLabels[key] }}<span class="sr">: {{ stateOf(key) }}</span></span>
             } @else {
-              <button type="button" class="chip" [class]="chipKind(key)" [disabled]="!reached(key)" [attr.aria-label]="prayerAria(key)" (click)="cyclePrayer(key)">{{ prayerLabels[key] }}</button>
+              <button
+                type="button"
+                class="chip"
+                [class]="chipKind(key)"
+                [class.future]="!reached(key)"
+                [attr.aria-label]="prayerAria(key)"
+                (click)="onPrayerTap(key)"
+              >{{ prayerLabels[key] }}</button>
             }
           }
         </div>
@@ -57,62 +63,106 @@
     }
 
     @if (showPm()) {
-      <div class="row" [class.later]="!asrReached()">
-        <div class="line">
+      @if (asrReached()) {
+        <button
+          type="button"
+          role="checkbox"
+          class="row row-check"
+          [attr.aria-checked]="pmDone()"
+          (click)="toggle('azkar_pm')"
+        >
           <svg class="ico" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" /></svg>
-          <div class="text">
-            <div class="name">أذكار المساء</div>
-            @if (asrReached()) {
-              <a class="link" routerLink="/azkar/pm">افتح الأذكار مع العدّاد</a>
-            } @else {
+          <span class="text">
+            <span class="name">أذكار المساء</span>
+          </span>
+          <span class="box tick" [class.done]="pmDone()" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L19 7" /></svg></span>
+        </button>
+      } @else {
+        <div class="row row-2 later">
+          <div class="line">
+            <svg class="ico" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" /></svg>
+            <div class="text">
+              <div class="name">أذكار المساء</div>
               <div class="sub">تبدأ بعد العصر · {{ asrClock().text | arDigits }} {{ asrClock().period }}</div>
-            }
-          </div>
-          @if (asrReached()) {
-            <button type="button" class="hit" aria-label="تم أذكار المساء" [attr.aria-pressed]="pmDone()" (click)="toggle('azkar_pm')">
-              <span class="box tick" [class.done]="pmDone()" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L19 7" /></svg></span>
-            </button>
-          } @else {
+            </div>
             <span class="box ghost" aria-hidden="true"></span>
-          }
+          </div>
         </div>
-      </div>
+      }
     }
 
     @if (fast(); as f) {
-      <div class="row">
-        <div class="line">
+      @if (f.today) {
+        <button
+          type="button"
+          role="checkbox"
+          class="row row-check row-2"
+          [attr.aria-checked]="fastDone()"
+          (click)="toggle('fast_mon_thu')"
+        >
           <svg class="ico" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2" /><path d="M4 10h16M8 3v4M16 3v4" /></svg>
-          <div class="text">
-            <div class="name">{{ f.title }}</div>
-            @if (f.today) {
-              <div class="sub">صايم النهارده؟</div>
-            } @else {
+          <span class="text">
+            <span class="name">{{ f.title }}</span>
+            <span class="sub">صايم النهارده؟</span>
+          </span>
+          <span class="box tick" [class.done]="fastDone()" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L19 7" /></svg></span>
+        </button>
+      } @else {
+        <div class="row row-2">
+          <div class="line">
+            <svg class="ico" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2" /><path d="M4 10h16M8 3v4M16 3v4" /></svg>
+            <div class="text">
+              <div class="name">{{ f.title }}</div>
               <div class="sub">بكرة · ناوي تصوم؟</div>
-            }
+            </div>
           </div>
-          @if (f.today) {
-            <button type="button" class="hit" [attr.aria-label]="f.title" [attr.aria-pressed]="fastDone()" (click)="toggle('fast_mon_thu')">
-              <span class="box tick" [class.done]="fastDone()" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L19 7" /></svg></span>
-            </button>
-          }
         </div>
-      </div>
+      }
     }
 
     @if (showWhite()) {
-      <div class="row">
-        <div class="line">
-          <svg class="ico" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2" /><path d="M4 10h16M8 3v4M16 3v4" /></svg>
-          <div class="text">
-            <div class="name">الأيام البيض</div>
-            <div class="sub">النهارده {{ hijriDay() | arDigits }} {{ hijriMonth() }}</div>
-          </div>
-          <button type="button" class="hit" aria-label="الأيام البيض" [attr.aria-pressed]="whiteDone()" (click)="toggle('fast_white')">
-            <span class="box tick" [class.done]="whiteDone()" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L19 7" /></svg></span>
-          </button>
-        </div>
-      </div>
+      <button
+        type="button"
+        role="checkbox"
+        class="row row-check row-2"
+        [attr.aria-checked]="whiteDone()"
+        (click)="toggle('fast_white')"
+      >
+        <svg class="ico" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2" /><path d="M4 10h16M8 3v4M16 3v4" /></svg>
+        <span class="text">
+          <span class="name">الأيام البيض</span>
+          <span class="sub">النهارده {{ hijriDay() | arDigits }} {{ hijriMonth() }}</span>
+        </span>
+        <span class="box tick" [class.done]="whiteDone()" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L19 7" /></svg></span>
+      </button>
     }
   </section>
+
+  @if (activePrayer(); as pk) {
+    <div class="rf-backdrop" (click)="closePrayerSheet()">
+      <section class="rf-sheet" role="dialog" aria-modal="true" [attr.aria-label]="'تسجيل صلاة ' + prayerLabels[pk]" (click)="$event.stopPropagation()">
+        <div class="rf-sheet-handle" aria-hidden="true"></div>
+        <h3 class="rf-sheet-title">صلاة {{ prayerLabels[pk] }}</h3>
+        <button type="button" class="rf-sheet-btn mosque" (click)="pickPrayerValue(PrayerValue.Mosque)">في المسجد</button>
+        <button type="button" class="rf-sheet-btn home" (click)="pickPrayerValue(PrayerValue.Home)">في البيت</button>
+        <button type="button" class="rf-sheet-btn miss" (click)="pickPrayerValue(PrayerValue.Missed)">فاتتني</button>
+        <button type="button" class="rf-sheet-btn" (click)="pickPrayerValue(0)">مسح</button>
+      </section>
+    </div>
+  }
+
+  @if (quranSheetOpen()) {
+    <div class="rf-backdrop" (click)="closeQuranSheet()">
+      <section class="rf-sheet" role="dialog" aria-modal="true" aria-label="اختر عدد الصفحات" (click)="$event.stopPropagation()">
+        <div class="rf-sheet-handle" aria-hidden="true"></div>
+        <h3 class="rf-sheet-title">قرأت كام صفحة النهارده؟</h3>
+        <div class="pick-grid">
+          @for (n of quranQuickPicks(); track n) {
+            <button type="button" class="pick-num" [class.active]="pages() === n" (click)="setPages(n)">{{ n | arDigits }}</button>
+          }
+        </div>
+        <button type="button" class="rf-sheet-btn" (click)="closeQuranSheet()">إلغاء</button>
+      </section>
+    </div>
+  }
 }

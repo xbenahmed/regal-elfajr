@@ -3,8 +3,8 @@
   position: relative;
   display: block;
   overflow: hidden;
-  padding-block: 48px 18px;
-  padding-inline: 20px;
+  padding-block: 16px 12px;
+  padding-inline: 16px;
   background: linear-gradient(180deg, var(--bg) 0%, var(--sky2b) 45%, var(--sky3b) 80%, var(--sky4) 100%);
 }
 
@@ -46,8 +46,8 @@ app-rosette {
   flex: none;
   align-items: center;
   justify-content: center;
-  inline-size: 50px; // the design's 46px content box + 2px border
-  block-size: 50px;
+  inline-size: 44px;
+  block-size: 44px;
   border: 2px solid var(--gbd);
   border-radius: 50%;
   background: var(--av1);
@@ -74,8 +74,8 @@ app-rosette {
   flex: none;
   align-items: center;
   justify-content: center;
-  inline-size: 44px;
-  block-size: 44px;
+  inline-size: var(--icon-btn);
+  block-size: var(--icon-btn);
   border: 1px solid var(--ln2);
   border-radius: 14px;
   background: var(--glass3);
@@ -97,8 +97,15 @@ app-rosette {
 }
 
 .countdown {
-  margin-block-start: 22px;
-  text-align: center;
+  margin-block-start: 10px;
+}
+
+.cd-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 10px;
 }
 
 .cd-title {
@@ -107,41 +114,36 @@ app-rosette {
 }
 
 .cd-big {
-  display: flex;
+  display: inline-flex;
   align-items: baseline;
-  justify-content: center;
-  gap: 8px;
+  gap: 4px;
   font-family: var(--f-head);
-  line-height: 1.15;
+  line-height: 1.1;
 }
 
 .num {
-  font-size: var(--fs-display);
+  font-size: var(--fs-h2);
   font-weight: 700;
 }
 
-/* The design's extra 8px before the minutes when the hours are shown. */
 .sep {
-  margin-inline-start: 8px;
+  margin-inline-start: 6px;
 }
 
 .unit {
-  font-size: var(--fs-title);
+  font-size: var(--fs-caption);
   color: var(--tx2);
 }
 
 .cd-at {
-  margin: 0;
   font-size: var(--fs-caption);
   color: var(--tx3);
 }
 
 .track {
-  inline-size: 220px;
-  max-inline-size: 100%;
-  block-size: 6px;
-  margin-block-start: 12px;
-  margin-inline: auto;
+  inline-size: 100%;
+  block-size: 5px;
+  margin-block-start: 8px;
   overflow: hidden;
   border-radius: 999px;
   background: rgba(var(--tx-rgb), 0.15);
@@ -156,17 +158,18 @@ app-rosette {
 .times {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 6px;
-  margin-block-start: 18px;
+  gap: 4px;
+  margin-block-start: 10px;
+  margin-block-end: 0;
   padding: 0;
   list-style: none;
 }
 
 .cell {
-  padding-block: 8px;
+  padding-block: 5px;
   padding-inline: 0;
   border: 1px solid var(--ln2);
-  border-radius: 12px;
+  border-radius: 10px;
   background: var(--glass);
   text-align: center;
 }

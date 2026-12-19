@@ -1,0 +1,65 @@
+.rf-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: var(--glass4);
+}
+
+.rf-sheet {
+  inline-size: min(100%, 480px);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  padding: var(--sp-3) var(--sp-5) calc(var(--sp-6) + env(safe-area-inset-bottom));
+  border-start-start-radius: var(--r-sheet);
+  border-start-end-radius: var(--r-sheet);
+  border: 1px solid var(--ln);
+  border-block-end: 0;
+  background: var(--sf);
+  color: var(--tx);
+}
+
+.rf-sheet-handle {
+  align-self: center;
+  inline-size: 32px;
+  block-size: 4px;
+  margin-block-end: var(--sp-2);
+  border-radius: 2px;
+  background: var(--ln3);
+}
+
+.rf-sheet-title {
+  margin: 0 0 var(--sp-2);
+  font-family: var(--f-head);
+  font-size: var(--fs-title);
+  text-align: center;
+}
+
+.rf-sheet-btn {
+  inline-size: 100%;
+  min-block-size: var(--btn-h-lg);
+  border-radius: var(--r-btn);
+  border: 1px solid var(--ln2);
+  background: var(--sf2);
+  color: var(--tx);
+  font-size: var(--fs-body-lg);
+  font-weight: 700;
+  cursor: pointer;
+
+  &.mosque {
+    border: 0;
+    background: var(--gbg);
+    color: var(--ong);
+  }
+  &.home {
+    border-color: var(--home);
+    color: var(--home);
+  }
+  &.miss {
+    border-color: var(--miss);
+    color: var(--misstx);
+  }
+}

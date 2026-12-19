@@ -96,7 +96,8 @@ test('theme toggle is visible across screens, defaults to light, switches theme,
 
   await onboard(page);
   await expect(html).not.toHaveClass(/\blight\b/);
-  await expect(page.getByRole('button', { name: 'الوضع الفاتح' })).toBeVisible();
+  // C3 moved the theme toggle out of the Today header; it remains visible on the other tabs and Account.
+  await expect(page.getByRole('button', { name: 'الوضع الفاتح' })).toHaveCount(0);
 
   for (const route of ['/progress', '/groups', '/honor', '/account', '/about']) {
     await page.goto(route);
@@ -134,6 +135,9 @@ test('signed-in user syncs theme preference across devices', async ({ page, brow
   await expect(page.locator('.code-box')).toHaveText(/^FJR-/, { timeout: 15_000 });
   await page.getByRole('button', { name: 'حفظته، كمّل' }).click();
   await expect(page).toHaveURL(/\/today$/);
+
+  await page.goto('/account');
+  await settle(page);
 
   const synced = page.waitForResponse(r => r.url().includes('/api/sync') && r.request().method() === 'POST' && r.status() === 200);
   await page.getByRole('button', { name: 'الوضع الليلي' }).click();

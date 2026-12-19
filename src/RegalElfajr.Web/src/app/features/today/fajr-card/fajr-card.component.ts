@@ -35,10 +35,24 @@ export class FajrCardComponent {
 
   protected readonly mode = signal<FajrMode>('today');
   protected readonly feedback = signal('');
+  protected readonly expanded = signal(false);
 
   private readonly date = computed(() => (this.mode() === 'today' ? this.data.today() : this.data.yesterday()));
   /** The Fajr value for the day shown, or undefined when nothing is logged. */
   protected readonly current = computed(() => this.data.value('fajr', this.date()));
+  protected readonly collapsed = computed(() => this.mode() === 'today' && this.current() !== undefined && !this.expanded());
+  protected readonly statusLabel = computed(() => {
+    switch (this.current()) {
+      case PrayerValue.Mosque:
+        return 'في المسجد';
+      case PrayerValue.Home:
+        return 'في البيت';
+      case PrayerValue.Missed:
+        return 'فاتتني';
+      default:
+        return '';
+    }
+  });
   protected readonly yesterdayMissing = computed(
     () => this.data.ready() && this.data.value('fajr', this.data.yesterday()) === undefined,
   );
@@ -51,12 +65,18 @@ export class FajrCardComponent {
 
   protected setMode(mode: FajrMode): void {
     this.mode.set(mode);
+    this.expanded.set(true);
     this.feedback.set('');
+  }
+
+  protected toggleExpand(): void {
+    this.expanded.update(v => !v);
   }
 
   protected async choose(value: PrayerValue): Promise<void> {
     const mode = this.mode();
     await this.data.set('fajr', value, this.date());
+    this.expanded.set(false);
     if (value === PrayerValue.Mosque && mode === 'today') {
       await this.router.navigate(['/accepted']);
       return;

@@ -9,11 +9,10 @@ import { userTimeZone } from '../../../core/time-zone';
 import { ArDigitsPipe } from '../../../shared/ar-digits.pipe';
 import { RosetteComponent } from '../../../shared/rosette/rosette.component';
 import { StarIconComponent } from '../../../shared/star-icon/star-icon.component';
-import { ThemeToggleComponent } from '../../../shared/theme-toggle/theme-toggle.component';
 
-/** Top of the Today screen: greeting, date, countdown to the next prayer and the day's six times. */
+/** Top of the Today screen: compact greeting, date, countdown to the next prayer and the day's six times. */
 @Component({
-  imports: [ArDigitsPipe, RosetteComponent, RouterLink, StarIconComponent, ThemeToggleComponent],
+  imports: [ArDigitsPipe, RosetteComponent, RouterLink, StarIconComponent],
   selector: 'app-today-header',
   styleUrl: './today-header.component.scss',
   templateUrl: './today-header.component.html',

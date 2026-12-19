@@ -24,7 +24,6 @@
       <p class="date">{{ dateLine() | arDigits }}</p>
     </div>
     <div class="top-actions">
-      <app-theme-toggle variant="glass" />
       <a
         class="bell"
         routerLink="/account"
@@ -44,16 +43,18 @@
     role="timer"
     [attr.aria-label]="countdown().aria | arDigits"
   >
-    <div class="cd-title">باقي على {{ countdown().label }}</div>
-    <div class="cd-big">
-      @if (countdown().hours > 0) {
-        <span class="gn num">{{ countdown().hours | arDigits }}</span>
-        <span class="unit">ساعة</span>
-      }
-      <span class="gn num" [class.sep]="countdown().hours > 0">{{ countdown().minutes | arDigits }}</span>
-      <span class="unit">دقايق</span>
+    <div class="cd-row">
+      <span class="cd-title">باقي على {{ countdown().label }}</span>
+      <span class="cd-big">
+        @if (countdown().hours > 0) {
+          <span class="gn num">{{ countdown().hours | arDigits }}</span>
+          <span class="unit">س</span>
+        }
+        <span class="gn num" [class.sep]="countdown().hours > 0">{{ countdown().minutes | arDigits }}</span>
+        <span class="unit">د</span>
+      </span>
+      <span class="cd-at">{{ countdown().at | arDigits }}</span>
     </div>
-    <p class="cd-at">{{ countdown().at | arDigits }}</p>
     <div class="track" aria-hidden="true">
       <div class="fill" [style.inline-size.%]="countdown().progress"></div>
     </div>
